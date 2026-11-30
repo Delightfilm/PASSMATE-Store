@@ -9,7 +9,7 @@ import { firstPartyAnalyticsAvailable } from "@/lib/traffic-aggregate";
 
 export function SiteFooter() {
   const pathname = usePathname();
-  if (/^\/cbt\/[^/]+\/exam\//.test(pathname)) return null;
+  if (/^\/cbt\/[^/]+\/(exam|practical)\//.test(pathname)) return null;
   return (
     <footer className="site-footer site-footer--business">
       <div className="footer-container">

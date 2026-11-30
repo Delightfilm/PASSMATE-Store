@@ -10,7 +10,7 @@
     "check:orders": "node scripts/validate-order-state.mjs",
     "check:jobs": "node scripts/validate-issuance-job-contract.mjs",
     "check:auth": "node scripts/validate-auth-config.mjs",
-    "check": "npm run check:catalog && npm run check:orders && npm run check:jobs && npm run check:auth && npm run check:server-keys && npm run check:payments && npm run check:checkout && npm run check:cart && npm run check:admin-price && npm run check:downloads && npm run check:issuance && npm run check:admin && npm run check:question-bank && npm run check:browser-storage && npm run check:analytics",
+    "check": "npm run check:catalog && npm run check:orders && npm run check:jobs && npm run check:auth && npm run check:server-keys && npm run check:payments && npm run check:checkout && npm run check:cart && npm run check:admin-price && npm run check:downloads && npm run check:issuance && npm run check:admin && npm run check:question-bank && npm run check:browser-storage && npm run check:analytics && npm run check:practical",
     "check:analytics": "node --test scripts/test-analytics-*.mjs scripts/test-admin-analytics.mjs",
     "check:browser-storage": "node scripts/validate-browser-storage.mjs && node scripts/test-account-insights.mjs && node scripts/validate-legal.mjs && node scripts/validate-cbt-home-catalog.mjs && npm run check:public-content && node scripts/test-store-availability.mjs && node scripts/test-security-policy.mjs",
     "check:legal": "node scripts/validate-legal.mjs",
@@ -29,7 +29,8 @@
     "check:admin-price": "node scripts/validate-admin-price-flow.mjs",
     "check:question-bank": "node scripts/validate-question-bank-groups.mjs && node scripts/validate-question-bank-contract.mjs && node scripts/validate-cbt-ui.mjs && node scripts/validate-nas-content-runtime.mjs && node scripts/test-nas-version-cache.mjs && node scripts/test-nas-bundle-edge.mjs && node scripts/validate-question-review.mjs && node scripts/validate-question-bank-loading.mjs && node scripts/validate-ai-explanations.mjs && node scripts/validate-cbt-review-insights.mjs && node scripts/validate-image-choices.mjs && npm run check:question-edit",
     "check:ai-nas": "python -B -m unittest discover -s nas/ai-explanations -p test_server.py",
-    "check:question-edit": "node scripts/test-question-edit.mjs && node scripts/test-question-editor-ui.mjs && node scripts/test-question-image.mjs && python -B -m unittest discover -s nas/question-edits -p test_server.py"
+    "check:question-edit": "node scripts/test-question-edit.mjs && node scripts/test-question-editor-ui.mjs && node scripts/test-question-image.mjs && python -B -m unittest discover -s nas/question-edits -p test_server.py",
+    "check:practical": "node scripts/test-practical-guides.mjs && node scripts/test-forklift-sim.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.116.0",
@@ -37,12 +38,14 @@
     "next": "15.5.29",
     "react": "19.1.0",
     "react-dom": "19.1.0",
-    "sharp": "0.35.5"
+    "sharp": "0.35.5",
+    "three": "0.160.0"
   },
   "devDependencies": {
     "@types/node": "22.10.0",
     "@types/react": "19.0.0",
     "@types/react-dom": "19.0.0",
+    "@types/three": "0.160.0",
     "typescript": "5.7.3"
   },
   "engines": {

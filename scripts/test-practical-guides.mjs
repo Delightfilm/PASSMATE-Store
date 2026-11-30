@@ -1,0 +1,63 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {loadAnalyticsTs} from './helpers/load-analytics-ts.mjs';
+
+const read=file=>fs.readFileSync(new URL(`../${file}`,import.meta.url),'utf8');
+const exists=file=>fs.existsSync(new URL(`../${file}`,import.meta.url));
+for(const file of ['app/cbt/[certSlug]/practical/course/page.tsx','components/practical/practical-tab.tsx','components/practical/forklift-simulator.tsx','components/practical/forklift-draw.ts','lib/practical/forklift-course.ts','lib/practical/forklift-sim.ts','app/practical.css'])
+  assert.ok(exists(file),`실기 파일 누락: ${file}`);
+assert.ok(!exists('app/practical'),'실기는 맨 위 서비스 탭이 아니라 CBT 종목 페이지의 탭입니다');
+assert.doesNotMatch(read('components/service-switcher.tsx'),/practical\//,'서비스 전환은 스토어·문제은행 두 개만 유지합니다');
+assert.match(read('app/layout.tsx'),/import "\.\/practical\.css";/);
+
+// CBT 종목 페이지 탭: fragment(#practical)로만 상태를 보관하고, 실기 자료가 있는 종목에서만 보인다
+const client=read('components/question-bank-client.tsx');
+assert.match(client,/const TAB_VALUES = \["subjects", "mock", "builder", "practical", "records"\] as const;/);
+assert.match(client,/\.\.\.\(practical \? \[\['practical','실기'\]\] as const : \[\]\)/);
+assert.match(client,/next === "practical" && !practical \? "exams"/,'실기 자료가 없는 종목의 #practical은 기본 탭으로 돌아갑니다');
+
+// 시뮬레이션 화면: 검색 제외, 헤더·푸터 숨김(시험 화면과 같은 몰입 화면)
+assert.match(read('app/cbt/[certSlug]/practical/course/page.tsx'),/robots: \{ index: false, follow: false \}/);
+for(const file of ['components/site-header.tsx','components/site-footer.tsx','components/service-switcher.tsx']) assert.match(read(file),/\(exam\|practical\)/,file);
+const sitemap=loadAnalyticsTs('app/sitemap.ts').default();
+assert.ok(!sitemap.some(item=>item.url.includes('/practical/')),'연습 화면은 사이트맵에 넣지 않습니다');
+
+const {practicalGuides,practicalTabHref,practicalSimulatorHref,findPracticalGuide,countRules,practicalGuideCheckedAt}=loadAnalyticsTs('lib/practical-guides.ts',{URLSearchParams});
+assert.match(practicalGuideCheckedAt,/^\d{4}-\d{2}-\d{2}$/);
+assert.equal(new Set(Array.from(practicalGuides,g=>g.slug)).size,practicalGuides.length);
+for(const guide of practicalGuides){
+  assert.equal(findPracticalGuide(encodeURIComponent(guide.slug))?.slug,guide.slug);
+  const sourceIds=new Set(Array.from(guide.sources,s=>s.id));
+  for(const source of guide.sources) assert.match(source.href,/^https:\/\/www\.q-net\.or\.kr\//,'실기 근거는 Q-Net 공식 자료만 사용합니다');
+  for(const fact of guide.facts){ assert.ok(fact.sourceIds.length>0,`근거 없는 사실: ${fact.label}`); for(const id of fact.sourceIds) assert.ok(sourceIds.has(id),`없는 근거 ${id}`); }
+  const ruleIds=guide.disqualifications.flatMap(g=>Array.from(g.rules,r=>r.id));
+  assert.equal(new Set(ruleIds).size,ruleIds.length);
+  assert.doesNotMatch(JSON.stringify(guide),/\[이동 파렛트\]|수험자 유의사항|국가기술자격 실기시험문제/,'공개문제 원문 표기를 그대로 옮기지 않습니다');
+}
+const forklift=findPracticalGuide('지게차운전기능사');
+assert.equal(forklift.simulator,'forklift-course');
+assert.equal(countRules(forklift),18,'2025-12-22 공개문제의 실격 기준 18가지');
+assert.equal(forklift.timeLimitSeconds,240);
+assert.equal(practicalTabHref('지게차운전기능사'),'/cbt/%EC%A7%80%EA%B2%8C%EC%B0%A8%EC%9A%B4%EC%A0%84%EA%B8%B0%EB%8A%A5%EC%82%AC/#practical');
+assert.equal(practicalSimulatorHref('지게차운전기능사',{mode:'exam'}),'/cbt/%EC%A7%80%EA%B2%8C%EC%B0%A8%EC%9A%B4%EC%A0%84%EA%B8%B0%EB%8A%A5%EC%82%AC/practical/course/?mode=exam');
+
+// 기록 저장은 브라우저 저장이 막혀도 화면이 깨지지 않아야 합니다
+for(const file of ['components/practical/forklift-simulator.tsx','components/practical/practical-tab.tsx']){
+  const src=read(file);
+  assert.equal((src.match(/localStorage/g)||[]).length,(src.match(/try \{/g)||[]).length,`${file}: localStorage 접근마다 try가 필요합니다`);
+}
+// PC 3D: 시뮬레이션 경로는 화면 전환기를 쓰고, three.js 는 3D 모듈에서만, 3D 화면은 동적 로딩 (휴대폰은 내려받지 않음)
+for(const file of ['components/practical/forklift-simulator-switch.tsx','components/practical/forklift-simulator-3d.tsx','components/practical/forklift-3d/scene.ts','components/practical/forklift-3d/textures.ts'])
+  assert.ok(exists(file),`PC 3D 파일 누락: ${file}`);
+assert.match(read('app/cbt/[certSlug]/practical/course/page.tsx'),/ForkliftSimulatorSwitch/);
+const sw=read('components/practical/forklift-simulator-switch.tsx');
+assert.match(sw,/dynamic\(\(\) => import\("\.\/forklift-simulator-3d"\)/,'3D 화면은 동적으로 불러온다');
+assert.match(sw,/min-width: 1024px\) and \(pointer: fine\)/,'PC(1024px 이상 + 마우스)에서만 3D');
+assert.doesNotMatch(sw,/from "three"/);
+const walk=(dir)=>fs.readdirSync(new URL(`../${dir}`,import.meta.url),{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(`${dir}/${e.name}`):[`${dir}/${e.name}`]);
+for(const file of [...walk('components'),...walk('app'),...walk('lib')].filter(f=>/\.(tsx?|mjs)$/.test(f))){
+  if(/from "three(\/|")/.test(read(file))) assert.ok(file.startsWith('components/practical/forklift-3d/'),`three.js 는 3D 모듈에서만 불러옵니다: ${file}`);
+}
+const pkg=JSON.parse(read('package.json'));
+assert.equal(pkg.dependencies.three,'0.160.0','three 버전 고정');
+console.log(`Practical tab PASS: ${practicalGuides.length}종목, CBT 탭 #practical, 시뮬레이션 noindex, 실격 기준 ${countRules(forklift)}가지`);
