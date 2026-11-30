@@ -1,6 +1,15 @@
 # PASSMATE Current Status
 
-> Last updated: **2026-11-15**
+> Last updated: **2026-12-01**
+
+### Practical tab / forklift course simulator — 2026-12-01 (release in progress)
+
+- CBT exam pages gain a `#practical` tab where a practical guide exists
+  (지게차운전기능사 first). A noindex simulator route runs the course in 3D on
+  PC (>=1024px, fine pointer, WebGL2) and as a 2D plan view on phones. three.js
+  0.160.0 loads lazily for PC 3D only. Runs are stored in the browser only.
+  Details and limits: PRACTICAL_FORKLIFT_SIM.md. Not yet verified on real
+  iOS/Android devices or low-end PCs.
 
 ### Public favicon repair — 2026-11-15 (release verification in progress)
 

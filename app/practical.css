@@ -1,0 +1,297 @@
+/* 실기: CBT 종목 페이지의 '실기' 탭과 지게차 코스 시뮬레이션 */
+
+/* ---------- 실기 탭 ---------- */
+.ptab { display: grid; gap: 16px; }
+.ptab-card { padding: 20px; border: 1px solid var(--line); border-radius: var(--radius-control); background: var(--white); }
+.ptab-card h2 { margin: 0 0 6px; font-size: 20px; line-height: 1.4; }
+.ptab-card > p { margin: 0 0 14px; color: var(--muted); font-size: 14px; line-height: 1.6; }
+.ptab-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; }
+.ptab-facts > div { padding: 12px 14px; border-radius: var(--radius-control); background: var(--soft); }
+.ptab-facts dt { color: var(--muted); font-size: 12px; }
+.ptab-facts dd { margin: 2px 0 0; font-size: 15px; font-weight: 700; line-height: 1.4; }
+.ptab-sim { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px; align-items: center; border-color: var(--blue-line); background: var(--blue-soft); }
+.ptab-sim .eyebrow { color: var(--blue); }
+.ptab-sim ul { margin: 0; padding-left: 18px; font-size: 14px; line-height: 1.7; }
+.ptab-sim__actions { display: grid; gap: 8px; min-width: 200px; }
+.ptab-sim__actions .button { min-height: 48px; }
+.ptab-segments { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.ptab-segments a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 12px; border: 1px solid var(--blue-line); border-radius: var(--radius-pill); background: var(--white); color: var(--blue); font-size: 13px; font-weight: 700; }
+.ptab-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; counter-reset: pstep; }
+.ptab-steps li { position: relative; padding: 10px 12px 10px 40px; border-radius: var(--radius-control); background: var(--soft); font-size: 14px; line-height: 1.45; counter-increment: pstep; }
+.ptab-steps li::before { content: counter(pstep); position: absolute; left: 10px; top: 9px; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--blue); color: var(--white); font-size: 12px; font-weight: 800; }
+.ptab-rules { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 16px; margin: 0; padding-left: 18px; font-size: 14px; line-height: 1.6; }
+.ptab-rules .is-manual { color: var(--muted); }
+.ptab-source { font-size: 13px; color: var(--muted); }
+.ptab-source a { color: var(--blue); text-decoration: underline; text-underline-offset: 3px; }
+.ptab-history { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 10px 0 0; padding: 0; list-style: none; font-size: 13px; color: var(--muted); }
+.ptab-history b.is-bad { color: var(--error); }
+.ptab-history b.is-good { color: var(--success); }
+@media (max-width: 767px) {
+  .ptab-card { padding: 16px; }
+  .ptab-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ptab-sim { grid-template-columns: minmax(0, 1fr); }
+  .ptab-sim__actions { min-width: 0; }
+  .ptab-steps { grid-template-columns: minmax(0, 1fr); }
+  .ptab-rules { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ---------- 시뮬레이션 ---------- */
+.fsim-page { min-height: 100svh; background: var(--white); }
+.fsim {
+  display: grid; height: 100svh; max-width: 1280px; margin: 0 auto; padding: 6px 12px calc(8px + env(safe-area-inset-bottom)); gap: 6px;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto auto auto minmax(200px, 1fr) auto auto auto;
+  grid-template-areas: "top" "steps" "coach" "dash" "stage" "faults" "controls" "keys";
+  color: var(--ink); touch-action: manipulation; -webkit-user-select: none; user-select: none; overscroll-behavior: none;
+}
+.fsim-top { grid-area: top; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; }
+.fsim-link { display: inline-flex; align-items: center; min-height: 44px; padding: 0 8px; border: 0; background: none; color: var(--blue); font-size: 14px; font-weight: 700; cursor: pointer; }
+.fsim-link:disabled { color: var(--muted); cursor: default; }
+.fsim-clock { display: flex; align-items: baseline; gap: 6px; white-space: nowrap; }
+.fsim-top .fsim-link { white-space: nowrap; }
+.fsim-clock span { color: var(--muted); font-size: 12px; font-weight: 700; }
+.fsim-clock strong { font-size: 24px; font-variant-numeric: tabular-nums; line-height: 1; }
+.fsim-clock strong.is-warn { color: var(--error); }
+.fsim-clock small { color: var(--muted); font-size: 13px; }
+.fsim-steps { grid-area: steps; display: flex; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.fsim-steps li { flex: 1; display: grid; place-items: center; height: 22px; border-radius: 6px; background: var(--soft); color: var(--muted); font-size: 11px; font-weight: 800; }
+.fsim-steps li.is-done { background: var(--blue-soft); color: var(--blue); }
+.fsim-steps li.is-now { background: var(--blue); color: var(--white); }
+.fsim-coach { grid-area: coach; margin: 0; min-height: 2.9em; font-size: 14px; line-height: 1.45; word-break: keep-all; }
+.fsim-coach b { color: var(--blue); }
+.fsim-stage { grid-area: stage; position: relative; min-height: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 12px; background: #e9efe6; }
+.fsim-canvas { display: block; width: 100%; height: 100%; }
+.fsim-inset { position: absolute; left: 8px; top: 8px; width: min(36%, 180px); aspect-ratio: 1; overflow: hidden; border: 2px solid var(--white); border-radius: 10px; box-shadow: 0 2px 10px rgba(17, 24, 39, 0.18); background: #e9efe6; }
+.fsim-inset canvas { display: block; width: 100%; height: 100%; }
+.fsim-inset span { position: absolute; left: 6px; bottom: 4px; padding: 1px 6px; border-radius: 6px; background: rgba(255, 255, 255, 0.85); font-size: 11px; font-weight: 700; color: var(--muted); }
+.fsim-side { position: absolute; right: 8px; top: 8px; bottom: 8px; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; pointer-events: none; }
+.fsim-gauge { position: relative; flex: 1; width: 64px; max-height: 280px; min-height: 120px; border-radius: 10px; background: rgba(255, 255, 255, 0.92); box-shadow: 0 1px 4px rgba(17, 24, 39, 0.12); }
+.fsim-gauge__track { position: absolute; left: 10px; top: 10px; bottom: 10px; width: 12px; border-radius: 6px; background: #e5e7eb; }
+.fsim-gauge__band { position: absolute; left: 0; right: 0; background: rgba(37, 115, 67, 0.45); }
+.fsim-gauge__limit { position: absolute; left: -3px; right: -3px; height: 2px; background: var(--error); }
+.fsim-gauge__target { position: absolute; left: -2px; right: -2px; background: rgba(29, 78, 216, 0.45); outline: 1px solid var(--blue); }
+.fsim-gauge__mark, .fsim-gauge__tip { position: absolute; left: -5px; right: -5px; height: 3px; transform: translateY(-50%); background: var(--ink); border-radius: 2px; transition: top 0.08s linear; }
+.fsim-gauge__tip { height: 2px; background: var(--warning); }
+.fsim-gauge__labels { position: absolute; left: 26px; right: 2px; top: 10px; bottom: 10px; }
+.fsim-gauge__labels span { position: absolute; left: 0; transform: translateY(-50%); font-size: 10px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+.fsim-gauge__labels span.is-target { color: var(--blue); }
+.fsim-readout { display: grid; gap: 2px; width: 104px; margin: 0; padding: 6px 8px; border-radius: 10px; background: rgba(255, 255, 255, 0.92); box-shadow: 0 1px 4px rgba(17, 24, 39, 0.12); font-size: 12px; }
+.fsim-readout div { display: flex; justify-content: space-between; gap: 4px; }
+.fsim-readout dt { color: var(--muted); }
+.fsim-readout dd { margin: 0; font-weight: 800; font-variant-numeric: tabular-nums; }
+.fsim-note { position: absolute; left: 8px; right: 124px; bottom: 8px; margin: 0; padding: 6px 10px; border-radius: 8px; background: rgba(17, 24, 39, 0.82); color: var(--white); font-size: 13px; }
+.fsim-signal { position: absolute; left: 50%; top: 50%; width: auto; min-height: 52px; padding: 0 28px; white-space: nowrap; transform: translate(-50%, -50%); font-size: 16px; box-shadow: 0 4px 14px rgba(29, 78, 216, 0.35); }
+.fsim-overlay { position: absolute; inset: 0; display: grid; place-content: center; gap: 12px; background: rgba(255, 255, 255, 0.78); text-align: center; font-size: 18px; font-weight: 800; }
+.fsim-overlay p { margin: 0; }
+.fsim-result { position: absolute; left: 10px; right: 10px; bottom: 10px; max-height: 78%; overflow: auto; padding: 16px; border-radius: 14px; background: var(--white); box-shadow: 0 8px 28px rgba(17, 24, 39, 0.25); -webkit-user-select: text; user-select: text; }
+.fsim-result h2 { margin: 0; font-size: 20px; }
+.fsim-result__time { margin: 4px 0 10px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.fsim-result__faults { display: grid; gap: 6px; margin: 0 0 8px; padding: 0; list-style: none; }
+.fsim-result__faults li { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+.fsim-result__faults b { display: grid; place-items: center; flex: none; width: 22px; height: 22px; border-radius: 50%; background: var(--error); color: var(--white); font-size: 12px; }
+.fsim-result__hint, .fsim-result__trend, .fsim-result__note { margin: 6px 0 0; font-size: 13px; color: var(--muted); }
+.fsim-link--inline { min-height: 44px; padding: 0 4px; font-size: 13px; text-decoration: underline; text-underline-offset: 3px; }
+.fsim-result-peek { position: absolute; left: 50%; top: 10px; width: auto; max-width: calc(100% - 190px); min-height: 44px; padding: 0 16px; transform: translateX(-50%); white-space: nowrap; font-size: 14px; box-shadow: 0 4px 14px rgba(29, 78, 216, 0.35); }
+.fsim-result__actions { display: flex; gap: 8px; margin-top: 14px; }
+.fsim-result__actions .button { flex: 1; min-height: 48px; }
+.fsim-faults { grid-area: faults; display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 0; padding: 0; list-style: none; font-size: 12px; color: var(--error); }
+.fsim-faults b { display: inline-grid; place-items: center; width: 18px; height: 18px; margin-right: 2px; border-radius: 50%; background: var(--error); color: var(--white); font-size: 11px; }
+.fsim-controls {
+  grid-area: controls; display: grid; gap: 6px; align-items: end; justify-content: space-between;
+  grid-template-columns: auto auto auto;
+  grid-template-areas: "lever lever fine" "steer pedals mast";
+}
+.fsim-lever { grid-area: lever; display: grid; grid-template-columns: repeat(3, minmax(56px, 1fr)); overflow: hidden; border: 1px solid var(--line); border-radius: 10px; }
+.fsim-lever__btn { min-height: 44px; padding: 0 8px; border: 0; border-left: 1px solid var(--line); background: var(--white); color: var(--muted); font-size: 13px; font-weight: 800; cursor: pointer; }
+.fsim-lever__btn:first-child { border-left: 0; }
+.fsim-lever__btn.is-on { background: var(--ink); color: var(--white); }
+.fsim-pad { position: relative; display: grid; gap: 4px; padding-top: 16px; }
+.fsim-pad__label { position: absolute; left: 0; right: 0; top: 0; color: var(--muted); font-size: 11px; font-weight: 700; text-align: center; white-space: nowrap; }
+.fsim-pad--steer { grid-area: steer; grid-template-columns: repeat(2, 44px); }
+.fsim-pad--pedals { grid-area: pedals; grid-template-columns: repeat(3, 46px); }
+.fsim-pad--mast { grid-area: mast; grid-template-columns: repeat(2, 44px); }
+.fsim-btn { position: relative; display: grid; place-items: center; min-width: 44px; min-height: 48px; padding: 0 4px; overflow: hidden; border: 1px solid var(--line); border-radius: 12px; background: var(--soft); color: var(--ink); font-size: 16px; font-weight: 800; touch-action: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.fsim-btn.is-on { border-color: var(--blue); background: var(--blue-soft); color: var(--blue); }
+.fsim-btn--small { font-size: 12px; }
+.fsim-btn--wide { grid-column: 1 / -1; min-height: 44px; }
+/* 페달: 밟은 깊이만큼 아래에서 차오른다 */
+.fsim-btn--pedal { min-height: 96px; align-items: end; padding-bottom: 8px; font-size: 12px; z-index: 0; }
+.fsim-btn--pedal::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--level, 0) * 100%); background: var(--pedal-fill); opacity: 0.35; z-index: -1; transition: height 0.05s linear; }
+.fsim-btn--inch { --pedal-fill: var(--warning); }
+.fsim-btn--brake { --pedal-fill: var(--error); }
+.fsim-btn--accel { --pedal-fill: var(--success); }
+.fsim-fine { grid-area: fine; display: flex; align-items: center; justify-content: flex-end; gap: 6px; min-height: 44px; font-size: 12px; color: var(--muted); white-space: nowrap; }
+
+/* 계기판 */
+.fsim-dash { grid-area: dash; display: grid; grid-template-columns: 96px auto auto minmax(0, 1fr); align-items: center; gap: 10px; padding: 6px 10px; border-radius: 12px; background: #111827; color: #f9fafb; }
+.fsim-dash__tach { position: relative; }
+.fsim-tach__unit { fill: #9ca3af; font-size: 7px; font-weight: 700; text-anchor: middle; }
+.fsim-tach { display: block; width: 96px; height: auto; }
+.fsim-tach__track { fill: none; stroke: #374151; stroke-width: 7; }
+.fsim-tach__red { fill: none; stroke: #ef4444; stroke-width: 7; }
+.fsim-tach__fill { fill: none; stroke: #60a5fa; stroke-width: 7; }
+.fsim-tach__needle { stroke: #f9fafb; stroke-width: 2.5; stroke-linecap: round; }
+.fsim-tach__tick { fill: #9ca3af; font-size: 8px; font-weight: 700; text-anchor: middle; }
+.fsim-tach__value { fill: #f9fafb; font-size: 13px; font-weight: 800; text-anchor: middle; font-variant-numeric: tabular-nums; paint-order: stroke; stroke: #111827; stroke-width: 3px; }
+.fsim-dash__speed { display: grid; justify-items: center; line-height: 1.1; }
+.fsim-dash__speed strong { font-size: 22px; font-variant-numeric: tabular-nums; }
+.fsim-dash__speed span { font-size: 10px; color: #9ca3af; white-space: nowrap; }
+.fsim-dash__lever { display: grid; gap: 2px; }
+.fsim-dash__lever b { display: grid; place-items: center; width: 22px; height: 16px; border-radius: 4px; color: #6b7280; font-size: 11px; }
+.fsim-dash__lever b.is-on { background: #f9fafb; color: #111827; }
+.fsim-dash__pedals { display: flex; align-items: flex-end; justify-content: flex-end; gap: 6px; }
+.fsim-pedalbar { display: grid; justify-items: center; gap: 2px; }
+.fsim-pedalbar__track { position: relative; display: block; width: 10px; height: 34px; overflow: hidden; border-radius: 3px; background: #374151; }
+.fsim-pedalbar__track i { position: absolute; left: 0; right: 0; bottom: 0; background: #f9fafb; }
+.fsim-pedalbar__track em { position: absolute; left: -2px; right: -2px; height: 1px; background: #f59e0b; }
+.fsim-pedalbar small { font-size: 9px; color: #9ca3af; white-space: nowrap; }
+.fsim-dash__clutch { align-self: center; min-width: 48px; font-size: 10px; font-weight: 700; color: #86efac; text-align: right; }
+.fsim-dash__clutch.is-off { color: #fbbf24; }
+.fsim-keys { grid-area: keys; display: none; margin: 0; font-size: 12px; color: var(--muted); line-height: 1.6; }
+@media (hover: hover) and (pointer: fine) { .fsim-keys { display: block; } }
+@media (max-width: 767px) {
+  .fsim-inset { width: 112px; left: 6px; top: 6px; }
+  .fsim-side { right: 6px; top: 6px; bottom: 6px; }
+  .fsim-gauge { width: 50px; max-height: 190px; min-height: 110px; }
+  .fsim-gauge__labels span { font-size: 9px; }
+  .fsim-readout { width: 88px; padding: 4px 6px; font-size: 11px; }
+  .fsim-note { right: 100px; font-size: 12px; }
+}
+@media (max-width: 380px) {
+  .fsim { padding-inline: 10px; }
+  .fsim-clock span { display: none; }
+  .fsim-dash { grid-template-columns: 84px auto auto minmax(0, 1fr); gap: 6px; padding: 4px 8px; }
+  .fsim-tach { width: 84px; }
+  .fsim-pad--pedals { grid-template-columns: repeat(3, 44px); }
+}
+@media (min-width: 1024px) {
+  .fsim {
+    grid-template-columns: minmax(0, 1fr) 340px; column-gap: 16px; padding: 12px 20px 16px;
+    grid-template-rows: auto auto auto auto auto auto 1fr;
+    grid-template-areas: "top top" "stage steps" "stage coach" "stage dash" "stage faults" "stage controls" "stage keys";
+  }
+  .fsim-coach { font-size: 15px; }
+  .fsim-controls { align-content: start; }
+  .fsim-dash { grid-template-columns: 110px auto auto minmax(0, 1fr); }
+  .fsim-tach { width: 110px; }
+  .fsim-inset { width: 200px; }
+}
+
+/* ---------- 시작 화면 ---------- */
+.fsim-setup { max-width: 640px; margin: 0 auto; padding: 12px 16px 48px; color: var(--ink); }
+.fsim-setup h1 { margin: 8px 0 6px; font-size: clamp(24px, 4vw, 32px); line-height: 1.35; }
+.fsim-lead { margin: 0 0 20px; color: var(--muted); line-height: 1.6; }
+.fsim-choice { display: grid; gap: 8px; margin: 0 0 16px; padding: 0; border: 0; }
+.fsim-choice legend { margin-bottom: 8px; font-weight: 800; }
+.fsim-choice label { display: grid; gap: 2px; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--radius-control); cursor: pointer; }
+.fsim-choice label.is-on { border-color: var(--blue); background: var(--blue-soft); }
+.fsim-choice input { position: absolute; opacity: 0; pointer-events: none; }
+.fsim-choice label span { color: var(--muted); font-size: 13px; }
+.fsim-choice--chips { display: flex; flex-wrap: wrap; }
+.fsim-choice--chips legend { width: 100%; }
+.fsim-choice--chips label { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: var(--radius-pill); font-size: 14px; font-weight: 700; }
+.fsim-choice label:has(input:focus-visible) { outline: 2px solid var(--blue); outline-offset: 2px; }
+.fsim-toggle { display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: 14px; }
+.fsim-start { width: 100%; min-height: 52px; margin-top: 8px; font-size: 16px; }
+.fsim-history { margin-top: 24px; }
+.fsim-history h2 { margin: 0 0 8px; font-size: 16px; }
+.fsim-history ul { display: grid; gap: 4px; margin: 0 0 6px; padding: 0; list-style: none; }
+.fsim-history li { display: grid; grid-template-columns: 110px minmax(0, 1fr) auto; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+.fsim-history b.is-bad { color: var(--error); }
+.fsim-history b.is-good { color: var(--success); }
+.fsim-history small { color: var(--muted); }
+.fsim-about { margin-top: 20px; font-size: 14px; color: var(--muted); }
+.fsim-about summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 700; color: var(--ink); }
+.fsim-about ul { margin: 0; padding-left: 18px; line-height: 1.7; }
+
+/* ---------- PC 3D 시뮬레이션 (1024px 이상) ---------- */
+.f3d { display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; gap: 10px; height: 100svh; padding: 12px 20px 14px; background: var(--soft); color: var(--ink); -webkit-user-select: none; user-select: none; }
+.f3d-top { display: flex; align-items: center; gap: 14px; min-height: 44px; }
+.f3d-tag { padding: 4px 12px; border-radius: var(--radius-pill); background: var(--blue-soft); color: var(--blue); font-size: 13px; font-weight: 800; white-space: nowrap; }
+.f3d-steps { width: 280px; flex: none; }
+.f3d-top .fsim-clock { margin-left: auto; }
+.f3d-top-actions { display: flex; gap: 8px; }
+.f3d-top-actions .button { min-height: 40px; padding: 0 14px; font-size: 14px; }
+.f3d-coach { margin: 0; font-size: 15px; line-height: 1.5; word-break: keep-all; }
+.f3d-coach b { color: var(--blue); }
+.f3d-main { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 12px; min-height: 0; }
+.f3d-stage { position: relative; min-height: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 14px; background: #cdd6df; }
+.f3d-canvas { display: block; width: 100%; height: 100%; }
+.f3d-note { right: auto; left: 50%; bottom: 14px; width: max-content; max-width: 80%; transform: translateX(-50%); }
+.f3d-side { display: flex; flex-direction: column; gap: 10px; min-height: 0; overflow: auto; }
+.f3d-card { padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--white); }
+.f3d-card-title { display: flex; align-items: baseline; gap: 6px; margin: 0 0 8px; color: var(--muted); font-size: 13px; font-weight: 800; }
+.f3d-card-title small { font-weight: 600; }
+.f3d-seg + .f3d-card-title { margin-top: 12px; }
+.f3d-fork { display: flex; gap: 14px; align-items: stretch; }
+.f3d-fork .fsim-gauge { flex: none; height: 168px; min-height: 0; max-height: none; background: var(--soft); box-shadow: none; }
+.f3d-readout { display: grid; align-content: center; gap: 8px; margin: 0; }
+.f3d-readout dt { color: var(--muted); font-size: 12px; }
+.f3d-readout dd { margin: 0; font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.f3d-seg { display: grid; grid-auto-columns: 1fr; grid-auto-flow: column; overflow: hidden; border: 1px solid var(--line); border-radius: 10px; }
+.f3d-seg button { min-height: 38px; border: 0; border-left: 1px solid var(--line); background: var(--white); color: var(--muted); font-size: 13px; font-weight: 700; cursor: pointer; }
+.f3d-seg button:first-child { border-left: 0; }
+.f3d-seg button[aria-pressed="true"] { background: var(--blue); color: var(--white); }
+.f3d-toggles { display: flex; flex-wrap: wrap; gap: 6px; }
+.f3d-toggles button { min-height: 36px; padding: 0 12px; border: 1px solid var(--line); border-radius: var(--radius-pill); background: var(--white); color: var(--muted); font-size: 13px; font-weight: 700; cursor: pointer; }
+.f3d-toggles button[aria-pressed="true"] { border-color: var(--blue); background: var(--blue-soft); color: var(--blue); }
+.f3d-toggles button:disabled { opacity: 0.5; cursor: default; }
+.f3d-faults { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.f3d-faults li { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 10px; background: var(--error-soft); color: var(--error); font-size: 13px; font-weight: 700; }
+.f3d-faults b { display: grid; place-items: center; flex: none; width: 20px; height: 20px; border-radius: 50%; background: var(--error); color: var(--white); font-size: 11px; }
+/* 운전 조작부: 왼쪽 레버와 핸들, 가운데 리프트와 틸트, 오른쪽 페달 (실제 운전석 배치) */
+.f3d-deck { display: grid; grid-template-columns: auto auto auto minmax(0, 1fr); align-items: end; gap: 28px; padding: 12px 18px 10px; border: 1px solid var(--line); border-radius: 14px; background: var(--white); }
+.f3d-group { display: grid; gap: 8px; justify-items: start; }
+.f3d-group--pedals { justify-self: end; justify-items: end; }
+.f3d-label { color: var(--muted); font-size: 12px; font-weight: 800; white-space: nowrap; }
+.f3d-lever { display: grid; overflow: hidden; border: 1px solid var(--line); border-radius: 12px; }
+.f3d-lever button { display: flex; align-items: center; gap: 8px; min-width: 96px; min-height: 42px; padding: 0 14px; border: 0; border-top: 1px solid var(--line); background: var(--white); color: var(--muted); font-size: 13px; font-weight: 700; cursor: pointer; }
+.f3d-lever button:first-child { border-top: 0; }
+.f3d-lever button b { font-size: 16px; }
+.f3d-lever button[aria-pressed="true"] { background: var(--blue); color: var(--white); }
+.f3d-wheel { position: relative; width: 130px; height: 130px; border-radius: 50%; touch-action: none; cursor: grab; }
+.f3d-wheel:active { cursor: grabbing; }
+.f3d-wheel svg { display: block; width: 100%; height: 100%; }
+.f3d-wheel .rim { fill: none; stroke: #374151; stroke-width: 12; }
+.f3d-wheel .spoke { stroke: #4b5563; stroke-width: 9; stroke-linecap: round; }
+.f3d-wheel .mark { stroke: var(--blue); stroke-width: 4; stroke-linecap: round; }
+.f3d-wheel .knob { fill: var(--blue); stroke: var(--white); stroke-width: 2; }
+.f3d-wheel-center { position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; transform: translate(-50%, -50%); border: 1px solid var(--line); border-radius: 50%; background: var(--white); color: var(--muted); font-size: 11px; font-weight: 700; cursor: pointer; }
+.f3d-levers { display: flex; gap: 12px; margin-bottom: 20px; }
+.f3d-vlever { position: relative; width: 48px; height: 130px; border: 1px solid var(--line); border-radius: 24px; background: var(--soft); touch-action: none; cursor: ns-resize; }
+.f3d-vlever::before { content: ""; position: absolute; left: 10px; right: 10px; top: 50%; height: 1px; background: var(--line); }
+.f3d-vlever .knob { position: absolute; left: 4px; right: 4px; height: 36px; top: calc(50% - 18px - var(--y, 0) * (50% - 22px)); border: 1px solid var(--line); border-radius: 18px; background: var(--white); box-shadow: var(--shadow); }
+.f3d-vlever.is-on .knob { border-color: var(--blue); background: var(--blue); }
+.f3d-vlever .tip { position: absolute; left: 0; right: 0; color: var(--muted); font-size: 10px; font-weight: 700; text-align: center; pointer-events: none; }
+.f3d-vlever .tip.top { top: 6px; }
+.f3d-vlever .tip.bot { bottom: 6px; }
+.f3d-vlever .name { position: absolute; left: -8px; right: -8px; bottom: -20px; color: var(--ink); font-size: 11px; font-weight: 800; text-align: center; pointer-events: none; }
+.f3d-pedals { display: grid; grid-template-columns: repeat(3, 72px); gap: 10px; }
+.f3d-pedal { position: relative; height: 130px; overflow: hidden; border: 1px solid var(--line); border-radius: 12px; background: repeating-linear-gradient(0deg, var(--soft) 0 6px, #eceff3 6px 9px); touch-action: none; cursor: ns-resize; }
+.f3d-pedal i { position: absolute; left: 0; right: 0; top: 0; height: calc(var(--level, 0) * 100%); background: var(--fill); opacity: 0.3; }
+.f3d-pedal b { position: absolute; left: 0; right: 0; top: 6px; font-size: 12px; font-variant-numeric: tabular-nums; text-align: center; pointer-events: none; }
+.f3d-pedal small { position: absolute; left: 0; right: 0; bottom: 8px; font-size: 13px; font-weight: 800; text-align: center; pointer-events: none; }
+.f3d-pedal--inching { --fill: var(--warning); }
+.f3d-pedal--brake { --fill: var(--error); }
+.f3d-pedal--accel { --fill: var(--success); }
+.f3d-pedal--inching::after { content: ""; position: absolute; left: 0; right: 0; top: calc(var(--clutch-end) * 100%); border-top: 1px dashed var(--warning); }
+.f3d-keys { grid-column: 1 / -1; margin: 0; color: var(--muted); font-size: 12px; }
+.f3d-wheel:focus-visible, .f3d-vlever:focus-visible, .f3d-pedal:focus-visible, .f3d-seg button:focus-visible, .f3d-toggles button:focus-visible, .f3d-lever button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.f3d .fsim-result { left: auto; right: 12px; max-width: 520px; }
+@media (max-height: 760px) { .f3d-wheel { width: 110px; height: 110px; } .f3d-vlever, .f3d-pedal { height: 110px; } .f3d-coach { font-size: 14px; } }
+/* PC 시작 화면: 3D·2D 화면 고르기 */
+.fsim-viewpick { display: grid; gap: 8px; margin: 0 0 16px; padding: 0; border: 0; }
+.fsim-viewpick legend { margin-bottom: 8px; font-weight: 800; }
+.fsim-viewpick div { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.fsim-viewpick button { display: grid; gap: 2px; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius-control); background: var(--white); color: var(--ink); text-align: left; cursor: pointer; }
+.fsim-viewpick button b { font-size: 15px; }
+.fsim-viewpick button span { color: var(--muted); font-size: 13px; }
+.fsim-viewpick button[aria-pressed="true"] { border-color: var(--blue); background: var(--blue-soft); }
+.fsim-loading { display: grid; place-items: center; min-height: 100svh; color: var(--muted); font-size: 15px; }
+.f3d-side .fsim-dash { grid-template-columns: 100px minmax(0, 1fr) auto; gap: 6px 10px; }
+.f3d-side .fsim-dash__pedals { grid-column: 1 / -1; justify-content: space-between; }
+.f3d-side .fsim-tach { width: 100px; }
+.f3d-fork .fsim-gauge { height: 140px; }
+.f3d-deck { grid-template-columns: auto auto auto minmax(0, 1fr) auto; }
+.f3d-group--assists { align-self: center; justify-self: center; justify-items: center; }
+.f3d-group--assists .f3d-toggles { flex-direction: column; align-items: stretch; }
