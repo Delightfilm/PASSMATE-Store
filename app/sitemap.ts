@@ -10,6 +10,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${SITE_URL}/terms/` },
     { url: `${SITE_URL}/privacy/` },
     ...publicQualifications.map(item => ({ url: `${SITE_URL}${qualificationHref(item.slug)}` })),
-    ...learningGuides.map(item => ({ url: `${SITE_URL}${learningGuideHref(item.slug)}`, lastModified: learningGuideCheckedAt })),
+    ...learningGuides.map(item => ({ url: `${SITE_URL}${learningGuideHref(item.slug)}`, lastModified: item.checkedAt ?? learningGuideCheckedAt })),
   ];
 }
