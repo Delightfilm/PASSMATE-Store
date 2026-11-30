@@ -5,6 +5,7 @@ export type LearningExample = {
 };
 type LearningGuide = {
   slug: string; title: string; description: string; introduction: string;
+  checkedAt?: string; exampleScope?: string; referenceScope?: string;
   approach: string[]; checkpoints: string[];
   questions: { id: string; question: string; answer: string; exampleId: string; sourceIds: string[] }[];
   sources: { id: string; label: string; href: string }[]; examples: LearningExample[];
@@ -14,6 +15,37 @@ export function learningGuideHref(slug: string) { return `/cbt/${encodeURICompon
 const physics = "https://openstax.org/books/university-physics-volume-";
 
 export const learningGuides: LearningGuide[] = [
+  {
+    slug: "조주기능사",
+    checkedAt: "2026-12-01",
+    title: "조주기능사 필기 공부 방법과 비율·단위·도수 계산 예시",
+    description: "조주기능사 기출을 복습하며 배합비, 미국식 fl oz와 mL, 알코올 도수 ABV를 구분해 보세요. 자체 제작 계산 예시에서 회차별 문제풀이로 이어집니다.",
+    introduction: "조주기능사 기출을 복습할 때는 음료의 특성, 재료를 계량하는 단위, 배합 조건을 함께 확인하세요. 여기서는 비율·부피 단위·도수를 세 가지 자체 제작 계산 예시로 짚고 실제 기출 문제풀이로 이어갑니다.",
+    exampleScope: "공식 기출문제나 실기 공개 레시피를 재현한 것이 아닌 자체 제작 계산 예시입니다. 예시의 가정을 확인하고, 실제 시험에 적용할 출제기준·공개문제·환산 조건은 Q-Net 자료에서 별도로 확인하세요.",
+    referenceScope: "아래 자료에서 비례식, 미국식 부피 단위, 알코올 용량 백분율의 정의를 대조해 설명과 예시를 작성했습니다. Q-Net 출제기준은 실제 시험 범위를 확인하는 자료이며, 이 세 예시가 전체 범위를 대신하지 않습니다.",
+    approach: [
+      "한 회차를 풀고 틀린 문제를 음료 특성, 조주 방법과 계량, 영업장 관리 등으로 나눕니다. 문제은행의 과거 기출과 준비하는 시험의 적용 출제기준은 구분해서 확인하세요.",
+      "수치가 나오는 문제에서는 전체 부피와 각 재료의 부피, 비율의 합, 도수의 기준을 먼저 적습니다. oz처럼 뜻이 여러 개인 표기는 부피 단위인지와 어느 단위계인지 확인하세요.",
+      "틀린 이유와 계산 조건을 한 문장으로 정리한 뒤 회차별 기출로 돌아갑니다. 실기 준비에는 해당 회차의 공식 공개문제와 준비물 안내를 따로 확인하세요.",
+    ],
+    checkpoints: ["비율의 각 숫자를 더해 전체 몫 수부터 구하기", "중량 oz와 부피 fl oz, 미국식과 다른 단위계의 환산을 구분하기", "ABV는 부피 백분율이며 서로 다른 부피를 섞을 때 도수의 단순 평균을 쓰지 않기"],
+    questions: [
+      { id: "joju-ratio-parts", question: "배합비가 2:1:1이면 각 재료의 양은 어떻게 구하나요?", answer: "2:1:1은 전체가 4몫이라는 뜻입니다. 전체 양을 4로 나눈 뒤 각 재료의 몫 수를 곱하면 됩니다. 전체 양이 달라져도 비율을 유지하려면 모든 재료에 같은 배수를 적용합니다. 먼저 비율의 합과 전체 부피의 단위를 확인하세요.", exampleId: "joju-ratio", sourceIds: ["proportion"] },
+      { id: "joju-ounce-unit", question: "oz를 항상 30 mL로 바꿔도 되나요?", answer: "표기만 보고 단정하지 마세요. 중량 ounce와 부피 fluid ounce는 다른 단위이며, 부피 단위도 미국식인지 확인해야 합니다. NIST의 미국식 근사 환산표는 1 fl oz를 약 29.57 mL로 제시합니다. 문제나 공식 레시피가 별도의 환산값을 명시했다면 그 조건을 먼저 확인하세요.", exampleId: "joju-fluid-ounce", sourceIds: ["fluid-unit"] },
+      { id: "joju-abv-weight", question: "도수가 다른 액체를 섞으면 도수의 평균을 구하면 되나요?", answer: "각 액체의 부피가 다르면 도수 숫자를 단순 평균하면 안 됩니다. ABV는 전체 부피에서 알코올 부피가 차지하는 백분율입니다. 부피를 단순 합산하는 계산 모형에서는 각 재료의 부피에 알코올 비율을 곱해 합한 뒤 전체 부피로 나눕니다. 실제 혼합의 부피 수축이나 얼음이 녹는 양 등은 이 기초 계산에서 제외합니다.", exampleId: "joju-abv", sourceIds: ["abv", "proportion"] },
+    ],
+    sources: [
+      { id: "qnet", label: "Q-Net — 조주기능사 출제기준 자료실", href: "https://www.q-net.or.kr/cst006.do?artlSeq=5213459&brdId=Q006&code=1202&gId=&gSite=Q&id=cst00602" },
+      { id: "proportion", label: "OpenStax Prealgebra 2e — Proportions and Their Applications", href: "https://openstax.org/books/prealgebra-2e/pages/6-5-solve-proportions-and-their-applications" },
+      { id: "fluid-unit", label: "NIST — U.S. Customary Measures to Metric", href: "https://www.nist.gov/pml/owm/metric-si/unit-conversion/approximate-conversions-us-customary-measures-metric" },
+      { id: "abv", label: "NIAAA — Alcohol by Volume (ABV)의 정의", href: "https://www.niaaa.nih.gov/alcohols-effects-health/what-standard-drink" },
+    ],
+    examples: [
+      { id: "joju-ratio", concept: "전체 부피와 배합비", question: "세 재료를 부피비 2:1:1로 섞어 총 120 mL를 만들 때 첫 번째 재료는 몇 mL일까요?", assumption: "같은 부피 단위를 쓰며, 혼합 전 부피를 단순 합산합니다. 얼음이나 혼합에 따른 부피 변화는 없습니다.", formula: "각 재료의 부피 = 전체 부피 × 해당 몫 / 전체 몫의 합", steps: ["전체 몫은 2 + 1 + 1 = 4이고 한 몫은 120 / 4 = 30 mL입니다.", "첫 번째 재료는 두 몫이므로 30 × 2 = 60 mL입니다. 나머지를 각각 30 mL로 두면 합계가 120 mL인지 확인할 수 있습니다."], answer: "60 mL", mistake: "첫 번째 숫자 2로 전체 양을 나누는 대신, 비율 전체의 합 4를 분모로 사용하세요.", sourceIds: ["proportion"], result: { value: 60, unit: "mL" } },
+      { id: "joju-fluid-ounce", concept: "미국식 fluid ounce와 mL", question: "미국식 1 fl oz ≈ 29.57 mL라는 근사 환산값을 쓸 때 2 fl oz는 약 몇 mL일까요?", assumption: "미국식 부피 fluid ounce에 한정하고 문제에 주어진 근사값 29.57을 사용합니다. 중량 ounce를 부피로 바꾸는 계산이 아닙니다.", formula: "부피(mL) ≈ 부피(U.S. fl oz) × 29.57", steps: ["부피 단위가 미국식 fl oz이고 주어진 환산값이 29.57 mL인지 확인합니다.", "2 × 29.57 = 59.14이므로 약 59.14 mL입니다. 이 근사 환산을 별도의 환산 조건이 있는 모든 시험 문제에 일괄 적용하지 않습니다."], answer: "약 59.14 mL", mistake: "oz만 보고 질량과 부피를 혼동하거나, 단위계와 문제의 환산 조건을 확인하지 않은 채 30을 곱하지 마세요.", sourceIds: ["fluid-unit"], result: { value: 59.14, unit: "mL" } },
+      { id: "joju-abv", concept: "도수와 알코올 부피 비율", question: "알코올 도수 40% vol인 액체 60 mL에 알코올이 없는 물 90 mL를 섞는 단순 계산에서 도수는 몇 % vol일까요?", assumption: "도수는 ABV 기준이며 알코올 손실·부피 수축·얼음 등은 무시하고 혼합 부피를 150 mL로 가정합니다. 실제 음료의 도수를 측정한 결과가 아닙니다.", formula: "도수(% vol) = 알코올 부피 / 혼합 후 전체 부피 × 100", steps: ["알코올 부피는 60 × 0.40 = 24 mL이고 전체 부피는 60 + 90 = 150 mL입니다.", "24 / 150 × 100 = 16이므로 이 가정에서 도수는 16% vol입니다. (40 + 0) / 2 = 20이라는 단순 평균은 두 재료의 부피가 다르므로 맞지 않습니다."], answer: "16% vol", mistake: "퍼센트 40을 비율 0.40으로 바꾸고, 분모에는 첫 재료의 양이 아닌 혼합 후 전체 부피를 넣으세요.", sourceIds: ["abv", "proportion"], result: { value: 16, unit: "% vol" } },
+    ],
+  },
   {
     slug: "전기기능사",
     title: "전기기능사 필기 공부 방법과 개념 풀이 예시",

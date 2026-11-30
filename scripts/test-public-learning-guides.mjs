@@ -16,9 +16,14 @@ const search=robots.rules.find(rule=>rule.userAgent==='OAI-SearchBot');
 assert.equal(trainer?.disallow,'/');
 assert.equal(search?.allow,'/');
 assert.ok(search.disallow.includes('/api/') && search.disallow.includes('/admin/'),'Explicit search bot rule must retain private exclusions');
-assert.equal(learningGuides.length,3);
-assert.equal(new Set(learningGuides.flatMap(g=>g.examples.map(e=>e.id))).size,10);
+assert.equal(learningGuides.length,4);
+assert.equal(new Set(learningGuides.flatMap(g=>g.examples.map(e=>e.id))).size,13);
 assert.equal(learningGuideCheckedAt,'2026-11-13');
+const joju=learningGuides.find(g=>g.slug==='조주기능사');
+assert.ok(joju,'The actually crawled but unindexed qualification needs its own sourced learning guide');
+assert.equal(joju.checkedAt,'2026-12-01');
+assert.equal(sitemap.length,508,'Add only the authored guide; keep the existing qualification URLs');
+assert.ok(joju.sources.some(s=>s.href.startsWith('https://www.q-net.or.kr/')));
 const {AppRouterContext}=await import('next/dist/shared/lib/app-router-context.shared-runtime.js');
 const homeModule=loadAnalyticsTs('app/page.tsx');
 const home=renderToStaticMarkup(React.createElement(AppRouterContext.Provider,{value:{}},homeModule.default()));
@@ -43,7 +48,12 @@ for(const guide of learningGuides){
  assert.equal(breadcrumb.itemListElement[2].name,'학습 안내');
  assert.ok(html.includes(`<h1>${guide.title}</h1>`));
  assert.ok(html.includes('자체 제작'));
-  assert.ok(html.includes(learningGuideCheckedAt));
+ assert.ok(html.includes(guide.checkedAt ?? learningGuideCheckedAt));
+ if(guide.slug==='조주기능사'){
+  assert.ok(html.includes('56회차') && html.includes('3,337문항'),'Coverage must come from the existing public catalog');
+  assert.ok(html.includes('fl oz') && html.includes('ABV'));
+  assert.ok(!html.includes('물리 법칙과 신호 처리'),'References must describe this guide, not unrelated physics content');
+ }
  assert.ok(html.includes(`/cbt/${encodeURIComponent(guide.slug)}/`),'Guide must lead to its actual practice page');
  assert.equal(guide.examples.length,guide.slug==='무대음향-3급'?4:3);
  assert.ok(html.includes(`개념 풀이 예시 ${guide.examples.length}개`),'Example counts must follow actual authored content');
@@ -64,7 +74,7 @@ for(const guide of learningGuides){
  const meta=await route.generateMetadata({params});
  assert.equal(meta.alternates.canonical,`https://www.mypassmate.com${learningGuideHref(guide.slug)}`);
  assert.equal(sitemap.filter(e=>e.url===meta.alternates.canonical).length,1);
- assert.equal(sitemap.find(e=>e.url===meta.alternates.canonical).lastModified,learningGuideCheckedAt,'Sitemap uses the actual fixed content review date');
+ assert.equal(sitemap.find(e=>e.url===meta.alternates.canonical).lastModified,guide.checkedAt ?? learningGuideCheckedAt,'Each guide retains its actual fixed review date');
  assert.ok(!/noindex|문제 데이터를 불러오지 못/.test(html));
 }
 for(const slug of ['missing-guide','jo','제과기능사','%E0%A4%A']){
@@ -77,5 +87,6 @@ for(const [id,value,unit] of [
  ['forklift-hydraulic',120*(10/2),'N'],['forklift-moment',100*2,'N·m'],['forklift-work',(1000*0.2)/5,'W'],
  ['audio-level',20*Math.log10(3),'dB'],['audio-sampling',48000-30000,'Hz'],['audio-delay',10.29/343*1000,'ms'],
  ['audio-reference-voltage',0.775*10**(4/20),'V RMS'],
+ ['joju-ratio',120*2/(2+1+1),'mL'],['joju-fluid-ounce',2*29.57,'mL'],['joju-abv',(60*0.40)/(60+90)*100,'% vol'],
 ]){assert.ok(Math.abs(values[id].value-value)<0.01,`${id}: independently checked value`);assert.equal(values[id].unit,unit);}
-console.log('Public learning guides PASS: 3 cold-rendered guides, 10 examples, sourced question anchors, home/hub discovery, canonical/sitemap, real404 and numerical/unit checks');
+console.log('Public learning guides PASS: 4 cold-rendered guides, 13 examples, sourced question anchors, per-guide review dates, home/hub discovery, canonical/sitemap, real404 and numerical/unit checks');
