@@ -141,6 +141,22 @@ retry, motion preference, cache hit, responsive layout and the exam flow.
 No answering, grading, saving or submission handlers or NAS/proxy/CDN settings
 are modified by this presentation change.
 
+## CBT public NAS connection hint — 2026-12-01
+
+`app/cbt/layout.tsx` emits one server-rendered anonymous preconnect only when
+the configured public question-bank origin normalizes exactly to
+`https://content.mypassmate.com`. The hint is scoped to CBT routes and prepares
+DNS/TLS before the existing catalog fetch; it adds no request script or new
+content origin. Home, store and account layouts do not receive this hint.
+
+Catalog `no-store`, bundle integrity checks, cache/retry policy, authentication
+and WAF remain unchanged. A hint can reduce connection setup on a cold visit;
+it does not eliminate origin processing time or guarantee a fixed saving.
+`scripts/test-nas-preconnect.mjs` checks actual React server rendering,
+anonymous mode, the origin allowlist and retained child content, and runs in
+`check:public-content`. Production adoption must be verified from the deployed
+document and a real CBT data-loading trace.
+
 ## Image-choice recovery — 2026-10-04 (not activated)
 
 Choices now support optional `images: string[]` alongside text. Preserve every
