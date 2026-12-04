@@ -1,0 +1,87 @@
+/* 필답형 실기: 실기 탭(wtab-*) · 답안 연습 화면(wsim-*). 상단 바·뒤로가기·모드 전환은 esim-* 를 함께 쓴다 */
+
+/* ---------- 실기 탭 ---------- */
+.wtab-facts { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.wtab-notes, .wtab-tips { margin: 12px 0 0; padding-left: 18px; font-size: 14px; line-height: 1.7; }
+.wtab-notes { color: var(--ink); }
+.wtab-tips { margin-top: 0; color: var(--ink); }
+
+/* ---------- 답안 연습 화면 ---------- */
+.wsim { max-width: 880px; margin: 0 auto; padding: 12px 16px 40px; color: var(--ink); }
+.wsim-bar { position: sticky; top: 8px; z-index: 5; }
+.esim-seg a { display: inline-flex; align-items: center; min-height: 36px; min-width: 60px; justify-content: center; padding: 0 14px; border-radius: var(--radius-pill); color: var(--muted); font-size: 14px; font-weight: 700; }
+.esim-seg a.is-on { background: var(--white); color: var(--blue); box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12); }
+.wsim-status { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+.wsim-timer { padding: 7px 12px; border-radius: var(--radius-pill); background: #f1f5f9; color: var(--ink); font-size: 14px; font-weight: 800; }
+.wsim-timer.is-low { background: #fdeceb; color: var(--error); }
+.wsim-disclaimer, .wsim-notice { margin: 0 0 12px; color: var(--muted); font-size: 13px; line-height: 1.6; }
+.wsim-notice { padding: 10px 12px; border-radius: var(--radius-control); background: var(--blue-soft); color: var(--ink); }
+.wsim-score { margin: 0 0 12px; padding: 10px 14px; border-radius: var(--radius-control); background: var(--white); border: 1px solid #e2e8f0; font-size: 14px; }
+.wsim-score b, .wsim-result h2 b { font-variant-numeric: tabular-nums; }
+.wsim-score .is-good, .wsim-result .is-good { color: var(--success); }
+.wsim-score .is-bad, .wsim-result .is-bad { color: var(--error); }
+
+.wsim-result { margin: 0 0 14px; padding: 18px 20px; border: 1px solid var(--blue-line); border-radius: var(--radius-card); background: var(--white); }
+.wsim-result h2 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; margin: 0 0 8px; font-size: 20px; }
+.wsim-result h2 b { font-size: 28px; }
+.wsim-result h2 small { color: var(--muted); font-size: 14px; font-weight: 600; }
+.wsim-result p { margin: 8px 0 0; font-size: 14px; line-height: 1.6; }
+.wsim-areas { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 6px; margin: 10px 0 0; padding: 0; list-style: none; }
+.wsim-areas li { display: flex; justify-content: space-between; gap: 8px; padding: 8px 12px; border-radius: var(--radius-control); background: var(--soft); font-size: 13px; }
+
+.wsim-items { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.wsim-item { padding: 18px 20px; border: 1px solid #e2e8f0; border-left: 4px solid #e2e8f0; border-radius: var(--radius-card); background: var(--white); scroll-margin-top: 96px; }
+.wsim-item.is-good { border-left-color: var(--success); }
+.wsim-item.is-part, .wsim-item.is-pending { border-left-color: var(--warning); }
+.wsim-item.is-bad { border-left-color: var(--error); }
+.wsim-item__head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-bottom: 10px; font-size: 13px; }
+.wsim-item__no { font-weight: 800; color: var(--blue); font-size: 15px; }
+.wsim-item__area { padding: 2px 10px; border-radius: var(--radius-pill); background: var(--soft); color: var(--muted); }
+.wsim-item__pts { margin-left: auto; color: var(--muted); font-variant-numeric: tabular-nums; font-weight: 700; }
+.wsim-prompt { margin: 0 0 12px; font-size: 16px; line-height: 1.7; white-space: pre-line; word-break: keep-all; overflow-wrap: anywhere; }
+.wsim-tablewrap { margin: 0 0 12px; overflow-x: auto; }
+.wsim-table { border-collapse: collapse; font-size: 14px; min-width: 100%; }
+.wsim-table caption { padding-bottom: 6px; text-align: left; color: var(--muted); font-size: 13px; }
+.wsim-table th, .wsim-table td { padding: 7px 10px; border: 1px solid #dbe3ec; text-align: center; white-space: nowrap; }
+.wsim-table th { background: var(--blue-soft); font-weight: 700; }
+.wsim-code { margin: 0 0 12px; padding: 14px 16px; overflow-x: auto; border-radius: var(--radius-control); background: #0f172a; color: #e2e8f0; font: 13.5px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; tab-size: 4; }
+.wsim-code[data-lang]::before { content: attr(data-lang); display: block; margin-bottom: 6px; color: #94a3b8; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; }
+
+.wsim-work { display: grid; gap: 4px; margin: 0 0 10px; font-size: 13px; color: var(--muted); }
+.wsim-work small { margin-left: 4px; font-size: 12px; }
+.wsim-blanks { display: grid; gap: 10px; }
+.wsim-blank { display: grid; gap: 4px; }
+.wsim-blank > label { font-size: 14px; font-weight: 700; }
+.wsim-blank__row { display: flex; align-items: flex-start; gap: 8px; }
+.wsim textarea, .wsim-blank input { width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: var(--radius-control); background: var(--white); color: var(--ink); font: inherit; font-size: 16px; line-height: 1.5; resize: vertical; }
+.wsim-blank input { max-width: 320px; }
+.wsim textarea:focus, .wsim-blank input:focus { outline: 2px solid var(--blue); outline-offset: 1px; border-color: var(--blue); }
+.wsim textarea:disabled, .wsim-blank input:disabled { background: #f8fafc; color: var(--ink); }
+.wsim-blank.is-good input, .wsim-blank.is-good textarea { border-color: var(--success); }
+.wsim-blank.is-part input, .wsim-blank.is-part textarea { border-color: var(--warning); }
+.wsim-blank.is-bad input, .wsim-blank.is-bad textarea { border-color: var(--error); }
+.wsim-unit { align-self: center; color: var(--muted); font-weight: 700; white-space: nowrap; }
+.wsim-mark { align-self: center; font-size: 18px; font-weight: 800; }
+.wsim-blank.is-good .wsim-mark { color: var(--success); }
+.wsim-blank.is-part .wsim-mark { color: var(--warning); }
+.wsim-blank.is-bad .wsim-mark { color: var(--error); }
+.wsim-answer { font-size: 14px; color: var(--muted); white-space: pre-line; }
+.wsim-answer b { color: var(--ink); }
+.wsim-self { display: inline-flex; gap: 6px; margin-top: 4px; }
+.wsim-self button { min-height: 40px; min-width: 64px; padding: 0 14px; border: 1px solid #cbd5e1; border-radius: var(--radius-pill); background: var(--white); color: var(--ink); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.wsim-self button.is-on { border-color: var(--blue); background: var(--blue); color: var(--white); }
+.wsim-check { margin-top: 12px; min-height: 44px; }
+.wsim-explain { margin-top: 14px; padding: 12px 14px; border-radius: var(--radius-control); background: var(--soft); font-size: 14px; line-height: 1.7; }
+.wsim-explain p { margin: 4px 0 0; white-space: pre-line; word-break: keep-all; overflow-wrap: anywhere; }
+.wsim-link { margin-top: 8px; padding: 0; border: 0; background: none; color: var(--blue); font: inherit; font-size: 14px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.wsim-foot { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 20px; }
+.wsim-foot .button { min-height: 48px; }
+
+@media (max-width: 900px) { .wtab-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) {
+  .wsim { padding: 8px 12px 32px; }
+  .wsim-bar { top: 0; border-radius: var(--radius-control); }
+  .wsim-item { padding: 14px; }
+  .wsim-prompt { font-size: 15px; }
+  .wsim-blank input { max-width: none; }
+}
