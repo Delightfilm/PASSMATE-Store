@@ -115,7 +115,7 @@
 .fsim-btn--small { font-size: 12px; }
 .fsim-btn--wide { grid-column: 1 / -1; min-height: 44px; }
 /* 페달: 밟은 깊이만큼 아래에서 차오른다 */
-.fsim-btn--pedal { min-height: 96px; align-items: end; padding-bottom: 8px; font-size: 12px; z-index: 0; }
+.fsim-btn--pedal { min-height: 96px; align-items: end; padding: 0 0 8px; font-size: 12px; white-space: nowrap; z-index: 0; }
 .fsim-btn--pedal::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--level, 0) * 100%); background: var(--pedal-fill); opacity: 0.35; z-index: -1; transition: height 0.05s linear; }
 .fsim-btn--inch { --pedal-fill: var(--warning); }
 .fsim-btn--brake { --pedal-fill: var(--error); }
@@ -295,3 +295,44 @@
 .f3d-deck { grid-template-columns: auto auto auto minmax(0, 1fr) auto; }
 .f3d-group--assists { align-self: center; justify-self: center; justify-items: center; }
 .f3d-group--assists .f3d-toggles { flex-direction: column; align-items: stretch; }
+/* 높이가 낮은 PC 화면(1366×768·1280×720 등): 오른쪽 패널과 조작부를 줄여 스크롤 없이 모두 보이게 */
+@media (min-width: 1024px) and (max-height: 820px) {
+  .f3d { gap: 8px; padding-block: 10px 10px; }
+  .f3d-top { min-height: 40px; }
+  .f3d-side { gap: 8px; }
+  .f3d-card { padding: 10px; }
+  .f3d-card-title { margin-bottom: 6px; }
+  .f3d-seg + .f3d-card-title { margin-top: 8px; }
+  .f3d-seg button { min-height: 32px; }
+  .f3d-side .fsim-dash { grid-template-columns: 84px minmax(0, 1fr) auto; padding: 4px 10px; }
+  .f3d-side .fsim-tach { width: 84px; }
+  .f3d-side .fsim-pedalbar__track { height: 26px; }
+  .f3d-fork .fsim-gauge { height: 100px; }
+  .f3d-readout { gap: 2px; }
+  .f3d-readout dt { font-size: 11px; }
+  .f3d-readout dd { font-size: 15px; }
+  .f3d-deck { gap: 22px; padding: 8px 16px 8px; }
+  .f3d-group { gap: 6px; }
+  .f3d-lever button { min-height: 34px; }
+  .f3d-toggles button { min-height: 32px; }
+  .f3d-wheel { width: 104px; height: 104px; }
+  .f3d-levers { margin-bottom: 18px; }
+  .f3d-vlever, .f3d-pedal { height: 104px; }
+  .f3d-keys { font-size: 11px; }
+}
+/* 시작 화면: 높이가 낮으면 간격을 줄이고, 시작하기 버튼은 항상 화면 아래에 보이게 */
+@media (max-height: 820px) {
+  .fsim-setup h1 { margin: 4px 0; }
+  .fsim-lead { margin-bottom: 12px; }
+  .fsim-choice, .fsim-viewpick { margin-bottom: 12px; }
+  .fsim-choice legend, .fsim-viewpick legend { margin-bottom: 6px; }
+  .fsim-choice label { padding: 10px 14px; }
+  .fsim-choice--chips label { min-height: 40px; }
+  .fsim-toggle { min-height: 36px; }
+  .fsim-viewpick button { padding: 9px 12px; }
+  .fsim-start { position: sticky; bottom: 12px; z-index: 1; box-shadow: 0 6px 18px rgba(29, 78, 216, 0.28); }
+}
+/* 폭 360px 안팎 휴대폰: 페달 이름(브레이크)이 잘리지 않게 */
+@media (max-width: 380px) {
+  .fsim-btn--pedal { padding-inline: 0; font-size: 11px; letter-spacing: -0.03em; }
+}
