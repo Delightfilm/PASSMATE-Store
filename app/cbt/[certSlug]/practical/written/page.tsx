@@ -1,0 +1,26 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { WrittenPractice } from "@/components/practical/written-practice";
+import { findPracticalGuide, practicalTabHref } from "@/lib/practical-guides";
+import { findWrittenSet } from "@/lib/practical/written-data";
+
+type Props = { params: Promise<{ certSlug: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> };
+
+// 개인 연습 화면이라 검색에서 제외한다. 공개 정보는 CBT 종목 페이지가 담당한다.
+export const metadata: Metadata = { title: "필답형 실기 답안 연습 | PASSMATE", robots: { index: false, follow: false } };
+export const dynamic = "force-dynamic";
+
+export default async function PracticalWrittenPage({ params, searchParams }: Props) {
+  const guide = findPracticalGuide((await params).certSlug);
+  if (!guide || guide.simulator !== "written-answer") notFound();
+  const set = findWrittenSet(guide.slug);
+  if (!set) notFound();
+  const query = await searchParams;
+  const mode = query.mode === "exam" ? "exam" : "practice";
+  const areaParam = typeof query.area === "string" ? query.area : undefined;
+  const area = mode === "practice" && areaParam && set.items.some((item) => item.area === areaParam) ? areaParam : undefined;
+  const retryWrong = mode === "practice" && query.retry === "wrong";
+  // 내부 근거 기록(basis)은 화면 데이터로 보내지 않는다
+  const publicSet = { ...set, items: set.items.map((item) => ({ ...item, basis: "" })) };
+  return <div className="esim-page wsim-page"><WrittenPractice key={`${mode}-${area ?? ""}-${retryWrong}`} set={publicSet}backHref={practicalTabHref(guide.slug)} initialMode={mode} area={area} retryWrong={retryWrong} /></div>;
+}

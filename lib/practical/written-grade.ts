@@ -1,0 +1,107 @@
+/**
+ * 필답형 답안 채점. 실제 시험은 채점위원이 계산 과정·단위까지 보지만,
+ * 연습 화면은 최종 답만 자동으로 채점하고 서술형은 스스로 채점한다.
+ */
+import type { WrittenBlank, WrittenItem } from "./written-types";
+
+/** 한 칸에 적은 답. list는 줄마다 하나, self는 스스로 채점한 결과 */
+export type BlankAnswer = { value: string; self?: "full" | "half" | "none" };
+export type BlankResult = { score: number; max: number; correct: boolean; pending: boolean };
+export type ItemResult = { id: string; score: number; max: number; blanks: BlankResult[]; pending: boolean };
+export type SetResult = { score: number; max: number; percent: number; pass: boolean; pending: number; items: ItemResult[] };
+
+export const PASS_PERCENT = 60;
+
+/** 공백·대소문자·문장부호·첨자를 무시한 비교용 문자열 (분수의 / 는 남긴다: 1/3 ≠ 13) */
+export function normalizeText(value: string) {
+  return value
+    .normalize("NFKC")
+    .toLowerCase()
+    .replace(/[₀-₉]/g, (d) => String(d.charCodeAt(0) - 0x2080))
+    .replace(/△/g, "δ")
+    .replace(/[\s.,·・'"`“”‘’()[\]{}<>:;!?~\-_\\|]+/g, "");
+}
+
+/** "1,234.5", "1.2e3", "−3" 같은 표기를 숫자로. 단위가 붙어 있으면 앞의 숫자만 읽는다 */
+export function parseNumber(value: string) {
+  const cleaned = value.normalize("NFKC").replace(/[−–]/g, "-").replace(/(\d),(?=\d{3}(\D|$))/g, "$1").trim();
+  const match = cleaned.match(/^[-+]?(\d+(\.\d*)?|\.\d+)(e[-+]?\d+)?/i);
+  if (!match) return null;
+  const number = Number(match[0]);
+  return Number.isFinite(number) ? number : null;
+}
+
+export function numberMatches(blank: Extract<WrittenBlank, { kind: "number" }>, value: string) {
+  const got = parseNumber(value);
+  if (got === null) return false;
+  if (blank.abs !== undefined) return Math.abs(got - blank.answer) <= blank.abs + 1e-9;
+  const tolerance = blank.tolerance ?? 0.01;
+  if (blank.answer === 0) return Math.abs(got) <= tolerance;
+  return Math.abs(got - blank.answer) <= Math.abs(blank.answer) * tolerance + 1e-9;
+}
+
+export function textMatches(accept: string[], value: string) {
+  const got = normalizeText(value);
+  return got.length > 0 && accept.some((answer) => normalizeText(answer) === got);
+}
+
+/** list 칸: 줄·쉼표·가운뎃점으로 나눈 답 가운데 서로 다른 정답 개수 */
+export function listMatches(blank: Extract<WrittenBlank, { kind: "list" }>, value: string) {
+  const parts = value.split(/[\n,，、·・]+/).map((part) => part.trim()).filter(Boolean);
+  const used = new Set<number>();
+  for (const part of parts) {
+    const index = blank.options.findIndex((option, i) => !used.has(i) && textMatches(option, part));
+    if (index >= 0) used.add(index);
+  }
+  return Math.min(used.size, blank.count);
+}
+
+export function gradeBlank(blank: WrittenBlank, answer: BlankAnswer | undefined, max: number): BlankResult {
+  const value = answer?.value ?? "";
+  switch (blank.kind) {
+    case "number": { const ok = numberMatches(blank, value); return { score: ok ? max : 0, max, correct: ok, pending: false }; }
+    case "text": { const ok = textMatches(blank.accept, value); return { score: ok ? max : 0, max, correct: ok, pending: false }; }
+    case "list": {
+      const hit = listMatches(blank, value);
+      return { score: round1((max * hit) / blank.count), max, correct: hit === blank.count, pending: false };
+    }
+    case "self": {
+      if (!answer?.self) return { score: 0, max, correct: false, pending: true };
+      const score = answer.self === "full" ? max : answer.self === "half" ? round1(max / 2) : 0;
+      return { score, max, correct: answer.self === "full", pending: false };
+    }
+  }
+}
+
+export function gradeItem(item: WrittenItem, answers: BlankAnswer[] = []): ItemResult {
+  const each = item.points / item.blanks.length;
+  const blanks = item.blanks.map((blank, i) => gradeBlank(blank, answers[i], each));
+  return { id: item.id, score: round1(blanks.reduce((sum, b) => sum + b.score, 0)), max: item.points, blanks, pending: blanks.some((b) => b.pending) };
+}
+
+/** 고른 문항만 합산해 100점 만점으로 환산한다 */
+export function gradeSet(items: WrittenItem[], answers: Record<string, BlankAnswer[]>): SetResult {
+  const results = items.map((item) => gradeItem(item, answers[item.id]));
+  const score = round1(results.reduce((sum, r) => sum + r.score, 0));
+  const max = items.reduce((sum, item) => sum + item.points, 0);
+  const percent = max ? Math.round((score / max) * 1000) / 10 : 0;
+  return { score, max, percent, pass: percent >= PASS_PERCENT, pending: results.filter((r) => r.pending).length, items: results };
+}
+
+/** 정답 표시용 문자열 */
+export function blankAnswerText(blank: WrittenBlank) {
+  switch (blank.kind) {
+    case "number": return `${formatNumber(blank.answer)}${blank.unit ? ` ${blank.unit}` : ""}`;
+    case "text": return blank.accept[0] ?? "";
+    case "list": return blank.options.map((option) => option[0]).join(", ") + (blank.options.length > blank.count ? ` 중 ${blank.count}가지` : "");
+    case "self": return blank.model;
+  }
+}
+
+export function formatNumber(value: number) {
+  if (Number.isInteger(value)) return value.toLocaleString("ko-KR");
+  const fixed = Math.abs(value) >= 100 ? value.toFixed(1) : Math.abs(value) >= 1 ? value.toFixed(2) : value.toPrecision(3);
+  return Number(fixed).toLocaleString("ko-KR", { maximumFractionDigits: 6 });
+}
+
+function round1(value: number) { return Math.round(value * 10) / 10; }

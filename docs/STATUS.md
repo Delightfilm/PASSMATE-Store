@@ -2,6 +2,20 @@
 
 > Last updated: **2026-12-04**
 
+### Practical tab / written-answer practice (M1) — 2026-12-04 (release in progress)
+
+- 전기기사, 전기산업기사, 위험물기능사, 정보처리기사 gain the `#practical` tab:
+  Q-Net info facts (실기 과목, 필답형, 시험 시간, 100점 만점 60점 이상; checked
+  2026-12-04) plus a noindex answer-sheet route `/cbt/<종목>/practical/written/`.
+  12 PASSMATE-original items per subject (48 total, 100 points each), built from
+  fact-checked manuscripts and standard formulas; numeric answers re-derived by
+  script, code/SQL outputs executed (Java 21, Python 3.12, sqlite3; C item via an
+  equivalent program). Practice mode grades per item; exam mode uses the official
+  time and scores out of 100. Number/text/list answers are auto-graded, essay
+  answers are self-graded. The CBT page bundle only carries a generated summary
+  (`lib/practical/written-summary.ts`). Browser-only storage. Not a substitute for
+  examiner grading of working and units; not verified on real iOS/Android devices.
+
 ### Practical tab / 전기기능사 wiring practice — 2026-12-04 (release in progress)
 
 - 전기기능사 gains the `#practical` tab: official guide card (Q-Net public

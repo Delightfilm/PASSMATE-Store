@@ -26,8 +26,12 @@ export type PracticalGuide = {
   disqualifications: PracticalRuleGroup[];
   examDay: string[];
   sources: PracticalSource[];
-  /** 화면 연습 도구: 지게차 코스 시뮬레이션, 전기기능사 결선 연습 */
-  simulator?: "forklift-course" | "electric-wiring";
+  /** 화면 연습 도구: 지게차 코스 시뮬레이션, 전기기능사 결선 연습, 필답형 답안 연습 */
+  simulator?: "forklift-course" | "electric-wiring" | "written-answer";
+  /** 이 종목 안내를 공식 자료와 대조한 날 (없으면 practicalGuideCheckedAt) */
+  checkedAt?: string;
+  /** 종목정보 '출제경향'에서 확인한 안내 (PASSMATE 문장) */
+  notes?: string[];
 };
 
 export const practicalGuideCheckedAt = "2026-12-01";
@@ -285,7 +289,53 @@ export const practicalGuides: PracticalGuide[] = [
       { id: "qnet-info", label: "Q-Net 종목정보 — 전기기능사 시험정보", href: "https://www.q-net.or.kr/crf005.do?id=crf00503&gSite=Q&gId=&jmCd=7780" },
     ],
   },
+  ...writtenGuide({
+    slug: "전기기사", jmCd: "1150", subject: "전기설비설계 및 관리", time: "2시간 30분", seconds: 9000,
+    introduction: "전기기사 실기는 '전기설비설계 및 관리' 한 과목을 필답형으로 치릅니다. 수변전 설비 용량, 단락전류, 역률 개선, 전압강하, 조명 설계처럼 계산 과정을 직접 써서 답을 내는 문제가 많아요.",
+  }),
+  ...writtenGuide({
+    slug: "전기산업기사", jmCd: "2140", subject: "전기설비설계 및 관리", time: "2시간", seconds: 7200,
+    introduction: "전기산업기사 실기는 '전기설비설계 및 관리' 한 과목을 필답형으로 치릅니다. 전기기사와 과목 이름은 같고 시험 시간이 30분 짧아요. 설비 용량과 전기 계산을 풀이 과정까지 써서 답해요.",
+    notes: ["전기설비기술기준과 한국전기설비규정(KEC) 같은 기준은 시험일 기준으로 최근 고시된 내용으로 준비해야 해요"],
+  }),
+  ...writtenGuide({
+    slug: "위험물기능사", jmCd: "6697", subject: "위험물 취급 실무", time: "1시간 30분", seconds: 5400,
+    introduction: "위험물기능사 실기는 '위험물 취급 실무'를 필답형으로 치릅니다. 유별 성질과 지정수량, 반응식과 생성 가스, 저장·취급 기준과 소화 방법을 직접 써서 답해요.",
+  }),
+  ...writtenGuide({
+    slug: "정보처리기사", jmCd: "1320", subject: "정보처리 실무", time: "2시간 30분", seconds: 9000,
+    introduction: "정보처리기사 실기는 '정보처리 실무'를 필답형으로 치릅니다. C·Java·Python 코드의 실행 결과, SQL, 소프트웨어 공학·데이터베이스·보안 용어를 직접 써서 답해요.",
+  }),
 ];
+
+/** 필답형 실기 종목 안내: Q-Net 종목정보 '취득방법'의 실기 과목·검정방법·합격기준 */
+function writtenGuide(input: { slug: string; jmCd: string; subject: string; time: string; seconds: number; introduction: string; notes?: string[] }): PracticalGuide[] {
+  return [{
+    slug: input.slug,
+    title: `${input.slug} 실기 필답형 정리`,
+    shortTitle: input.slug,
+    description: `${input.slug} 실기(필답형, ${input.time}) '${input.subject}'의 시험 방식과 합격 기준을 Q-Net 종목정보 기준으로 정리하고, 답안 연습 문제를 제공합니다.`,
+    introduction: input.introduction,
+    examType: "필답형",
+    taskName: input.subject,
+    timeLimitSeconds: input.seconds,
+    facts: [
+      { label: "실기 과목", value: input.subject, sourceIds: ["qnet-info"] },
+      { label: "시험 방식", value: "필답형", note: "답안지에 풀이와 답을 직접 써요", sourceIds: ["qnet-info"] },
+      { label: "시험 시간", value: input.time, sourceIds: ["qnet-info"] },
+      { label: "합격 기준", value: "100점 만점 60점 이상", sourceIds: ["qnet-info"] },
+    ],
+    zones: [],
+    steps: [],
+    numbers: [],
+    disqualifications: [],
+    examDay: [],
+    simulator: "written-answer",
+    checkedAt: "2026-12-04",
+    notes: input.notes,
+    sources: [{ id: "qnet-info", label: `Q-Net 종목정보 — ${input.slug} 시험정보`, href: `https://www.q-net.or.kr/crf005.do?id=crf00503&gSite=Q&gId=&jmCd=${input.jmCd}` }],
+  }];
+}
 
 export function findPracticalGuide(value: string) {
   try { const slug = decodeURIComponent(value).normalize("NFKC"); return practicalGuides.find(guide => guide.slug === slug); }
