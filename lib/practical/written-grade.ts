@@ -2,9 +2,9 @@
  * 필답형 답안 채점. 실제 시험은 채점위원이 계산 과정·단위까지 보지만,
  * 연습 화면은 최종 답만 자동으로 채점하고 서술형은 스스로 채점한다.
  */
-import type { WrittenBlank, WrittenItem } from "./written-types";
+import type { WrittenBlank, WrittenItem, WrittenSet, WrittenSpot } from "./written-types";
 
-/** 한 칸에 적은 답. list는 줄마다 하나, self는 스스로 채점한 결과 */
+/** 한 칸에 적은 답. list는 줄마다 하나, self는 스스로 채점한 결과, spot은 "x,y;x,y" 표시 좌표 */
 export type BlankAnswer = { value: string; self?: "full" | "half" | "none" };
 export type BlankResult = { score: number; max: number; correct: boolean; pending: boolean };
 export type ItemResult = { id: string; score: number; max: number; blanks: BlankResult[]; pending: boolean };
@@ -56,6 +56,30 @@ export function listMatches(blank: Extract<WrittenBlank, { kind: "list" }>, valu
   return Math.min(used.size, blank.count);
 }
 
+/** 장면 위 정답 영역 번호 (해설 목록과 같은 순서) */
+export const SPOT_MARKS = ["Ⓐ", "Ⓑ", "Ⓒ", "Ⓓ", "Ⓔ", "Ⓕ"];
+
+/** spot 칸 표시 좌표 읽기 ("x,y;x,y", viewBox 좌표) */
+export function parseMarks(value: string): { x: number; y: number }[] {
+  return value.split(";").map((pair) => pair.split(",").map(Number)).filter((p) => p.length === 2 && p.every(Number.isFinite)).map(([x, y]) => ({ x, y }));
+}
+export function formatMarks(marks: { x: number; y: number }[]) { return marks.map((m) => `${Math.round(m.x)},${Math.round(m.y)}`).join(";"); }
+
+/** 표시마다 아직 맞히지 않은 가장 가까운 정답 영역에 대응시킨다. 반환: 맞힌 영역 id 목록 */
+export function matchSpots(spots: WrittenSpot[], marks: { x: number; y: number }[]) {
+  const hit = new Set<string>();
+  for (const mark of marks) {
+    let best: WrittenSpot | undefined; let bestD = Infinity;
+    for (const spot of spots) {
+      if (hit.has(spot.id)) continue;
+      const d = Math.hypot(mark.x - spot.x, mark.y - spot.y);
+      if (d <= spot.r && d < bestD) { best = spot; bestD = d; }
+    }
+    if (best) hit.add(best.id);
+  }
+  return Array.from(hit);
+}
+
 export function gradeBlank(blank: WrittenBlank, answer: BlankAnswer | undefined, max: number): BlankResult {
   const value = answer?.value ?? "";
   switch (blank.kind) {
@@ -63,6 +87,11 @@ export function gradeBlank(blank: WrittenBlank, answer: BlankAnswer | undefined,
     case "text": { const ok = textMatches(blank.accept, value); return { score: ok ? max : 0, max, correct: ok, pending: false }; }
     case "list": {
       const hit = listMatches(blank, value);
+      return { score: round1((max * hit) / blank.count), max, correct: hit === blank.count, pending: false };
+    }
+    case "spot": {
+      const marks = parseMarks(value).slice(0, blank.count);
+      const hit = Math.min(matchSpots(blank.spots, marks).length, blank.count);
       return { score: round1((max * hit) / blank.count), max, correct: hit === blank.count, pending: false };
     }
     case "self": {
@@ -95,7 +124,22 @@ export function blankAnswerText(blank: WrittenBlank) {
     case "text": return blank.accept[0] ?? "";
     case "list": return blank.options.map((option) => option[0]).join(", ") + (blank.options.length > blank.count ? ` 중 ${blank.count}가지` : "");
     case "self": return blank.model;
+    case "spot": return blank.spots.map((spot, i) => `${SPOT_MARKS[i] ?? i + 1} ${spot.name}`).join(" · ") + (blank.spots.length > blank.count ? ` 중 ${blank.count}곳` : "");
   }
+}
+
+export type PartResult = { id: string; name: string; points?: number; result: SetResult };
+export type PartsResult = { parts: PartResult[]; weighted: boolean; total: number | null; pass: boolean | null };
+
+/** 복합형: 부분마다 100점 만점으로 채점하고, 모든 부분에 공식 배점이 있으면 그 배점으로 합산한다.
+ *  배점이 공개되지 않은 종목은 합산하지 않는다 (지어내지 않음) */
+export function gradeParts(set: WrittenSet, items: WrittenItem[], answers: Record<string, BlankAnswer[]>): PartsResult {
+  const parts = set.parts ?? [{ id: "written", name: "필답형", seconds: set.timeLimitSeconds, points: 100 }];
+  const results = parts.map((part) => ({ id: part.id, name: part.name, points: part.points, result: gradeSet(items.filter((item) => (item.part ?? "written") === part.id), answers) }))
+    .filter((part) => part.result.max > 0);
+  const weighted = results.length > 0 && results.every((part) => part.points !== undefined) && results.length === parts.length;
+  const total = weighted ? Math.round(results.reduce((sum, part) => sum + (part.result.percent * (part.points ?? 0)) / 100, 0) * 10) / 10 : null;
+  return { parts: results, weighted, total, pass: total === null ? null : total >= PASS_PERCENT };
 }
 
 export function formatNumber(value: number) {

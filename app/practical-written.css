@@ -77,6 +77,35 @@
 .wsim-foot { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 20px; }
 .wsim-foot .button { min-height: 48px; }
 
+/* ---------- 복합형: 진행 단계 · 부분별 결과 ---------- */
+.wsim-stages { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; padding: 0; list-style: none; }
+.wsim-stages li { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border: 1px solid #e2e8f0; border-radius: var(--radius-pill); background: var(--white); color: var(--muted); font-size: 13px; }
+.wsim-stages li b { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: #f1f5f9; font-size: 12px; }
+.wsim-stages li.is-current { border-color: var(--blue); color: var(--ink); font-weight: 700; }
+.wsim-stages li.is-current b { background: var(--blue); color: var(--white); }
+.wsim-stages li.is-done b { background: #dcefe3; color: var(--success); }
+.wsim-stages small { color: var(--muted); font-weight: 400; }
+.wsim-parts { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; margin: 10px 0 0; padding: 0; list-style: none; }
+.wsim-parts li { display: grid; gap: 2px; padding: 12px 14px; border-radius: var(--radius-control); background: var(--blue-soft); }
+.wsim-parts li span { font-size: 13px; color: var(--muted); }
+.wsim-parts li b { font-size: 22px; font-variant-numeric: tabular-nums; }
+.wsim-parts li small { color: var(--muted); font-size: 12px; }
+
+/* ---------- 동영상·작업형 장면 ---------- */
+.wsim-scene { margin: 0 0 12px; }
+.wsim-scene__frame { position: relative; overflow: hidden; border: 1px solid #dbe3ec; border-radius: var(--radius-control); background: var(--white); aspect-ratio: 640 / 400; }
+.wsim-scene__frame img { display: block; width: 100%; height: 100%; user-select: none; -webkit-user-drag: none; }
+.wsim-scene__layer { position: absolute; inset: 0; width: 100%; height: 100%; }
+.wsim-scene.is-interactive .wsim-scene__layer { cursor: crosshair; touch-action: manipulation; }
+.wsim-scene figcaption { margin-top: 6px; color: var(--muted); font-size: 13px; }
+.wsim-mark-pin circle { fill: var(--blue); fill-opacity: 0.85; stroke: var(--white); stroke-width: 3; }
+.wsim-mark-pin text { fill: var(--white); font-size: 14px; font-weight: 800; pointer-events: none; }
+.wsim-spot circle { fill: rgba(220, 38, 38, 0.08); stroke: var(--error); stroke-width: 3; stroke-dasharray: 8 5; }
+.wsim-spot.is-hit circle { fill: rgba(22, 163, 74, 0.1); stroke: var(--success); }
+.wsim-spot text { fill: var(--error); font-size: 22px; font-weight: 800; paint-order: stroke; stroke: var(--white); stroke-width: 4px; }
+.wsim-spot.is-hit text { fill: var(--success); }
+.wsim-spotbar { display: grid; gap: 4px; padding: 10px 12px; border-radius: var(--radius-control); background: var(--soft); font-size: 14px; line-height: 1.5; width: 100%; }
+
 @media (max-width: 900px) { .wtab-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 640px) {
   .wsim { padding: 8px 12px 32px; }
