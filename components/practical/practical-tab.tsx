@@ -4,13 +4,18 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { practicalGuideCheckedAt, practicalSimulatorHref, type PracticalGuide } from "@/lib/practical-guides";
 import { NOT_SIMULATED, PHASE_STEPS, SEGMENTS } from "@/lib/practical/forklift-sim";
+import { ElectricPracticalTab } from "./electric-practical-tab";
 
 type Run = { at: string; mode: string; finished: boolean; clock: number; faults: string[] };
 const fmt = (sec: number) => `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, "0")}`;
 const STEP_TITLES = Array.from(new Map(PHASE_STEPS.filter((p) => p.phase !== "done").map((p) => [p.step, p.title])).values());
 
-/** CBT 종목 페이지의 '실기' 탭: 공식 실기 안내 + 연습 도구 */
+/** CBT 종목 페이지의 '실기' 탭: 공식 실기 안내 + 연습 도구 (전기기능사는 결선 연습 탭) */
 export function PracticalTab({ guide }: { guide: PracticalGuide }) {
+  return guide.simulator === "electric-wiring" ? <ElectricPracticalTab guide={guide} /> : <ForkliftPracticalTab guide={guide} />;
+}
+
+function ForkliftPracticalTab({ guide }: { guide: PracticalGuide }) {
   const [runs, setRuns] = useState<Run[]>([]);
   useEffect(() => {
     try { const raw = window.localStorage.getItem("passmate:practical:forklift:runs"); const parsed: unknown = raw ? JSON.parse(raw) : []; if (Array.isArray(parsed)) setRuns((parsed as Run[]).slice(0, 3)); } catch { /* 기록 없이 표시 */ }

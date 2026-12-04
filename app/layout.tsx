@@ -13,6 +13,7 @@ import "./account.css";
 import "./interactions.css";
 import "./store-unavailable.css";
 import "./practical.css";
+import "./practical-electric.css";
 import "./analytics.css";
 import "./admin-members.css";
 import "@/lib/cbt-home-catalog";
