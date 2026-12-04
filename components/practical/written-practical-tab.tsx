@@ -63,8 +63,8 @@ export function WrittenPracticalTab({ guide }: { guide: PracticalGuide }) {
         <h2 id="ptab-sim-title">{parts.map((p) => p.name).join(" + ")} 연습</h2>
         <ul>
           <li>PASSMATE가 출제기준 범위에서 새로 만든 연습 문제 {parts.map((p) => `${p.name} ${p.count}문항`).join(", ")}이에요. 기출문제·시험 영상을 옮긴 것이 아니에요</li>
-          {scenePart && <li>{scenePart.name}은 PASSMATE가 직접 그린 작업 장면 {scenePart.scenes}개를 보고 풀어요. 장면을 눌러 위험 요인 위치를 표시하고, 장치 이름과 안전 조치를 써요</li>}
-          <li>실전 세트는 실제 순서대로 {parts.map((p) => `${p.name} ${fmtTime(p.seconds)}`).join(" → ")}를 치르고, {weighted ? `공식 배점(${parts.map((p) => `${p.name} ${p.points}점`).join(" + ")})으로 합산해요` : "부분별 점수를 보여 줘요. 공식 배점 비율이 공개되지 않아 합산하지 않아요"}</li>
+          {scenePart && <li>{scenePart.name}은 PASSMATE가 직접 그린 작업 장면 {scenePart.scenes}개를 보고 풀어요. 장면을 눌러 위험 요인 위치를 표시하고, 묻는 내용을 글로 답해요</li>}
+          <li>실전 세트는 실제 순서와 시간({parts.map((p) => `${p.name} ${fmtTime(p.seconds)}`).join(" → ")})대로 치르고, {weighted ? `공식 배점(${parts.map((p) => `${p.name} ${p.points}점`).join(" + ")})으로 합산해요` : "부분별 점수를 보여 줘요. 공식 배점 비율이 공개되지 않아 합산하지 않아요"}</li>
         </ul>
         <div className="ptab-segments" aria-label="부분별 연습">{parts.map((p) => <Link key={p.id} href={writtenPracticeHref(guide.slug, { mode: "practice", part: p.id })} prefetch={false}>{p.name} 연습 ({p.count}문항)</Link>)}</div>
         {runs.length > 0 && <ul className="ptab-history" aria-label="최근 기록">{runs.map((run) => <li key={run.at}><RunLabel run={run} /></li>)}</ul>}
