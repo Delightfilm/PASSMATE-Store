@@ -2,6 +2,20 @@
 
 > Last updated: **2026-12-04**
 
+### Practical tab / video & work-type practice (M2) + combined exam sets — 2026-12-04 (release in progress)
+
+- 가스기능사 (필답형 1시간 + 동영상 1시간) and 산업안전기사 (필답형 55점 + 작업형
+  45점) gain the `#practical` tab on the same noindex route
+  `/cbt/<종목>/practical/written/`. Each has 10 written + 8 scene items; scenes are
+  PASSMATE-drawn SVGs (viewBox 640×400, rendered as data-URI images, no scripts),
+  with tap-to-mark hazard spots graded by hit circles plus text/list answers.
+- Exam mode runs the parts in official order with separate timers. 산업안전기사
+  totals use the official 55/45 split; 가스기능사 shows per-part scores only because
+  the split is not published. Practice can be filtered by part (`?part=`).
+- Sources: 가스기능사 fact-checked manuscript; 산업안전기사 has no manuscript, so
+  values cite 산업안전보건기준에 관한 규칙 (시행 2026-03-02) articles. Scenes are
+  practice drawings, not exam videos. Browser-only storage.
+
 ### Practical tab / written-answer practice (M1) — 2026-12-04 (release in progress)
 
 - 전기기사, 전기산업기사, 위험물기능사, 정보처리기사 gain the `#practical` tab:

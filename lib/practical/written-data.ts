@@ -3,9 +3,11 @@ import { electricEngineerSet } from "./written/electric-engineer";
 import { electricIndustrialSet } from "./written/electric-industrial";
 import { hazmatCraftsmanSet } from "./written/hazmat-craftsman";
 import { infoProcessingSet } from "./written/info-processing";
+import { gasCraftsmanSet } from "./written/gas-craftsman";
+import { industrialSafetySet } from "./written/industrial-safety";
 
 /** 필답형 답안 연습 문항 세트. 연습 화면과 실기 탭(동적 로딩)에서만 불러온다 (종목 slug 기준) */
-export const WRITTEN_SETS: WrittenSet[] = [electricEngineerSet, electricIndustrialSet, hazmatCraftsmanSet, infoProcessingSet];
+export const WRITTEN_SETS: WrittenSet[] = [electricEngineerSet, electricIndustrialSet, hazmatCraftsmanSet, infoProcessingSet, gasCraftsmanSet, industrialSafetySet];
 
 export function findWrittenSet(slug: string) {
   return WRITTEN_SETS.find((set) => set.slug === slug);
@@ -16,8 +18,17 @@ export function writtenAreas(set: WrittenSet) {
   return Array.from(new Set(set.items.map((item) => item.area)));
 }
 
-export type WrittenSummary = { count: number; calc: number; areas: string[]; timeLimitSeconds: number };
+export type WrittenPartSummary = { id: string; name: string; seconds: number; points?: number; count: number; scenes: number; areas: string[] };
+export type WrittenSummary = { count: number; calc: number; areas: string[]; timeLimitSeconds: number; parts?: WrittenPartSummary[] };
 export function writtenSummary(slug: string): WrittenSummary | undefined {
   const set = findWrittenSet(slug);
-  return set && { count: set.items.length, calc: set.items.filter((item) => item.showWork).length, areas: writtenAreas(set), timeLimitSeconds: set.timeLimitSeconds };
+  if (!set) return undefined;
+  const summary: WrittenSummary = { count: set.items.length, calc: set.items.filter((item) => item.showWork).length, areas: writtenAreas(set), timeLimitSeconds: set.timeLimitSeconds };
+  if (set.parts) summary.parts = set.parts.map((part) => {
+    const items = set.items.filter((item) => item.part === part.id);
+    const out: WrittenPartSummary = { id: part.id, name: part.name, seconds: part.seconds, count: items.length, scenes: items.filter((item) => item.scene).length, areas: Array.from(new Set(items.map((item) => item.area))) };
+    if (part.points !== undefined) out.points = part.points;
+    return out;
+  });
+  return summary;
 }

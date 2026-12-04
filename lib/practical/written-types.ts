@@ -13,7 +13,18 @@ export type WrittenBlank =
   /** 여러 개 쓰기(순서 무관). options의 각 줄은 같은 답의 다른 표현. 서로 다른 답을 count개 맞히면 만점, 맞힌 만큼 부분 점수 */
   | { kind: "list"; label: string; count: number; options: string[][] }
   /** 서술형. 자동 채점하지 않고 모범 답안과 비교해 스스로 채점한다 */
-  | { kind: "self"; label: string; model: string };
+  | { kind: "self"; label: string; model: string }
+  /** 장면 위 위치 찾기(동영상·작업형). 장면을 눌러 표시를 count개까지 놓고, 표시가 서로 다른 정답 영역(반지름 r 원) 안에 들어간 만큼 부분 점수.
+   *  좌표는 장면 viewBox(0 0 640 400) 기준 */
+  | { kind: "spot"; label: string; count: number; spots: WrittenSpot[] };
+
+export type WrittenSpot = { id: string; name: string; x: number; y: number; r: number };
+
+/** 동영상·작업형 장면: PASSMATE가 직접 그린 SVG (viewBox 0 0 640 400). 시험 영상을 옮기지 않는다 */
+export type WrittenScene = { svg: string; alt: string; caption?: string };
+
+/** 복합형 실기의 부분 (필답형 + 동영상/작업형). points가 모두 있으면 공식 배점으로 합산한다 */
+export type WrittenPart = { id: string; name: string; seconds: number; points?: number };
 
 export type WrittenCode = { lang: "c" | "java" | "python" | "sql" | "text"; text: string };
 export type WrittenTable = { caption?: string; head: string[]; rows: string[][] };
@@ -23,12 +34,16 @@ export type WrittenItem = {
   id: string;
   /** 출제기준 영역 이름 (탭에서 영역별 묶음으로 보여 준다) */
   area: string;
-  /** 배점. 한 종목의 모든 문항 배점 합은 100 */
+  /** 배점. 한 종목(복합형이면 한 부분)의 문항 배점 합은 100 */
   points: number;
   /** 문제 본문 */
   prompt: string;
   code?: WrittenCode;
   table?: WrittenTable;
+  /** 동영상·작업형 문항의 장면 */
+  scene?: WrittenScene;
+  /** 복합형 종목에서 이 문항이 속한 부분 id (WrittenSet.parts) */
+  part?: string;
   blanks: WrittenBlank[];
   /** 계산 문항이면 true: 풀이 과정 칸을 보여 준다 (채점하지 않음) */
   showWork?: boolean;
@@ -42,7 +57,9 @@ export type WrittenSet = {
   slug: string;
   /** 공식 실기 과목명 */
   subject: string;
-  /** 실제 시험 시간(초) */
+  /** 실제 시험 시간(초). 복합형이면 부분 시간의 합 */
   timeLimitSeconds: number;
+  /** 복합형 실기의 부분. 없으면 필답형 한 부분 */
+  parts?: WrittenPart[];
   items: WrittenItem[];
 };

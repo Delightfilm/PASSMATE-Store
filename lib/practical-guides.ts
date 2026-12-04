@@ -306,22 +306,37 @@ export const practicalGuides: PracticalGuide[] = [
     slug: "정보처리기사", jmCd: "1320", subject: "정보처리 실무", time: "2시간 30분", seconds: 9000,
     introduction: "정보처리기사 실기는 '정보처리 실무'를 필답형으로 치릅니다. C·Java·Python 코드의 실행 결과, SQL, 소프트웨어 공학·데이터베이스·보안 용어를 직접 써서 답해요.",
   }),
+  ...writtenGuide({
+    slug: "가스기능사", jmCd: "6335", subject: "가스 실무", time: "필답형 1시간 + 동영상 1시간", seconds: 7200,
+    combined: { method: "필답형 + 동영상", split: "부분별 배점 비율은 공개되지 않았어요" },
+    introduction: "가스기능사 실기는 '가스 실무'를 필답형 1시간과 동영상 1시간으로 치릅니다. 동영상에서는 가스 설비와 작업 장면을 보고 장치 이름, 역할, 위험 요인과 안전 조치를 써요.",
+    notes: ["2021년 1월 1일부터 실기 시험 방법이 바뀌어 배관 작업은 없어요"],
+  }),
+  ...writtenGuide({
+    slug: "산업안전기사", jmCd: "1431", subject: "산업안전관리실무", time: "필답형 1시간 30분 + 작업형 1시간 정도", seconds: 9000,
+    combined: { method: "필답형 + 작업형", split: "필답형 55점 + 작업형 45점" },
+    introduction: "산업안전기사 실기는 '산업안전관리실무'를 필답형(55점)과 영상 자료를 보는 작업형(45점)으로 치릅니다. 작업형에서는 사업장 작업 장면을 보고 위험 요인, 재해 형태, 법령상 안전 조치를 써요.",
+    notes: ["작업형은 영상 자료로 시행하며, 제조·건설·서비스 등 사업 현장의 안전관리 지식과 관련 법령을 평가해요"],
+  }),
 ];
 
 /** 필답형 실기 종목 안내: Q-Net 종목정보 '취득방법'의 실기 과목·검정방법·합격기준 */
-function writtenGuide(input: { slug: string; jmCd: string; subject: string; time: string; seconds: number; introduction: string; notes?: string[] }): PracticalGuide[] {
+function writtenGuide(input: { slug: string; jmCd: string; subject: string; time: string; seconds: number; introduction: string; notes?: string[]; combined?: { method: string; split?: string } }): PracticalGuide[] {
+  const examType = input.combined ? "복합형" : "필답형";
   return [{
     slug: input.slug,
-    title: `${input.slug} 실기 필답형 정리`,
+    title: `${input.slug} 실기 ${examType} 정리`,
     shortTitle: input.slug,
-    description: `${input.slug} 실기(필답형, ${input.time}) '${input.subject}'의 시험 방식과 합격 기준을 Q-Net 종목정보 기준으로 정리하고, 답안 연습 문제를 제공합니다.`,
+    description: `${input.slug} 실기(${examType}, ${input.time}) '${input.subject}'의 시험 방식과 합격 기준을 Q-Net 종목정보 기준으로 정리하고, 답안 연습 문제를 제공합니다.`,
     introduction: input.introduction,
-    examType: "필답형",
+    examType,
     taskName: input.subject,
     timeLimitSeconds: input.seconds,
     facts: [
       { label: "실기 과목", value: input.subject, sourceIds: ["qnet-info"] },
-      { label: "시험 방식", value: "필답형", note: "답안지에 풀이와 답을 직접 써요", sourceIds: ["qnet-info"] },
+      input.combined
+        ? { label: "시험 방식", value: input.combined.method, note: input.combined.split, sourceIds: ["qnet-info"] }
+        : { label: "시험 방식", value: "필답형", note: "답안지에 풀이와 답을 직접 써요", sourceIds: ["qnet-info"] },
       { label: "시험 시간", value: input.time, sourceIds: ["qnet-info"] },
       { label: "합격 기준", value: "100점 만점 60점 이상", sourceIds: ["qnet-info"] },
     ],
