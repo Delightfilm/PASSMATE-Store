@@ -26,8 +26,8 @@ export type PracticalGuide = {
   disqualifications: PracticalRuleGroup[];
   examDay: string[];
   sources: PracticalSource[];
-  /** 화면 연습 도구. 지금은 지게차 코스 시뮬레이션만 있다 */
-  simulator?: "forklift-course";
+  /** 화면 연습 도구: 지게차 코스 시뮬레이션, 전기기능사 결선 연습 */
+  simulator?: "forklift-course" | "electric-wiring";
 };
 
 export const practicalGuideCheckedAt = "2026-12-01";
@@ -167,6 +167,122 @@ export const practicalGuides: PracticalGuide[] = [
     sources: [
       { id: "qnet-open", label: "Q-Net 공개문제 자료실 — [공개문제] 지게차운전기능사", href: "https://www.q-net.or.kr/cst006.do?artlSeq=5211260&brdId=Q006&gSite=Q&id=cst00602", publishedAt: "2025-12-22" },
       { id: "qnet-info", label: "Q-Net 종목정보 — 지게차운전기능사 시험정보", href: "https://www.q-net.or.kr/crf005.do?id=crf00505&gSite=Q&gId=&jmCd=7875" },
+    ],
+  },
+  {
+    // 근거 사본과 대조 기록: 외곽 reports/practical-electric-sources-20261201/
+    slug: "전기기능사",
+    title: "전기기능사 실기 배선·배관 작업 정리",
+    shortTitle: "전기기능사",
+    description: "전기기능사 실기(작업형) 4시간 30분 배선·배관 작업의 전선 규칙, 꼭 기억할 숫자, 작품 실격 기준 15가지를 공식 공개문제 기준으로 정리했습니다.",
+    introduction: "전기기능사 실기는 주어진 도면대로 작업판에 배관하고 제어판에 기구를 배선하는 작업형 시험입니다. 전원을 넣어 볼 수 없으니 시퀀스도를 정확히 읽고 결선 규칙을 몸에 익혀 두세요.",
+    examType: "작업형",
+    taskName: "전기 설비의 배선 및 배관 공사",
+    timeLimitSeconds: 16200,
+    facts: [
+      { label: "시험 방식", value: "작업형 · 실내", note: "전기 설비 작업", sourceIds: ["qnet-info"] },
+      { label: "과제", value: "배선 및 배관 공사", note: "제어판은 제어함으로 보고 전선관·케이블을 접속합니다", sourceIds: ["qnet-open"] },
+      { label: "시험 시간", value: "4시간 30분", sourceIds: ["qnet-open"] },
+      { label: "전원 방식", value: "3상 3선식 220 V", note: "전동기는 연결하지 않고 단자대까지 배선합니다", sourceIds: ["qnet-open"] },
+      { label: "점검 방법", value: "회로시험기 · 벨시험기", note: "전원을 넣는 동작시험은 할 수 없습니다", sourceIds: ["qnet-open"] },
+      { label: "공개도면", value: "18종", note: "2025년 기능사 제3회부터 적용된 공개문제 기준", sourceIds: ["qnet-open"] },
+    ],
+    zones: [],
+    steps: [
+      {
+        title: "재료 확인과 배치",
+        actions: [
+          "시험 시작 전에 지급 재료에 이상이 있는지 보고, 이상이 있으면 감독위원 승인을 받아 바꿉니다. 시작 뒤 망가진 재료는 다시 받을 수 없습니다",
+          "배관·기구 배치도대로 컨트롤 박스, 8각 박스, 제어판, 단자대를 작업판에 놓습니다. 도면에 없는 치수는 부품 중심이 기준입니다",
+          "제어판 기구는 기구 배치도처럼 균형 있게 고정하고, 소켓은 홈이 아래로 가게 놓습니다",
+        ],
+      },
+      {
+        title: "제어판 배선",
+        actions: [
+          "주회로는 2.5 mm² 전선으로 L1 갈색, L2 흑색, L3 회색을 쓰고 보조회로는 1.5 mm² 황색, 보호도체는 2.5 mm² 녹색-황색을 씁니다",
+          "퓨즈홀더 1차 쪽은 2.5 mm² 갈색·회색, 2차 쪽은 1.5 mm² 황색으로 잇고 퓨즈를 끼워 둡니다",
+          "전선은 앞면에 수평·수직으로 드러나게 배선하고 케이블 타이로 정리합니다. 기구와 기구 사이로는 배선하지 않습니다",
+          "한 단자에는 2가닥까지만 잇고, 나선이 2 mm 넘게 보이거나 피복이 단자에 물리지 않게 조입니다",
+        ],
+      },
+      {
+        title: "배관과 점검",
+        actions: [
+          "전선관·케이블은 수평·수직을 맞추고, 전선관 곡률 반지름은 안지름의 6~8배로 합니다",
+          "기구와 만나는 곳에는 커넥터를 쓰고(제어판은 5 mm 정도 올림), 300 mm 이내에 새들로 고정합니다. 단자대 접속부에는 커넥터를 쓰지 않습니다",
+          "전원 측 단자대는 전선 색에 맞춰 100 mm 정도 빼고 끝에서 10 mm 정도 피복을 벗겨 둡니다",
+          "회로시험기나 벨시험기로 결선을 점검합니다",
+        ],
+      },
+    ],
+    numbers: [
+      { value: "4시간 30분", meaning: "시험 시간" },
+      { value: "2.5 mm²", meaning: "주회로(갈·흑·회)와 보호도체(녹색-황색) 전선 굵기" },
+      { value: "1.5 mm²", meaning: "보조회로(황색) 전선 굵기" },
+      { value: "2가닥", meaning: "한 단자에 이을 수 있는 최대 전선 수. 3가닥이면 실격" },
+      { value: "±30 mm · ±5 mm", meaning: "치수 허용 오차. 외관(전선관·박스·단자대) · 제어판 내부" },
+      { value: "6~8배", meaning: "전선관 곡률 반지름 (전선관 안지름 기준)" },
+      { value: "300 mm", meaning: "기구 접속부에서 새들을 고정할 거리. 굴곡 없는 400 mm 미만 구간은 1개도 됨" },
+      { value: "±50 mm 3곳 · ±100 mm 1곳", meaning: "배관·기구 배치가 이만큼 벗어나면 실격" },
+    ],
+    disqualifications: [
+      {
+        id: "wiring",
+        title: "결선·동작",
+        rules: [
+          { id: "diagram", text: "도면·배치도·시퀀스 동작 사항과 다르게 결선하거나 동작함 (전자접촉기·타이머·릴레이·누름버튼·램프 색 포함)" },
+          { id: "no-power", text: "배선이나 배관·케이블 가공이 불량해 전기가 공급되지 않음" },
+          { id: "unverifiable", text: "기구를 꽂을 수 없는 등 배선 상태 때문에 동작을 확인할 수 없음" },
+          { id: "via-tb", text: "제어판 밖으로 나가는 배선을 제어판 단자대를 거치지 않고 바로 이음" },
+          { id: "between", text: "제어판 안에서 기구와 기구 사이로 수직 배선함" },
+        ],
+      },
+      {
+        id: "wire",
+        title: "전선·접지·단자",
+        rules: [
+          { id: "wire-spec", text: "주회로(갈색·흑색·회색)와 보조회로(황색) 전선의 굵기·색이 도면·유의사항과 다름" },
+          { id: "pe", text: "보호도체(접지)를 결선하지 않았거나 녹색-황색 2.5 mm²가 아님 (전동기로 나가는 쪽은 제외)" },
+          { id: "three-wires", text: "한 단자에 전선 3가닥 이상을 접속함" },
+          { id: "tb-order", text: "전원(L1·L2·L3·PE), 전동기(U·V·W·PE), 리밋스위치(LS1·LS2), 플로트리스(E1·E2·E3) 단자대 배치 순서가 다름" },
+        ],
+      },
+      {
+        id: "piping",
+        title: "배관·외관",
+        rules: [
+          { id: "tolerance", text: "배관·기구 배치가 ±50 mm를 넘는 곳이 3곳 이상이거나 ±100 mm를 넘는 곳이 1곳 이상" },
+          { id: "connector", text: "컨트롤 박스·8각 박스·제어판과 전선관·케이블 접속부에 커넥터를 제대로 쓰지 않음 (빠뜨리거나 필요 없는 곳에 씀)" },
+          { id: "saddle", text: "기구와 전선관·케이블이 만나는 곳 가까이(300 mm 이하)에 새들 고정을 빠뜨림" },
+          { id: "rolled", text: "전선관이나 케이블을 말아서 배관함" },
+          { id: "cover", text: "컨트롤 박스 커버 등을 조립하지 않아 속이 보임" },
+          { id: "kec", text: "전기설비기술기준·한국전기설비규정(KEC)대로 공사하지 않음" },
+        ],
+      },
+      {
+        id: "general",
+        title: "그 밖의 실격",
+        rules: [
+          { id: "give-up", text: "시험 중 스스로 작업을 포기한다고 밝힘" },
+          { id: "foreign-material", text: "지급한 재료가 아닌 재료를 쓴 작품" },
+          { id: "hazard", text: "시설·장비 조작이나 재료 취급이 서툴러 위험하다고 감독위원 전원이 합의함" },
+          { id: "skill", text: "기능이 해당 등급 수준에 전혀 미치지 못한다고 감독위원 전원이 합의함" },
+          { id: "cheating", text: "부정에 해당하는 장비·재료를 썼다고 감독위원 전원이 합의함 (사전 준비작업, 시험용으로 만든 전용 공구 포함)" },
+        ],
+      },
+    ],
+    examDay: [
+      "작업 복장 상태와 안전 수칙을 지키는지도 채점에 들어갑니다",
+      "작업에 대한 질문은 시험 시작 전에 하고, 시험 중에는 삼갑니다",
+      "범용 공구가 아닌 시험용으로 만든 공구는 쓸 수 없습니다",
+      "리밋스위치(LS)가 있는 과제의 LS1·LS2는 단자대로 잇는 외부 스위치라 재료로 주지 않습니다",
+      "시험이 끝난 뒤 완성 작품만 감독위원에게 작동 여부를 확인받을 수 있고, 작품 해체에 협조합니다",
+    ],
+    simulator: "electric-wiring",
+    sources: [
+      { id: "qnet-open", label: "Q-Net 공개문제 자료실 — [공개문제] 전기기능사 (2025-08-04 수정본)", href: "https://www.q-net.or.kr/cst006.do?artlSeq=5208377&brdId=Q006&gSite=Q&id=cst00602", publishedAt: "2025-09-02" },
+      { id: "qnet-info", label: "Q-Net 종목정보 — 전기기능사 시험정보", href: "https://www.q-net.or.kr/crf005.do?id=crf00503&gSite=Q&gId=&jmCd=7780" },
     ],
   },
 ];

@@ -1,6 +1,17 @@
 # PASSMATE Current Status
 
-> Last updated: **2026-12-01**
+> Last updated: **2026-12-04**
+
+### Practical tab / 전기기능사 wiring practice — 2026-12-04 (release in progress)
+
+- 전기기능사 gains the `#practical` tab: official guide card (Q-Net public
+  problem 2025-08-04, info page) plus a noindex wiring practice route
+  `/cbt/전기기능사/practical/wiring/`. Three PASSMATE-original practice circuits
+  (not the 18 official drawings). Flow follows exam reviews: 제도 (assign TB5/TB6
+  terminals, outer TB order, pin numbers) → panel wiring → meter check → submit
+  and examiner operation check. Six of the 15 official disqualification items
+  are judged automatically. Browser-only storage. Details and limits:
+  PRACTICAL_ELECTRIC_WIRING.md. Not verified on real iOS/Android devices.
 
 ### Practical tab / forklift course simulator — 2026-12-01 (release in progress)
 
