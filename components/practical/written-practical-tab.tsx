@@ -26,7 +26,9 @@ export function WrittenPracticalTab({ guide }: { guide: PracticalGuide }) {
   const areas = set?.areas ?? [];
   const lastWrong = runs[0]?.wrong.length ?? 0;
   const calcCount = set?.calc ?? 0;
-  const parts = set?.parts;
+  // 작업형 한 부분짜리 종목은 필답형처럼 보여 준다
+  const parts = set?.parts && set.parts.length > 1 ? set.parts : undefined;
+  const single = set?.parts?.length === 1 ? set.parts[0] : undefined;
   const scenePart = parts?.find((p) => p.scenes > 0);
   const weighted = parts?.every((p) => p.points !== undefined);
 
@@ -41,9 +43,10 @@ export function WrittenPracticalTab({ guide }: { guide: PracticalGuide }) {
     {set && !parts && <section className="ptab-card ptab-sim" aria-labelledby="ptab-sim-title">
       <div>
         <span className="eyebrow">연습하기</span>
-        <h2 id="ptab-sim-title">필답형 답안 연습</h2>
+        <h2 id="ptab-sim-title">{single ? `${single.name} 판독 연습` : "필답형 답안 연습"}</h2>
         <ul>
-          <li>PASSMATE가 출제기준 범위에서 새로 만든 연습 문제 {set.count}문항이에요{calcCount > 0 ? ` (계산 ${calcCount}문항)` : ""}. 기출문제를 옮긴 것이 아니에요</li>
+          <li>PASSMATE가 출제기준 범위에서 새로 만든 연습 문제 {set.count}문항이에요{calcCount > 0 ? ` (계산 ${calcCount}문항)` : ""}. 기출문제{single ? "·시험 장비 화면" : ""}을 옮긴 것이 아니에요</li>
+          {single && single.scenes > 0 && <li>PASSMATE가 그린 화면·시험편 그림 {single.scenes}개를 보고 값을 읽거나 지시를 찾아 눌러요</li>}
           <li>답을 쓰면 바로 채점하고 풀이를 보여 줘요. 계산 문제는 풀이 칸에 과정을 적어 보세요</li>
           <li>실전 모드는 실제 시험 시간({fmtTime(set.timeLimitSeconds)})으로 재고, 다 풀고 나서 100점 만점으로 채점해요</li>
         </ul>

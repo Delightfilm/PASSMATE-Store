@@ -27,7 +27,7 @@ export type PracticalGuide = {
   examDay: string[];
   sources: PracticalSource[];
   /** 화면 연습 도구: 지게차 코스 시뮬레이션, 전기기능사 결선 연습, 필답형 답안 연습 */
-  simulator?: "forklift-course" | "electric-wiring" | "written-answer";
+  simulator?: "forklift-course" | "electric-wiring" | "written-answer" | "precision-measure";
   /** 이 종목 안내를 공식 자료와 대조한 날 (없으면 practicalGuideCheckedAt) */
   checkedAt?: string;
   /** 종목정보 '출제경향'에서 확인한 안내 (PASSMATE 문장) */
@@ -359,11 +359,84 @@ export const practicalGuides: PracticalGuide[] = [
     combined: { method: "필답형 + 작업형(동영상)", split: "필답형 60점 + 작업형 40점" },
     introduction: "방수산업기사 실기는 '방수시공 실무'를 필답형(60점)과 동영상으로 보는 작업형(40점)으로 치릅니다. 방수 공법과 재료, 바탕 처리와 시공 순서, 하자 원인을 써서 답해요.",
   }),
+  ...writtenGuide({
+    slug: "초음파비파괴검사기능사", jmCd: "7472", subject: "초음파비파괴검사 실무", time: "40분 (공개문제)", seconds: 2400,
+    work: { note: "스텝웨지 수직탐상 깊이 측정 10분 + 경사각탐상 30분", artlSeq: "5204384", publishedAt: "2026-01-06" },
+    introduction: "초음파비파괴검사기능사 실기는 작업형으로, 스텝웨지 시험편의 깊이를 수직탐상으로 재고(10분) 지급된 시험편을 경사각탐상으로 검사해(30분) 답안지에 기록합니다.",
+    notes: ["표 안의 길이·깊이는 소수 둘째 자리에서 반올림해 첫째 자리까지 쓰고, 입사점·굴절각·탐상감도는 단위를 붙여 써요", "Q-Net 종목정보의 검정방법은 작업형(30~60분 정도, 100점)이에요"],
+  }),
+  ...writtenGuide({
+    slug: "방사선비파괴검사기능사", jmCd: "7471", subject: "방사선비파괴검사 실무", time: "30분 (공개문제)", seconds: 1800,
+    work: { note: "투과사진 10매 판독 10분 + 촬영 계획서 작성·X선 투과사진 촬영 20분", artlSeq: "5204375", publishedAt: "2024-12-11" },
+    introduction: "방사선비파괴검사기능사 실기는 작업형으로, 지급된 방사선 투과사진을 판독하고(10분) 시험편의 X선 투과사진 촬영 계획서를 써서 촬영합니다(20분).",
+    notes: ["필름배지를 차고 서베이미터로 선량을 확인해요. 안전수칙을 어기면 실격이에요", "Q-Net 종목정보의 검정방법은 작업형(30분~1시간, 100점)이에요"],
+  }),
+  ...writtenGuide({
+    slug: "자기비파괴검사기능사", jmCd: "7473", subject: "자기비파괴검사 실무", time: "30분 (공개문제)", seconds: 1800,
+    work: { note: "비형광 건식 자분·극간법으로 시험편 탐상 후 지시 위치·분류 기록", artlSeq: "5204383", publishedAt: "2026-01-06" },
+    introduction: "자기비파괴검사기능사 실기는 작업형으로, 지급된 시험편을 극간법(비형광 건식 자분)으로 탐상하고 지시의 위치와 분류를 답안지에 기록합니다.",
+    notes: ["지시는 감독위원이 정한 기준점에서 순서대로 번호를 매겨요. 순서대로 매기지 않으면 실격이에요", "Q-Net 종목정보의 검정방법은 작업형(30~60분 정도, 100점)이에요"],
+  }),
+  ...writtenGuide({
+    slug: "침투비파괴검사기능사", jmCd: "7474", subject: "침투비파괴검사 실무", time: "30분 (공개문제)", seconds: 1800,
+    work: { note: "VC-S 방법으로 시험편 탐상 후 지시 위치·분류 기록", artlSeq: "5204388", publishedAt: "2026-01-06" },
+    introduction: "침투비파괴검사기능사 실기는 작업형으로, 지급된 시험편을 VC-S(염색 침투액·용제 제거·속건식 현상) 방법으로 탐상하고 지시의 위치와 분류를 답안지에 기록합니다.",
+    notes: ["다른 탐상 방법을 쓰거나 정해진 작업 순서를 바꾸면 실격이에요", "Q-Net 종목정보의 검정방법은 작업형(30~60분 정도, 100점)이에요"],
+  }),
+  {
+    // 근거 사본과 대조 기록: 외곽 reports/practical-measure-sources-20261207/
+    slug: "정밀측정기능사",
+    title: "정밀측정기능사 실기 측정 작업 정리",
+    shortTitle: "정밀측정기능사",
+    description: "정밀측정기능사 실기(작업형, 4시간) 8개 측정 과제의 구성과 기록 규칙을 Q-Net 공개문제 기준으로 정리하고, 측정기 눈금 읽기·측정값 계산 연습을 제공합니다.",
+    introduction: "정밀측정기능사 실기는 지급된 부품을 측정기로 재서 답안지에 값을 쓰는 작업형 시험입니다. 8개 과제를 과제마다 30분 안에 측정하고, 값은 정해진 자릿수와 단위로 기록해야 해요.",
+    examType: "작업형",
+    taskName: "정밀측정 작업",
+    timeLimitSeconds: 14400,
+    checkedAt: "2026-12-07",
+    facts: [
+      { label: "실기 과목", value: "정밀측정 작업", sourceIds: ["qnet-info"] },
+      { label: "시험 방식", value: "작업형", note: "8개 과제, 과제마다 30분", sourceIds: ["qnet-info", "qnet-open"] },
+      { label: "시험 시간", value: "4시간", sourceIds: ["qnet-info", "qnet-open"] },
+      { label: "합격 기준", value: "100점 만점 60점 이상", sourceIds: ["qnet-info"] },
+    ],
+    zones: [],
+    steps: [
+      { title: "기본 측정기", actions: ["과제 1: 버니어캘리퍼스로 길이·지름·구멍 중심거리 (요구 정밀도 ±0.10~±0.20)", "과제 2: 외측 마이크로미터로 길이·지름·거리 (±0.010~±0.020)", "과제 3: 외측 마이크로미터로 핀 5개의 지름·길이 (±0.010)"] },
+      { title: "정밀 측정기", actions: ["과제 4: 하이트 마이크로미터로 높이 (±0.006)", "과제 5: 투영기(대물렌즈 ×10)로 길이·각도 (±0.030~±0.040, 각도 ±0°15′)", "과제 8: 실린더게이지와 링게이지로 부품 4개의 안지름 (±0.020)"] },
+      { title: "기하편차·각도", actions: ["과제 6: 진직도·평면도·평행도·대칭도 (±0.006)", "과제 7: 외측 마이크로미터와 롤러로 더브테일 각도와 거리 (각도 ±0°4′, 거리 ±0.020)"] },
+    ],
+    numbers: [
+      { value: "30분", meaning: "과제 하나의 제한 시간 (감독위원 시작 선언부터 제출까지)" },
+      { value: "소수 셋째 자리", meaning: "mm 값 기록 자릿수 (넷째 자리에서 반올림)" },
+      { value: "소수 첫째 자리", meaning: "μm 값 기록 자릿수 (둘째 자리에서 반올림)" },
+      { value: "초 단위", meaning: "각도 값 기록 단위" },
+      { value: "0점", meaning: "계산이 필요한 값에 계산 과정(공식 포함)을 쓰지 않은 경우" },
+    ],
+    disqualifications: [
+      { id: "general", title: "실격", rules: [
+        { id: "give-up", text: "시험 도중 스스로 포기한다고 밝힘" },
+        { id: "absent", text: "실기 과정 중 하나라도 참여하지 않음" },
+        { id: "help", text: "다른 사람의 도움이나 협조를 받아 작업함" },
+      ] },
+    ],
+    examDay: [
+      "답안은 검은색 필기구로만 써요. 연필·색 필기구·지워지는 펜으로 쓴 답안은 0점이에요",
+      "고칠 때는 두 줄을 긋고 다시 쓰거나 수정테이프를 써요 (수정액은 안 돼요)",
+      "단위가 필요한 답에는 단위를 써요. 길이 단위를 쓰지 않으면 mm로 채점해요",
+      "감독위원이 측정기기 변경 등 요구사항을 바꾸면 바뀐 내용대로 작업해요",
+    ],
+    simulator: "precision-measure",
+    sources: [
+      { id: "qnet-open", label: "Q-Net 공개문제 자료실 — [공개문제] 정밀측정기능사 (2025년 적용)", href: "https://www.q-net.or.kr/cst006.do?artlSeq=5206680&brdId=Q006&gSite=Q&id=cst00602", publishedAt: "2024-12-31" },
+      { id: "qnet-info", label: "Q-Net 종목정보 — 정밀측정기능사 시험정보", href: "https://www.q-net.or.kr/crf005.do?id=crf00503&gSite=Q&gId=&jmCd=6120" },
+    ],
+  },
 ];
 
 /** 필답형 실기 종목 안내: Q-Net 종목정보 '취득방법'의 실기 과목·검정방법·합격기준 */
-function writtenGuide(input: { slug: string; jmCd: string; subject: string; time: string; seconds: number; introduction: string; notes?: string[]; combined?: { method: string; split?: string } }): PracticalGuide[] {
-  const examType = input.combined ? "복합형" : "필답형";
+function writtenGuide(input: { slug: string; jmCd: string; subject: string; time: string; seconds: number; introduction: string; notes?: string[]; combined?: { method: string; split?: string }; work?: { note: string; artlSeq: string; publishedAt: string } }): PracticalGuide[] {
+  const examType = input.combined ? "복합형" : input.work ? "작업형" : "필답형";
   return [{
     slug: input.slug,
     title: `${input.slug} 실기 ${examType} 정리`,
@@ -377,8 +450,10 @@ function writtenGuide(input: { slug: string; jmCd: string; subject: string; time
       { label: "실기 과목", value: input.subject, sourceIds: ["qnet-info"] },
       input.combined
         ? { label: "시험 방식", value: input.combined.method, note: input.combined.split, sourceIds: ["qnet-info"] }
-        : { label: "시험 방식", value: "필답형", note: "답안지에 풀이와 답을 직접 써요", sourceIds: ["qnet-info"] },
-      { label: "시험 시간", value: input.time, sourceIds: ["qnet-info"] },
+        : input.work
+          ? { label: "시험 방식", value: "작업형", note: input.work.note, sourceIds: ["qnet-info", "qnet-open"] }
+          : { label: "시험 방식", value: "필답형", note: "답안지에 풀이와 답을 직접 써요", sourceIds: ["qnet-info"] },
+      { label: "시험 시간", value: input.time, sourceIds: input.work ? ["qnet-open"] : ["qnet-info"] },
       { label: "합격 기준", value: "100점 만점 60점 이상", sourceIds: ["qnet-info"] },
     ],
     zones: [],
@@ -389,7 +464,10 @@ function writtenGuide(input: { slug: string; jmCd: string; subject: string; time
     simulator: "written-answer",
     checkedAt: "2026-12-04",
     notes: input.notes,
-    sources: [{ id: "qnet-info", label: `Q-Net 종목정보 — ${input.slug} 시험정보`, href: `https://www.q-net.or.kr/crf005.do?id=crf00503&gSite=Q&gId=&jmCd=${input.jmCd}` }],
+    sources: [
+      { id: "qnet-info", label: `Q-Net 종목정보 — ${input.slug} 시험정보`, href: `https://www.q-net.or.kr/crf005.do?id=crf00503&gSite=Q&gId=&jmCd=${input.jmCd}` },
+      ...(input.work ? [{ id: "qnet-open", label: `Q-Net 공개문제 자료실 — [공개문제] ${input.slug}`, href: `https://www.q-net.or.kr/cst006.do?artlSeq=${input.work.artlSeq}&brdId=Q006&gSite=Q&id=cst00602`, publishedAt: input.work.publishedAt }] : []),
+    ],
   }];
 }
 

@@ -12,10 +12,15 @@ import { industrialSafetyIndustrialSet } from "./written/industrial-safety-indus
 import { constructionSafetySet } from "./written/construction-safety";
 import { constructionSafetyIndustrialSet } from "./written/construction-safety-industrial";
 import { waterproofingIndustrialSet } from "./written/waterproofing-industrial";
+import { utCraftsmanSet } from "./written/ut-craftsman";
+import { rtCraftsmanSet } from "./written/rt-craftsman";
+import { mtCraftsmanSet } from "./written/mt-craftsman";
+import { ptCraftsmanSet } from "./written/pt-craftsman";
 
 /** 필답형 답안 연습 문항 세트. 연습 화면과 실기 탭(동적 로딩)에서만 불러온다 (종목 slug 기준) */
 export const WRITTEN_SETS: WrittenSet[] = [electricEngineerSet, electricIndustrialSet, hazmatCraftsmanSet, infoProcessingSet, gasCraftsmanSet, industrialSafetySet,
-  gasIndustrialSet, gasEngineerSet, gasMasterSet, industrialSafetyIndustrialSet, constructionSafetySet, constructionSafetyIndustrialSet, waterproofingIndustrialSet];
+  gasIndustrialSet, gasEngineerSet, gasMasterSet, industrialSafetyIndustrialSet, constructionSafetySet, constructionSafetyIndustrialSet, waterproofingIndustrialSet,
+  utCraftsmanSet, rtCraftsmanSet, mtCraftsmanSet, ptCraftsmanSet];
 
 export function findWrittenSet(slug: string) {
   return WRITTEN_SETS.find((set) => set.slug === slug);

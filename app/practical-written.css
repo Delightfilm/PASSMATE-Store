@@ -114,3 +114,30 @@
   .wsim-prompt { font-size: 15px; }
   .wsim-blank input { max-width: none; }
 }
+
+/* ---------- 정밀측정 측정 연습 (msim-*) ---------- */
+.msim-kinds { display: grid; gap: 8px; margin: 0 0 12px; }
+.msim-kinds > div { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.msim-kinds b { min-width: 84px; font-size: 13px; color: var(--muted); }
+.msim-kinds button { display: inline-grid; gap: 1px; min-height: 40px; padding: 6px 12px; border: 1px solid var(--blue-line); border-radius: var(--radius-control); background: var(--white); color: var(--ink); font: inherit; font-size: 13px; font-weight: 700; text-align: left; cursor: pointer; }
+.msim-kinds button small { color: var(--muted); font-size: 11px; font-weight: 500; }
+.msim-kinds button.is-on { border-color: var(--blue); background: var(--blue); color: var(--white); }
+.msim-kinds button.is-on small { color: #dbeafe; }
+.msim-scroll { margin: 0 0 12px; overflow-x: auto; border: 1px solid #dbe3ec; border-radius: var(--radius-control); background: var(--white); -webkit-overflow-scrolling: touch; }
+.msim-two { display: flex; gap: 8px; align-items: flex-start; }
+.msim-svg { display: block; max-width: none; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.msim-dialwrap { display: flex; justify-content: center; margin: 0 0 12px; }
+.msim-dial { width: min(320px, 100%); height: auto; }
+.msim-zoom { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 6px; color: var(--muted); font-size: 13px; }
+.msim-zoom button { min-height: 32px; padding: 0 10px; border: 1px solid #cbd5e1; border-radius: var(--radius-pill); background: var(--white); color: var(--ink); font: inherit; font-size: 12px; cursor: pointer; }
+.msim-zoom button.is-on { border-color: var(--blue); color: var(--blue); font-weight: 800; }
+.msim-msg { margin: 10px 0 0; font-weight: 700; font-size: 14px; }
+.msim-msg.is-good { color: var(--success); }
+.msim-msg.is-part { color: var(--warning); }
+.msim-msg.is-bad { color: var(--error); }
+.msim-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.msim-actions .button { min-height: 44px; }
+.msim-review { margin: 10px 0 0; padding-left: 18px; font-size: 14px; line-height: 1.8; }
+.msim-review .is-good { color: var(--success); }
+.msim-review .is-bad { color: var(--error); }
+.msim-cap { margin: -6px 0 12px; color: var(--muted); font-size: 12px; line-height: 1.5; }
