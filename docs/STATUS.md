@@ -2,7 +2,22 @@
 
 > Last updated: **2026-12-07**
 
-### Practical tab / measurement & reading practice (M6) — 2026-12-07 (release in progress)
+### Practical tab / stage equipment practice (M9) — 2026-12-07 (release in progress)
+
+- 무대음향·무대조명·무대기계 1~3급 (국립극장 무대예술전문인): practical tab with official facts
+  (작업형 원칙·필기형 혼용, 3급 약 30~40분 / 2급 40~50분 / 1급 60~120분, 100점 만점 60점),
+  the 2026 실기 출제기준 areas and the 2026 equipment notice; a separately labelled section
+  lists formats known only from candidate reports (none found for 조명 1·2급 and 기계).
+- Practice sets on the written-practice route (`stage-practice` simulator) with two new
+  answer features: `choice` blanks (single/multi) and `audio` items synthesised in the
+  browser (Web Audio OfflineAudioContext — sine, pink noise, short music/drum/pluck loops,
+  EQ, effects and fault recipes). Exam mode limits each clip to 3 plays.
+- 무대음향 also gets an endless 청음 훈련 at `/cbt/<slug>/practical/listen/` (noindex):
+  sine frequency, boosted octave band, effect and fault identification.
+- Sources and the downloaded 2026 출제기준 file are kept outside the repo
+  (reports/practical-stage-sources-20261207).
+
+### Practical tab / measurement & reading practice (M6) — 2026-12-07 (released)
 
 - 정밀측정기능사: new noindex route `/cbt/정밀측정기능사/practical/measure/` with
   generated drills (vernier 0.05/0.02, micrometer 0.01/0.001 with sleeve vernier,

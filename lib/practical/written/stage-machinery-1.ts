@@ -1,0 +1,352 @@
+import type { WrittenSet } from "../written-types";
+
+/**
+ * 무대기계 1급 실기 연습 (과목: 무대기계 Ⅰ·Ⅱ·Ⅲ, 약 120분, 100점 만점 60점 이상)
+ * 근거: 국립극장 2026년도 실기 출제기준(무대기계: 무대장치와 소통·무대기술공학·평면장치·무대장치 연결·
+ *       로프와 와이어로프·상부/하부무대 전환장치·무대전기)과 2026년 실기 공지 장비(위험성 평가서·토크렌치·
+ *       컨트롤 판넬의 점검 및 구성요소 등), passmate-store-pdf/_production/jobs/official-stage-machinery-1/draft
+ *       원고(사실 검수 완료본)와 하위 급수 원고.
+ * 1급은 하중 계획·구동 선정·간섭 검토·제어 판단과 위험성평가·전환 계획(스스로 채점하는 서술형)을 묻도록
+ * 구성했다. 실제 문항 형식은 공개되지 않아 출제기준만을 바탕으로 만들었고, 장면은 모두 PASSMATE가 직접 그린 SVG다.
+ * 공중 연기(플라잉) 장치의 운용 절차·추 적재 순서·허용 편차 같은 수치는 원고에 없어 만들지 않았다.
+ */
+
+const FONT = `font-family="Malgun Gothic, Noto Sans KR, sans-serif"`;
+const OPEN = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" ${FONT}>`;
+const BG = `<rect width="640" height="400" fill="#ffffff"/><rect x="14" y="14" width="612" height="372" rx="16" fill="#f8fafc" stroke="#1e3a5f" stroke-width="2"/>`;
+const NAVY = "#1e3a5f";
+const BLUE = "#2563eb";
+const LB = "#dbeafe";
+const G1 = "#94a3b8";
+const G2 = "#e2e8f0";
+const AMB = "#f59e0b";
+const f = (n: number) => n.toFixed(1);
+const rad = (deg: number) => (deg * Math.PI) / 180;
+
+const title = (t: string) => `<text x="34" y="46" font-size="18" font-weight="700" fill="${NAVY}">${t}</text>`;
+function badge(x: number, y: number, t: string) {
+  return `<circle cx="${x}" cy="${y}" r="15" fill="${NAVY}"/><text x="${x}" y="${y + 6}" font-size="16" font-weight="700" fill="#ffffff" text-anchor="middle">${t}</text>`;
+}
+function rope(d: string, w = 9) {
+  return `<path d="${d}" fill="none" stroke="${NAVY}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${G1}" stroke-width="${w - 4}" stroke-linecap="round" stroke-linejoin="round"/>`;
+}
+const label = (x: number, y: number, t: string, size = 14, anchor = "middle") =>
+  `<text x="${x}" y="${y}" font-size="${size}" fill="${NAVY}" text-anchor="${anchor}">${t}</text>`;
+
+/* ───────────── 03 비대칭 두 다리 슬링 ───────────── */
+const SL_W = 3000;
+const SL_H = 1.5; // 훅 높이(m)
+const SL_A = 60; // 왼쪽 다리 수평각
+const SL_B = 45; // 오른쪽 다리 수평각
+const SL_PX = 100; // 1 m = 100 px
+const SCENE_SLING = (() => {
+  const hx = 300;
+  const hy = 110;
+  const y = hy + SL_H * SL_PX;
+  const ax = hx - (SL_H / Math.tan(rad(SL_A))) * SL_PX;
+  const bx = hx + (SL_H / Math.tan(rad(SL_B))) * SL_PX;
+  let s = `${OPEN}${BG}${title("무게중심이 치우친 장치 들기")}`;
+  s += `<path d="M${hx} ${hy - 4} L${hx} ${hy - 40}" stroke="${NAVY}" stroke-width="6"/><path d="M${hx - 14} ${hy - 8} Q${hx - 14} ${hy + 12} ${hx} ${hy + 12} Q${hx + 16} ${hy + 12} ${hx + 16} ${hy - 4}" fill="none" stroke="${NAVY}" stroke-width="6"/>`;
+  s += rope(`M${f(ax)} ${y} L${hx} ${hy + 8} L${f(bx)} ${y}`, 8);
+  s += `<rect x="170" y="${y}" width="330" height="64" rx="6" fill="${LB}" stroke="${NAVY}" stroke-width="2"/>`;
+  s += `<text x="420" y="${y + 40}" font-size="17" font-weight="700" fill="${NAVY}" text-anchor="middle">W = ${SL_W} N</text>`;
+  s += `<circle cx="${f(ax)}" cy="${y}" r="6" fill="${NAVY}"/><circle cx="${f(bx)}" cy="${y}" r="6" fill="${NAVY}"/>`;
+  // 무게중심 표시 (훅 바로 아래)
+  s += `<line x1="${hx}" y1="${hy + 14}" x2="${hx}" y2="${y + 32}" stroke="${G1}" stroke-width="1.5" stroke-dasharray="5 4"/>`;
+  s += `<circle cx="${hx}" cy="${y + 32}" r="9" fill="#ffffff" stroke="${NAVY}" stroke-width="2"/><path d="M${hx} ${y + 23} A9 9 0 0 1 ${hx + 9} ${y + 32} L${hx} ${y + 32} Z" fill="${NAVY}"/><path d="M${hx} ${y + 41} A9 9 0 0 1 ${hx - 9} ${y + 32} L${hx} ${y + 32} Z" fill="${NAVY}"/>`;
+  s += label(hx - 14, y + 56, "무게중심", 12, "end");
+  // 각도
+  const r = 42;
+  s += `<line x1="${f(ax)}" y1="${y}" x2="${f(ax + 80)}" y2="${y}" stroke="${G1}" stroke-width="2" stroke-dasharray="6 4"/>`;
+  s += `<path d="M${f(ax + r)} ${y} A ${r} ${r} 0 0 0 ${f(ax + r * Math.cos(rad(SL_A)))} ${f(y - r * Math.sin(rad(SL_A)))}" fill="none" stroke="${BLUE}" stroke-width="2.5"/><text x="${f(ax + 46)}" y="${y - 12}" font-size="16" font-weight="700" fill="${BLUE}">${SL_A}°</text>`;
+  s += `<line x1="${f(bx)}" y1="${y}" x2="${f(bx - 80)}" y2="${y}" stroke="${G1}" stroke-width="2" stroke-dasharray="6 4"/>`;
+  s += `<path d="M${f(bx - r)} ${y} A ${r} ${r} 0 0 1 ${f(bx - r * Math.cos(rad(SL_B)))} ${f(y - r * Math.sin(rad(SL_B)))}" fill="none" stroke="${BLUE}" stroke-width="2.5"/><text x="${f(bx - 74)}" y="${y - 12}" font-size="16" font-weight="700" fill="${BLUE}">${SL_B}°</text>`;
+  // 높이 치수
+  s += `<line x1="540" y1="${hy + 8}" x2="540" y2="${y}" stroke="${NAVY}" stroke-width="1.5"/><line x1="530" y1="${hy + 8}" x2="550" y2="${hy + 8}" stroke="${NAVY}" stroke-width="1.5"/><line x1="530" y1="${y}" x2="550" y2="${y}" stroke="${NAVY}" stroke-width="1.5"/>`;
+  s += `<line x1="${hx + 18}" y1="${hy + 8}" x2="528" y2="${hy + 8}" stroke="${G1}" stroke-width="1" stroke-dasharray="3 3"/>`;
+  s += label(558, (hy + y) / 2 + 5, `${SL_H} m`, 15, "start");
+  s += label(470, 70, "훅 아래 두 다리가 한 점에서 만남", 13);
+  return `${s}</svg>`;
+})();
+
+/* ───────────── 07 회전무대 간섭 (평면) ───────────── */
+const RV_PX = 20; // 1 m = 20 px
+const RV_R = 7.0;
+const RV_SET = 7.8;
+const RV_WAGON = 8.0;
+const SCENE_REVOLVE = (() => {
+  const cx = 210;
+  const cy = 215;
+  let s = `${OPEN}${BG}${title("회전무대와 왜건 (평면도, 1 m = 20 px)")}`;
+  s += `<circle cx="${cx}" cy="${cy}" r="${RV_R * RV_PX}" fill="${G2}" stroke="${NAVY}" stroke-width="2.5"/>`;
+  s += `<circle cx="${cx}" cy="${cy}" r="${RV_SET * RV_PX}" fill="none" stroke="${BLUE}" stroke-width="1.8" stroke-dasharray="7 5"/>`;
+  // 세트: 바깥 모서리 하나가 원판 밖으로 나옴 (모서리 반지름 = 7.8 m)
+  const a = rad(30);
+  const ox = cx + RV_SET * RV_PX * Math.cos(a);
+  const oy = cy - RV_SET * RV_PX * Math.sin(a);
+  s += `<rect x="${f(ox - 60)}" y="${f(oy)}" width="60" height="50" fill="${LB}" stroke="${NAVY}" stroke-width="2"/>`;
+  s += label(ox - 30, oy + 30, "세트", 13);
+  // 왜건: 회전 중심에서 가장 가까운 면까지 8.0 m
+  const wx = cx + RV_WAGON * RV_PX;
+  s += `<rect x="${wx}" y="150" width="150" height="130" rx="4" fill="#ffffff" stroke="${NAVY}" stroke-width="2.5"/>`;
+  s += label(wx + 75, 220, "왜건(정지)", 14);
+  // 치수
+  s += `<circle cx="${cx}" cy="${cy}" r="4" fill="${NAVY}"/>`;
+  s += `<line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy + RV_R * RV_PX}" stroke="${NAVY}" stroke-width="1.5"/>` + label(cx + 8, cy + 90, `R ${RV_R.toFixed(1)} m`, 14, "start");
+  s += `<line x1="${cx}" y1="${cy}" x2="${f(ox)}" y2="${f(oy)}" stroke="${BLUE}" stroke-width="1.5"/>` + `<text x="${f(cx + 22)}" y="${f(cy - 44)}" font-size="14" fill="${BLUE}" text-anchor="end">${RV_SET.toFixed(1)} m</text>`;
+  s += `<line x1="${cx}" y1="${cy + 4}" x2="${wx}" y2="${cy + 4}" stroke="${NAVY}" stroke-width="1.2" stroke-dasharray="4 3"/>` + label((cx + wx) / 2, cy + 24, `${RV_WAGON.toFixed(1)} m`, 14);
+  s += label(470, 330, "점선 원: 세트 바깥 모서리가 그리는 원", 12);
+  return `${s}</svg>`;
+})();
+
+/* ───────────── 08 두 호이스트 동기 ───────────── */
+const SCENE_SYNC = (() => {
+  let s = `${OPEN}${BG}${title("두 점 호이스트로 든 플랫폼 (기울기 과장)")}`;
+  s += `<rect x="60" y="62" width="520" height="12" fill="${G1}" stroke="${NAVY}" stroke-width="1.5"/>`;
+  s += `<rect x="128" y="74" width="44" height="40" rx="4" fill="${G2}" stroke="${NAVY}" stroke-width="2"/><rect x="468" y="74" width="44" height="40" rx="4" fill="${G2}" stroke="${NAVY}" stroke-width="2"/>`;
+  s += badge(150, 94, "A") + badge(490, 94, "B");
+  s += `<line x1="150" y1="114" x2="150" y2="220" stroke="${NAVY}" stroke-width="3"/><line x1="490" y1="114" x2="490" y2="232" stroke="${NAVY}" stroke-width="3"/>`;
+  s += `<path d="M140 220 L500 232 L500 246 L140 234 Z" fill="${LB}" stroke="${NAVY}" stroke-width="2"/>`;
+  s += `<rect x="190" y="180" width="60" height="42" fill="#ffffff" stroke="${NAVY}" stroke-width="1.5" stroke-dasharray="4 3"/>` + label(220, 206, "장치", 13);
+  s += `<line x1="150" y1="250" x2="150" y2="330" stroke="${G1}" stroke-width="1" stroke-dasharray="3 3"/><line x1="490" y1="260" x2="490" y2="330" stroke="${G1}" stroke-width="1" stroke-dasharray="3 3"/>`;
+  s += `<line x1="150" y1="320" x2="490" y2="320" stroke="${NAVY}" stroke-width="1.5"/>` + label(320, 314, "4.000 m", 14);
+  s += label(140, 270, "A 높이 2.000 m", 13, "end") + label(500, 282, "B 높이 1.992 m", 13, "start");
+  return `${s}</svg>`;
+})();
+
+/* ───────────── 12 동시 작업 장면 (단면) ───────────── */
+const SCENE_RISK = (() => {
+  let s = `${OPEN}${BG}${title("전환 리허설 중 무대 단면")}`;
+  // 무대 바닥과 리프트 개구부
+  s += `<line x1="30" y1="318" x2="110" y2="318" stroke="${NAVY}" stroke-width="3"/><line x1="230" y1="318" x2="612" y2="318" stroke="${NAVY}" stroke-width="3"/>`;
+  s += `<line x1="110" y1="318" x2="110" y2="378" stroke="${NAVY}" stroke-width="2"/><line x1="230" y1="318" x2="230" y2="378" stroke="${NAVY}" stroke-width="2"/>`;
+  s += `<rect x="112" y="360" width="116" height="12" fill="${G1}" stroke="${NAVY}" stroke-width="1.5"/>` + label(170, 352, "내려간 리프트", 12);
+  s += badge(170, 296, "A");
+  // 상부 배튼과 장치 하강
+  s += `<rect x="60" y="62" width="540" height="8" fill="${G1}" stroke="${NAVY}" stroke-width="1.5"/>`;
+  s += `<line x1="300" y1="70" x2="300" y2="128" stroke="${NAVY}" stroke-width="2"/><line x1="440" y1="70" x2="440" y2="128" stroke="${NAVY}" stroke-width="2"/>`;
+  s += `<rect x="280" y="128" width="180" height="8" rx="4" fill="${G1}" stroke="${NAVY}" stroke-width="2"/><rect x="300" y="136" width="140" height="64" fill="${LB}" stroke="${NAVY}" stroke-width="2"/>`;
+  s += `<path d="M482 130 L482 186" stroke="${BLUE}" stroke-width="3"/><path d="M474 178 L482 194 L490 178 Z" fill="${BLUE}"/>` + label(510, 150, "하강 중", 13);
+  s += badge(270, 110, "B");
+  // 아래 작업자(사다리 위)
+  s += `<line x1="352" y1="318" x2="362" y2="240" stroke="${NAVY}" stroke-width="2.5"/><line x1="392" y1="318" x2="382" y2="240" stroke="${NAVY}" stroke-width="2.5"/>`;
+  for (let k = 0; k < 4; k++) s += `<line x1="${355 + k * 2}" y1="${300 - k * 18}" x2="${389 - k * 2}" y2="${300 - k * 18}" stroke="${NAVY}" stroke-width="2"/>`;
+  s += `<circle cx="372" cy="212" r="9" fill="${AMB}" stroke="${NAVY}" stroke-width="2"/><line x1="372" y1="221" x2="372" y2="240" stroke="${NAVY}" stroke-width="3"/><line x1="372" y1="226" x2="386" y2="214" stroke="${NAVY}" stroke-width="2.5"/>`;
+  s += badge(330, 236, "C");
+  // 왜건 이동
+  s += `<rect x="470" y="262" width="120" height="48" rx="4" fill="#ffffff" stroke="${NAVY}" stroke-width="2.5"/><circle cx="492" cy="312" r="6" fill="${NAVY}"/><circle cx="568" cy="312" r="6" fill="${NAVY}"/>`;
+  s += `<path d="M462 286 L414 286" stroke="${BLUE}" stroke-width="3"/><path d="M420 278 L404 286 L420 294 Z" fill="${BLUE}"/>` + label(530, 291, "왜건", 13);
+  s += badge(600, 240, "D");
+  // 통로를 걷는 출연자
+  s += `<circle cx="258" cy="276" r="8" fill="#ffffff" stroke="${NAVY}" stroke-width="2"/><line x1="258" y1="284" x2="258" y2="302" stroke="${NAVY}" stroke-width="3"/><line x1="258" y1="302" x2="250" y2="317" stroke="${NAVY}" stroke-width="2.5"/><line x1="258" y1="302" x2="266" y2="317" stroke="${NAVY}" stroke-width="2.5"/>`;
+  s += `<path d="M244 268 L228 268" stroke="${G1}" stroke-width="2"/><path d="M232 263 L222 268 L232 273 Z" fill="${G1}"/>`;
+  return `${s}</svg>`;
+})();
+
+const DEVICES_ORDER_TABLE = {
+  caption: "전환 큐 (리허설 기준)",
+  head: ["장치", "현재 → 목표", "조건"],
+  rows: [
+    ["L1 리프트", "무대면 −1.5 m → 0 m", "개구부가 왜건 경로 위에 있음"],
+    ["W 왜건(모터 구동)", "무대우 날개 → 무대 중앙", "경로가 L1 위를 지남, 출연자 2명 탑승"],
+    ["B5 배튼", "높이 8.0 m → 3.0 m", "매단 장치가 왜건 위 세트와 맞물림"],
+  ],
+};
+
+export const stageMachinery1Set: WrittenSet = {
+  slug: "무대기계-1급",
+  subject: "무대기계 Ⅰ·Ⅱ·Ⅲ",
+  timeLimitSeconds: 7200,
+  items: [
+    {
+      id: "sm1-01", area: "하중 계획", points: 7, showWork: true,
+      prompt: "질량 300 kg 리프트 플랫폼에 450 kg을 실었습니다(g = 9.81 m/s², 위 방향 +, 강체 단일 지지 모델). ① 정지 상태의 지지력, ② 위로 0.6 m/s²로 가속하며 올라갈 때의 지지력을 kN으로 구하세요. ③ 아래 네 상태 가운데 지지력이 ②와 같은 것을 모두 고르세요.",
+      blanks: [
+        { kind: "number", label: "① 정지 지지력", answer: 7.3575, tolerance: 0.005, unit: "kN" },
+        { kind: "number", label: "② 상승 가속 지지력", answer: 7.8075, tolerance: 0.005, unit: "kN" },
+        {
+          kind: "choice", label: "③ ②와 같은 상태", multi: true,
+          options: ["0.6 m/s²로 가속하며 상승", "0.6 m/s²로 감속하며 상승", "0.6 m/s²로 가속하며 하강", "0.6 m/s²로 감속하며 하강"],
+          answer: [0, 3],
+        },
+      ],
+      explanation: "총질량 750 kg, 정지 지지력 mg = 7357.5 N ≈ 7.36 kN이에요. 위로 가속하면 m(g + a) = 750 × 10.41 = 7807.5 N ≈ 7.81 kN이에요. 부호를 정하는 것은 이동 방향이 아니라 가속도 방향이라서, 내려가며 감속하는 경우도 가속도가 위쪽이어서 같은 값이 나와요. 이 값은 일정 가속 예제일 뿐 충격·진동·제동을 포함한 최대 하중이나 장치 정격의 근거가 아니에요.",
+      basis: "official-stage-machinery-1 CORE 1-53 예제(200+300 kg, 4.905 kN, a 0.5→5.155 kN, 상승 감속 4.655 / 하강 감속 5.155 kN), 가속도 방향이 부호 결정",
+    },
+    {
+      id: "sm1-02", area: "하중 계획", points: 7, showWork: true,
+      prompt: "길이 8 m 배튼을 양 끝 두 점으로 지지하는 모델로 걸기 계획을 세웁니다. 배튼과 막의 무게가 100 N/m로 고르게 걸리고, 왼쪽 끝에서 2 m에 900 N 조명 장치를 답니다. 600 N 장치를 하나 더 달아 두 반력을 같게 하려면 왼쪽 끝에서 몇 m에 달아야 하나요? 그때 반력은 각각 얼마인가요?",
+      blanks: [
+        { kind: "number", label: "600 N 위치", answer: 7, abs: 0.01, unit: "m" },
+        { kind: "number", label: "각 반력", answer: 1150, abs: 1, unit: "N" },
+      ],
+      explanation: "총하중 800 + 900 + 600 = 2300 N이므로 같은 반력은 1150 N씩이에요. 왼쪽 기준 모멘트: 1150 × 8 = 800 × 4 + 900 × 2 + 600x → 9200 = 5000 + 600x → x = 7 m예요. 실제 여러 리프트라인으로 매단 배튼은 줄 길이·강성·연속성에 따라 분담이 달라서, 두 지점 모델로 맞춘 결과를 줄별 하중 승인으로 쓰지 않고 배튼·연결부·블록·구조의 정격을 따로 확인해요.",
+      basis: "official-stage-machinery-1 CORE 1-31 두 수직지지 단순보, ΣF=0·ΣM=0 예제(4 m, q 100, P 600@1 m→650/350 N), 다중 지지 등분 금지 / 1-5 분포하중 합력·중앙",
+    },
+    {
+      id: "sm1-03", area: "하중 계획", points: 8, showWork: true,
+      prompt: "무게중심이 한쪽으로 치우친 W = 3000 N 장치를 두 다리 슬링으로 듭니다. 왼쪽 다리는 수평과 60°, 오른쪽 다리는 45°이고 훅은 고리보다 1.5 m 높습니다. 왼쪽·오른쪽 다리 장력과, 왼쪽 고리에서 무게중심까지의 수평 거리를 구하세요. (정적 모델, 슬링 자중 제외)",
+      scene: {
+        svg: SCENE_SLING,
+        alt: "상자 위 두 고리에서 슬링 다리가 훅으로 모인다. 왼쪽 다리는 수평과 60°, 오른쪽 다리는 45°로 표시되어 있고, 훅 바로 아래 상자에 무게중심 기호가 있다. 훅과 고리의 높이 차가 1.5 m로 표시되고 상자에 W = 3000 N이 적혀 있다",
+        caption: "장면: 비대칭 두 다리 슬링",
+      },
+      blanks: [
+        { kind: "number", label: "왼쪽(60°) 장력", answer: 2196.15, tolerance: 0.005, unit: "N" },
+        { kind: "number", label: "오른쪽(45°) 장력", answer: 1552.91, tolerance: 0.005, unit: "N" },
+        { kind: "number", label: "무게중심 수평 거리", answer: 0.866, abs: 0.005, unit: "m" },
+      ],
+      explanation: "수평 평형 TA cos60° = TB cos45°, 수직 평형 TA sin60° + TB sin45° = 3000이에요. 풀면 TB ≈ 1552.9 N, TA ≈ 2196.2 N으로 가파른 쪽 다리가 더 많이 받아요. 두 다리가 만나는 훅 아래에 무게중심이 오므로 수평 거리는 1.5 ÷ tan60° ≈ 0.866 m예요. 대칭 공식 W/(2 sinθ)를 쓰면 틀려요. 다리마다 각도와 수직 분담으로 따로 계산하고, 슬링·연결구의 사용하중은 걸기 방식·각도 조건과 함께 확인해요.",
+      basis: "official-stage-machinery-1 CORE 1-27 '편심과 다리별 분담: 각 다리의 자체 각도와 수직 분담으로 계산', 수평 성분 T cosθ / 1-2 벡터 합성과 분해 / 1-3 평형",
+    },
+    {
+      id: "sm1-04", area: "하중 계획", points: 7, showWork: true,
+      prompt: "① 아버에 이동 도르래가 있는 복식(2:1) 계통에서 공연 중 배튼 쪽 장치가 60 kg 늘어납니다. 정적 균형을 위해 아버 쪽 총질량은 얼마나 늘려야 하나요? ② 별도의 단식(1:1) 계통에서 배튼 쪽 260 kg, 아버 쪽 240 kg일 때 배튼을 0.25 m/s²로 가속하며 올리는 데 필요한 배튼 쪽 환산 힘(마찰 저항 40 N, g = 9.81)과 ③ 같은 계통을 일정 속도로 올릴 때의 환산 힘을 구하세요.",
+      blanks: [
+        { kind: "number", label: "① 아버 증가", answer: 120, abs: 0, unit: "kg" },
+        { kind: "number", label: "② 가속 상승 힘", answer: 361.2, abs: 0.5, unit: "N" },
+        { kind: "number", label: "③ 정속 상승 힘", answer: 236.2, abs: 0.5, unit: "N" },
+      ],
+      explanation: "복식(2:1)은 아버 쪽 총무게가 배튼 쪽의 2배여야 하므로 60 kg 증가에 120 kg을 늘려요. 단식 이동 모델은 F = (mB − mA)g + (mB + mA)a + f예요. ② 20 × 9.81 + 500 × 0.25 + 40 = 196.2 + 125 + 40 = 361.2 N, ③ a = 0이면 196.2 + 40 = 236.2 N이에요. 중력은 질량 차, 관성은 질량 합으로 들어가요. 이 학습 모델은 회전 관성·줄 무게 변화·급정지 충격을 뺀 것이라 모터·브레이크 선정값이 아니에요.",
+      basis: "official-stage-machinery-1 CORE 1-30 A=2B, 배튼측 40 kg 증가→80 kg 예제 / 1-32 F=(mB−mA)g+(mB+mA)a+f, 예제(220/200 kg, a 0.2, f 30→310.2 N)",
+    },
+    {
+      id: "sm1-05", area: "하중 계획", points: 8, showWork: true,
+      prompt: "드럼식 윈치를 검토합니다. 로프 한 가닥의 장력 5000 N, 현재 층의 유효 감김지름 0.25 m, 목표 로프 속력 0.5 m/s, 감속기 효율 0.85, 모터 정격 회전수 1740 rpm입니다. 드럼 회전수, 드럼 토크, 필요한 모터 축 출력, 필요한 감속비를 구하세요. (정속·미끄럼 없는 모델)",
+      blanks: [
+        { kind: "number", label: "드럼 회전수", answer: 38.197, tolerance: 0.005, unit: "rpm" },
+        { kind: "number", label: "드럼 토크", answer: 625, abs: 0.5, unit: "N·m" },
+        { kind: "number", label: "모터 축 출력", answer: 2941.18, tolerance: 0.005, unit: "W" },
+        { kind: "number", label: "감속비", answer: 45.55, tolerance: 0.005, unit: "" },
+      ],
+      explanation: "n = 60v ÷ (πD) = 30 ÷ (π × 0.25) ≈ 38.2 rpm, 드럼 토크 = F × D ÷ 2 = 5000 × 0.125 = 625 N·m예요. 드럼 출력 Fv = 2500 W를 효율로 나누면 모터 축 출력 ≈ 2941 W, 감속비 = 1740 ÷ 38.2 ≈ 45.6이에요. 층이 바뀌면 유효지름이 달라져 속력·견인력이 바뀌고, 가속·제동·운전 주기·열 조건은 이 정속 계산에 없어서 실제 모터·브레이크 선정은 제품 조건으로 따로 검토해요.",
+      basis: "official-stage-machinery-1 CORE 1-29 v=πDeff n/60, T=F Deff/2, Pout=Fv, Pin=Pout/η, 모터rpm과 드럼rpm 구별 / 1-22 감속비",
+    },
+    {
+      id: "sm1-06", area: "하중 계획", points: 6, showWork: true,
+      prompt: "총질량 3000 kg(g = 9.81)인 플랫폼을 피스톤 지름 160 mm 유압 실린더 하나로 밀어 올립니다(로드 쪽 배압·마찰 제외). ① 필요한 게이지 압력(MPa), ② 0.05 m/s로 올리는 데 필요한 유량(L/min), ③ 그때의 유압 동력(W)을 구하세요.",
+      blanks: [
+        { kind: "number", label: "① 압력", answer: 1.4637, tolerance: 0.005, unit: "MPa" },
+        { kind: "number", label: "② 유량", answer: 60.32, tolerance: 0.005, unit: "L/min" },
+        { kind: "number", label: "③ 유압 동력", answer: 1471.5, tolerance: 0.005, unit: "W" },
+      ],
+      explanation: "A = π × 0.16² ÷ 4 ≈ 0.02011 m², F = 3000 × 9.81 = 29 430 N, p = F ÷ A ≈ 1.464 MPa예요. Q = A × v ≈ 0.001005 m³/s = 60.3 L/min(1 m³/s = 60 000 L/min)이에요. 동력 p × Q = F × v = 1471.5 W예요. 배압·마찰·가속을 넣으면 압력은 더 필요하고, 펌프·배관 손실 때문에 전기 입력은 더 커요. 이 계산으로 실린더 좌굴이나 고정부 강도를 판단하지 않아요.",
+      basis: "official-stage-machinery-1 CORE 1-34 A₁=πD²/4, v=Q/A, P=ΔpQ, 기계 출력 Fv, L/min 환산 예제 / 1-33 p=F/A",
+    },
+    {
+      id: "sm1-07", area: "전환 장치·제어", points: 7, showWork: true,
+      prompt: "반지름 7.0 m 회전무대 위 세트의 바깥 모서리가 회전 중심에서 7.8 m 떨어져 원판 밖으로 나와 있습니다. 옆에 세워 둔 왜건의 가장 가까운 면은 회전 중심에서 8.0 m입니다. ① 회전 중 세트와 왜건의 최소 간격, ② 1.5 rpm일 때 세트 모서리의 선속도, ③ 1.5 rpm으로 120° 회전하는 시간(가감속 제외)을 구하고, ④ 간섭 검토에 쓸 반지름을 고르세요.",
+      scene: {
+        svg: SCENE_REVOLVE,
+        alt: "평면도에 반지름 7.0 m 회전무대 원판이 있고, 그 위 오른쪽 위에 놓인 세트의 한 모서리가 원판 밖으로 나와 있다. 그 모서리가 그리는 원이 7.8 m 점선 원으로 그려져 있고, 오른쪽에 정지한 왜건의 가까운 면까지 회전 중심에서 8.0 m로 표시되어 있다",
+        caption: "장면: 회전무대 평면",
+      },
+      blanks: [
+        { kind: "number", label: "① 최소 간격", answer: 0.2, abs: 0.005, unit: "m" },
+        { kind: "number", label: "② 모서리 선속도", answer: 1.2252, tolerance: 0.01, unit: "m/s" },
+        { kind: "number", label: "③ 120° 시간", answer: 13.33, abs: 0.05, unit: "s" },
+        { kind: "choice", label: "④ 간섭 검토 반지름", options: ["원판 반지름 7.0 m", "세트 바깥 모서리가 그리는 7.8 m", "세트 중심까지의 거리"], answer: [1] },
+      ],
+      explanation: "회전하면 세트 모서리가 7.8 m 원을 훑으므로 간격은 8.0 − 7.8 = 0.2 m예요. 원판 가장자리(7.0 m)만 보면 1.0 m로 잘못 판단해요. 선속도 v = 2πrn ÷ 60 = 2π × 7.8 × 1.5 ÷ 60 ≈ 1.23 m/s, 120°는 1/3바퀴라 (1/3) ÷ 1.5 rpm = 0.222분 ≈ 13.3초예요. 목표점만이 아니라 이동 중 장치 전체가 차지하는 영역으로 간섭을 검토하고, 0.2 m가 충분한지는 장치의 정지 성능·허용 조건으로 따로 판단해요.",
+      basis: "official-stage-machinery-1 CORE 1-52 목표점과 이동 영역, '회전무대의 돌출 세트는 원판 가장자리보다 넓은 영역을 훑음', 간격 예제 / 3급 CORE 1-27 원주 속력",
+    },
+    {
+      id: "sm1-08", area: "전환 장치·제어", points: 6, showWork: true,
+      prompt: "두 점 호이스트 A·B(간격 4.000 m)로 플랫폼을 동기 운전합니다. 같은 좌표 기준에서 A는 2.000 m, B는 1.992 m입니다. ① 높이 차(mm), ② 기울기 각도(°)를 구하세요. ③ 12 kN 하중이 A에서 1.5 m 위치에 있을 때 두 지점 단순 지지 모델의 A 반력은? ④ 두 축 위치가 완전히 같아지면 두 호이스트의 하중도 같아지나요?",
+      scene: {
+        svg: SCENE_SYNC,
+        alt: "천장 보에 달린 호이스트 A와 B가 4.000 m 떨어져 플랫폼을 들고 있다. A 높이는 2.000 m, B 높이는 1.992 m로 표시되어 있고 플랫폼은 B 쪽이 약간 낮게 과장되어 그려져 있다. 플랫폼 위 왼쪽에 장치가 놓여 있다",
+        caption: "장면: 두 점 동기 운전",
+      },
+      blanks: [
+        { kind: "number", label: "① 높이 차", answer: 8, abs: 0.05, unit: "mm" },
+        { kind: "number", label: "② 기울기", answer: 0.1146, abs: 0.002, unit: "°" },
+        { kind: "number", label: "③ A 반력", answer: 7.5, abs: 0.01, unit: "kN" },
+        { kind: "choice", label: "④ 하중도 같아지나", options: ["예, 위치가 같으면 하중도 같다", "아니요, 하중 분담은 무게중심·강성·지지 상태에 따라 따로 정해진다"], answer: [1] },
+      ],
+      explanation: "2.000 − 1.992 = 0.008 m = 8 mm, tanθ = 0.008 ÷ 4 = 0.002 → θ ≈ 0.115°예요. 단순 지지에서 A 반력 = 12 × (4 − 1.5) ÷ 4 = 7.5 kN, B는 4.5 kN이에요. 위치 동기와 하중 분담은 다른 판단이라 위치가 같아도 무게중심이 치우치면 하중은 달라요. 이 계산값은 허용 편차가 아니며, 위치 오차와 하중은 장치별 허용 조건과 하중 검출로 따로 확인해요.",
+      basis: "official-stage-machinery-1 CORE 1-51 위치 차·기울기 예제(2.000/1.995 m, 간격 2 m→5 mm, 0.143°), 반력 예제(4 m, 10 kN@1 m→7.5/2.5 kN), 위치 동기≠하중 분담",
+    },
+    {
+      id: "sm1-09", area: "전환 장치·제어", points: 6,
+      prompt: "무대기계 운전 허용 논리와 PLC 처리에 관한 설명입니다. 옳은 것을 모두 고르세요.",
+      blanks: [{
+        kind: "choice", label: "옳은 것", multi: true,
+        options: [
+          "운전 허용 = 비상정지 정상 AND 이동 구역 확인 AND 리미트 미도달이면, 셋 중 하나라도 거짓일 때 운전이 허용되지 않는다",
+          "A OR B는 둘 중 정확히 하나만 참일 때만 참이다",
+          "입력을 10 ms마다 읽는 PLC는 그 사이에 들어온 4 ms 펄스를 놓칠 수 있다",
+          "일반 PLC 논리로 인터록을 짜면 요구 안전성능이 자동으로 확보된다",
+          "출력 명령이 나갔다는 것과 장치가 목표에 도착했다는 것은 다른 사실이다",
+        ],
+        answer: [0, 2, 4],
+      }],
+      explanation: "AND는 모든 조건이 참일 때만 참이라서 하나라도 빠지면 운전이 막혀요. OR는 하나 이상 참이면 참이에요(둘 다 참이어도 참). 전형적인 스캔은 입력 확인→논리→출력 순서라 표본 사이의 짧은 펄스는 놓칠 수 있어 래치·고속 입력 같은 기능을 따로 확인해요. 일반 논리식은 안전 기능의 검증을 대신하지 않고, 명령과 완료는 실제 위치·상태로 구분해 확인해요.",
+      basis: "official-stage-machinery-1 CORE 1-42 PLC·시퀀스·인터록 / official-stage-machinery-3 CORE 1-35 AND·OR, 20 ms 표본·5 ms 펄스 누락 예제 / official-stage-machinery-2 CORE 1-42 명령≠완료",
+    },
+    {
+      id: "sm1-10", area: "전환 장치·제어", points: 6, showWork: true,
+      prompt: "평형 3상 무대기계 전원에서 선간전압 380 V, 선전류 15 A, 역률 0.85로 측정했습니다. ① 유효전력, ② 피상전력, ③ 모터 효율이 0.9일 때 축 출력을 구하고, ④ 분전반 배선에서 중성선과 보호도체의 색(한국전기설비규정)을 고르세요.",
+      blanks: [
+        { kind: "number", label: "① 유효전력", answer: 8391.79, tolerance: 0.005, unit: "W" },
+        { kind: "number", label: "② 피상전력", answer: 9872.69, tolerance: 0.005, unit: "VA" },
+        { kind: "number", label: "③ 축 출력", answer: 7552.61, tolerance: 0.005, unit: "W" },
+        { kind: "choice", label: "④ 중성선(N)", options: ["갈색", "흑색", "회색", "청색", "녹색-노란색"], answer: [3] },
+        { kind: "choice", label: "④ 보호도체(PE)", options: ["갈색", "흑색", "회색", "청색", "녹색-노란색"], answer: [4] },
+      ],
+      explanation: "P = √3 × 380 × 15 × 0.85 ≈ 8392 W, S = √3 × 380 × 15 ≈ 9873 VA예요. 축 출력은 전기 입력 × 효율 = 8392 × 0.9 ≈ 7553 W예요. 역률(P/S)과 효율(출력/입력)은 다른 비라서 역률을 효율처럼 한 번 더 곱하지 않아요. 선간값으로 구한 3상 전력에 3을 또 곱하지도 않아요. KEC 전선 식별은 L1 갈색, L2 흑색, L3 회색, N 청색, PE 녹색-노란색이에요.",
+      basis: "official-stage-machinery-1 CORE 1-38 P=√3VLILcosφ, S=√3VLIL, 역률과 효율 구별, 예제(400 V·10 A·0.8→5.543 kW, η 0.9→4.988 kW) / 한국전기설비규정 121.2 전선 식별",
+    },
+    {
+      id: "sm1-11", area: "전환 장치·제어", points: 6,
+      prompt: "무대기계 컨트롤 판넬을 정기 점검합니다. 아래 작업을 올바른 순서대로 기호로 쓰세요. (예: ABCDE)\nA. 복구 후 무부하로 기동·정지·비상정지·리미트 동작을 확인한다\nB. 주 전원을 차단하고 잠금장치와 표지를 단다\nC. 검전기로 충전 여부를 확인하고 잔류 에너지를 처리한다\nD. 단자 조임, 배선 손상, 접촉기·EOCR 상태와 설정값을 점검한다\nE. 점검 결과·이상·조치를 기록하고 관계자에게 알린다",
+      blanks: [{ kind: "text", label: "순서", accept: ["BCDAE", "B→C→D→A→E", "B⇒C⇒D⇒A⇒E", "B➝C➝D➝A➝E", "B➔C➔D➔A➔E"] }],
+      explanation: "먼저 전원을 차단하고 다른 사람이 다시 넣지 못하게 잠금·표지를 해요(B). 차단만 믿지 말고 검전으로 충전 여부를 확인하고 잔류 에너지를 처리해요(C). 그다음 단자·배선·부품을 점검하고(D), 복구 뒤 무부하로 기능을 확인한 다음(A) 결과와 조치를 기록·공유해요(E). 무부하 동작 확인이 하중 조건·제동 적합성까지 확인한 것은 아니에요. 버튼 OFF나 STO는 물리적 격리를 대신하지 않아요.",
+      basis: "official-stage-machinery-1 CORE 1-63 정전 작업의 전로 차단·오조작 방지·충전 여부·잔류 에너지 확인, 버튼 OFF·STO≠격리 / 1-54 무부하 기능 확인·시험 기록 / 3급 CORE 1-43 잠금·표지 / 2026 공지 장비(컨트롤 판넬 점검)",
+    },
+    {
+      id: "sm1-12", area: "안전·전환 계획", points: 12,
+      prompt: "전환 리허설 중인 무대 단면입니다. A~D 상황을 보고 위험성평가서를 작성합니다. ① 위험 감소 대책의 우선순위를 고르고, ② 주요 위험요인 3가지 이상에 대해 위험요인 → 가능성×중대성 판단(설명용 1~4점 척도) → 대책 → 잔여 위험 확인을 서술하세요.",
+      scene: {
+        svg: SCENE_RISK,
+        alt: "무대 단면 그림. A는 앞쪽 리프트가 내려가 무대 바닥에 개구부가 열려 있고 그 옆 통로를 출연자가 걸어간다. B는 상부 배튼에 매단 장치가 하강 중이다. C는 그 아래에서 작업자가 사다리 위에 올라가 있다. D는 오른쪽에서 왜건이 작업자 쪽으로 이동하고 있다",
+        caption: "장면: 동시 작업",
+      },
+      blanks: [
+        {
+          kind: "choice", label: "① 대책 우선순위",
+          options: ["제거·대체 → 공학적 대책 → 관리적 대책 → 보호구", "보호구 → 관리적 대책 → 공학적 대책 → 제거·대체", "관리적 대책 → 보호구 → 제거·대체 → 공학적 대책"],
+          answer: [0],
+        },
+        {
+          kind: "self", label: "② 위험성평가",
+          model: "1) B·C 하강하는 배튼 장치 아래 사다리 작업자: 낙하·충돌·끼임. 가능성 3×중대성 4=12. 대책: 작업 순서를 나눠 배튼 이동 중 하부 작업 금지(제거), 하강 구역 출입 통제와 감시자 배치·무대감독 신호(관리), 안전모(보호구). 대책 뒤 1×4=4로 판단하되 실제 통제가 이행되는지 현장에서 확인. 2) A 내려간 리프트 개구부 옆 통로: 출연자 추락. 3×4=12. 대책: 리프트를 무대면에 둔 뒤 통행(제거), 개구부 난간·덮개·이탈 방지(공학), 표시·조명·동선 안내(관리). 3) D 이동하는 왜건과 사다리·사람: 충돌·끼임. 3×3=9. 대책: 왜건 경로 비우기와 사람 확인 후 GO, 이동 구역 표시·감시자, 경로 인터록이나 저속 운전 검토. 공통: 작업자 참여로 평가, 결과 기록·공유, 동시 작업·경로·인원이 바뀌면 다시 평가, 급박한 위험이면 즉시 중지·대피 후 보고. 점수는 설명용 척도이며 법정 기준이 아님",
+        },
+      ],
+      explanation: "위험요인은 사고 기록이 아니라 현재 작업의 관계에서 찾아요. 상부 하강과 하부 작업, 개구부와 통로, 이동 왜건과 사람처럼 동시 작업이 겹치는 곳이 핵심이에요. 대책은 근원 대책부터 공학적·관리적 대책, 마지막에 보호구 순서로 검토하고, 실행한 뒤 남은 위험을 현장에서 확인해요. 점수를 낮춰 적는 것만으로 위험이 줄지 않으며, 점수 척도는 사업장이 정한 설명용 기준이에요.",
+      basis: "2026 공지 장비(위험성 평가서, 1급) / official-stage-machinery-1 CORE 1-62 위험요인·참여·대책 우선순위·잔여 위험·급박한 위험, 가상 3×4=12→1×4=4 예제(법정 기준 아님), 상부 매달기와 하부 작업 / 1-63 개구부·낙하 구역",
+    },
+    {
+      id: "sm1-13", area: "안전·전환 계획", points: 10,
+      prompt: "아래 전환 큐를 실행하려 합니다. 장치 이동 순서와 각 단계에서 확인할 사항(완료 확인·사람·간섭·신호·이상 시 대응)을 포함해 전환 운전 계획을 서술하세요.",
+      table: DEVICES_ORDER_TABLE,
+      blanks: [{
+        kind: "self", label: "전환 계획",
+        model: "순서: L1 리프트를 무대면(0 m)까지 올림 → 개구부가 닫힌 것을 실제 위치로 확인한 뒤 W 왜건을 무대 중앙으로 이동 → 왜건 정지·위치 확인 후 B5 배튼을 3.0 m까지 하강. 확인: ① 실행 전 큐의 목표 위치·속도와 현재 위치, 각 장치의 이동 영역(L1 개구부·왜건 경로·배튼 아래)에 사람·장치가 없는지 확인. ② L1이 무대면에 도착하지 않으면 왜건이 출발하지 못하도록 인터록 또는 운영 절차로 막음. ③ 왜건 탑승 출연자의 자세·위치 준비 확인, 배튼 하강 중 아래 출입 금지. ④ 무대감독의 스탠바이·GO 신호와 각 운전자의 완료 보고를 정해 두고, 화면 표시가 아니라 실제 위치로 완료를 확인. ⑤ 비상정지 위치와 담당, 이상 시 정지 후 현재 위치·사람 상태 공유, 원인 확인 전 재개하지 않음(복귀≠재시작). ⑥ 리허설로 시간·간섭을 확인하고 변경 사항은 큐와 기록에 반영",
+      }],
+      explanation: "왜건 경로가 리프트 위를 지나므로 리프트가 먼저 무대면에 도착해야 하고, 배튼 장치는 왜건 위 세트와 맞물리므로 왜건 정지 뒤에 내려야 해요. 각 단계는 명령이 아니라 실제 완료로 넘어가고, 이동 영역의 사람과 다른 장치를 확인해요. GO는 지령일 뿐이라 신호·완료 보고 체계와 이상 시 정지·재개 판단을 미리 정해 두고, 리허설에서 바뀐 것은 큐와 기록에 반영해요.",
+      basis: "official-stage-machinery-1 CORE 1-56 큐의 준비·실행·완료, 공동 작업·신호, 여러 축 동시 실행의 간섭 / 1-52 이동 영역·승강과 수평 이동의 새 간섭 / 1-46 복귀와 재시작 / 출제기준 6·7 상부·하부무대 전환",
+    },
+    {
+      id: "sm1-14", area: "안전·전환 계획", points: 4, showWork: true,
+      prompt: "1:100으로 그린 평면도를 80% 크기로 줄여 출력했습니다. ① 출력물의 실제 축척은 1:몇인가요? ② 그 출력물에서 64 mm로 잰 길이의 실제 길이는? ③ 지정한 위치를 잘라 높이와 내부 관계를 보여 주는 도면의 이름을 고르세요.",
+      blanks: [
+        { kind: "number", label: "① 축척 1:", answer: 125, abs: 0, unit: "" },
+        { kind: "number", label: "② 실제 길이", answer: 8, abs: 0.01, unit: "m" },
+        { kind: "choice", label: "③ 도면", options: ["평면도", "입면도", "단면도"], answer: [2] },
+      ],
+      explanation: "80%로 줄이면 1:100 ÷ 0.8 = 1:125가 돼요. 64 mm × 125 = 8000 mm = 8 m예요. 축소 출력이나 이미지 크기를 바꾼 뒤에는 원래 축척을 그대로 쓰지 않고, 가능하면 표기 치수를 우선해요. 단면도는 절단선과 보는 방향을 함께 읽어요.",
+      basis: "official-stage-machinery-3 CORE 1-47 축소 출력 유효축척 예제(1:100을 80%→1:125), 평면·입면·단면 / official-stage-machinery-1 CORE 1-67 도면·축척",
+    },
+  ],
+};

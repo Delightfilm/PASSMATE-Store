@@ -141,3 +141,47 @@
 .msim-review .is-good { color: var(--success); }
 .msim-review .is-bad { color: var(--error); }
 .msim-cap { margin: -6px 0 12px; color: var(--muted); font-size: 12px; line-height: 1.5; }
+
+/* ---------- 보기 고르기 · 청음 문항 (무대 실기) ---------- */
+.wsim-choices { display: flex; flex-wrap: wrap; gap: 6px; width: 100%; }
+.wsim-choice { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 6px 12px 6px 6px; border: 1px solid #cbd5e1; border-radius: var(--radius-control); background: var(--white); color: var(--ink); font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
+.wsim-choice__no { display: inline-grid; place-items: center; min-width: 24px; height: 24px; border-radius: 50%; background: var(--soft); color: var(--muted); font-size: 12px; font-weight: 800; }
+.wsim-choice:hover:not(:disabled) { border-color: var(--blue); }
+.wsim-choice.is-on { border-color: var(--blue); background: var(--blue-soft); font-weight: 700; }
+.wsim-choice.is-on .wsim-choice__no { background: var(--blue); color: var(--white); }
+.wsim-choice:disabled { cursor: default; }
+.wsim-choice.is-answer { border-color: var(--success); box-shadow: inset 0 0 0 1px var(--success); }
+.wsim-choice.is-wrong { border-color: var(--error); background: #fdeceb; }
+.wsim-audiohead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin: 0 0 12px; padding: 10px 14px; border-radius: var(--radius-control); background: #fff7e6; font-size: 13px; line-height: 1.6; }
+.wsim-audiohead p { margin: 0; }
+.wsim-audiohead label { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; }
+.wsim-audiohead input[type="range"] { width: 140px; }
+.wsim-audio { margin: 0 0 12px; }
+.wsim-audio__row { display: flex; flex-wrap: wrap; gap: 8px; }
+.wsim-audio__btn { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border: 1px solid var(--blue-line); border-radius: var(--radius-pill); background: var(--blue-soft); color: var(--blue); font: inherit; font-size: 15px; font-weight: 800; cursor: pointer; }
+.wsim-audio__btn small { color: var(--muted); font-size: 12px; font-weight: 600; }
+.wsim-audio__btn.is-on { background: var(--blue); color: var(--white); }
+.wsim-audio__btn.is-on small { color: rgba(255, 255, 255, 0.8); }
+.wsim-audio__btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.wsim-audio__cap { margin: 6px 0 0; color: var(--muted); font-size: 13px; }
+.wsim-audio__err { margin: 6px 0 0; color: var(--error); font-size: 13px; }
+@media (max-width: 767px) { .wsim-choice { flex: 1 1 calc(50% - 6px); } }
+
+/* ---------- 무대 실기 탭 · 청음 훈련 ---------- */
+.stab-criteria { display: grid; gap: 8px; margin: 8px 0 0; padding-left: 20px; font-size: 14px; line-height: 1.6; }
+.stab-criteria li b { display: block; }
+.stab-criteria li span { color: var(--muted); }
+.stab-equip { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; padding: 0; list-style: none; }
+.stab-equip li { padding: 6px 12px; border-radius: var(--radius-pill); background: var(--soft); font-size: 13px; }
+.lsim-kinds { margin: 0 0 12px; }
+.lsim-kinds a.is-on { border-color: var(--blue); background: var(--blue); color: var(--white); }
+.lsim-card .wsim-choices { margin-top: 4px; }
+.lsim-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); }
+.lsim-grid .wsim-choice { justify-content: center; padding: 6px 4px; font-variant-numeric: tabular-nums; }
+.lsim-ok { color: var(--success); }
+.lsim-no { color: var(--error); }
+.lsim-hint { color: var(--muted); font-size: 13px; }
+.lsim-actions { display: flex; justify-content: flex-end; margin-top: 12px; }
+.wsim-choices.is-compact { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); }
+.wsim-choices.is-compact .wsim-choice { padding-right: 8px; font-variant-numeric: tabular-nums; }
+@media (max-width: 767px) { .wsim-choices.is-compact { grid-template-columns: repeat(3, minmax(0, 1fr)); } .wsim-choices.is-compact .wsim-choice { font-size: 13px; } }

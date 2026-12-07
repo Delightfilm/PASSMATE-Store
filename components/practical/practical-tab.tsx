@@ -7,16 +7,18 @@ import { NOT_SIMULATED, PHASE_STEPS, SEGMENTS } from "@/lib/practical/forklift-s
 import { ElectricPracticalTab } from "./electric-practical-tab";
 import { WrittenPracticalTab } from "./written-practical-tab";
 import { MeasurePracticalTab } from "./measure-practical-tab";
+import { StagePracticalTab } from "./stage-practical-tab";
 
 type Run = { at: string; mode: string; finished: boolean; clock: number; faults: string[] };
 const fmt = (sec: number) => `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, "0")}`;
 const STEP_TITLES = Array.from(new Map(PHASE_STEPS.filter((p) => p.phase !== "done").map((p) => [p.step, p.title])).values());
 
-/** CBT 종목 페이지의 '실기' 탭: 공식 실기 안내 + 연습 도구 (전기기능사는 결선 연습, 필답형·복합형은 답안 연습, 정밀측정은 측정 연습 탭) */
+/** CBT 종목 페이지의 '실기' 탭: 공식 실기 안내 + 연습 도구 (전기기능사는 결선 연습, 필답형·복합형은 답안 연습, 정밀측정은 측정 연습, 무대예술전문인은 무대 실기 연습 탭) */
 export function PracticalTab({ guide }: { guide: PracticalGuide }) {
   if (guide.simulator === "electric-wiring") return <ElectricPracticalTab guide={guide} />;
   if (guide.simulator === "written-answer") return <WrittenPracticalTab guide={guide} />;
   if (guide.simulator === "precision-measure") return <MeasurePracticalTab guide={guide} />;
+  if (guide.simulator === "stage-practice") return <StagePracticalTab guide={guide} />;
   return <ForkliftPracticalTab guide={guide} />;
 }
 

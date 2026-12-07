@@ -706,5 +706,102 @@ export const WRITTEN_SUMMARY: Record<string, WrittenSummary> = {
         "points": 100
       }
     ]
+  },
+  "무대음향-3급": {
+    "count": 17,
+    "calc": 3,
+    "areas": [
+      "청음 — 주파수",
+      "청음 — 효과·문제",
+      "결선",
+      "전기",
+      "계산"
+    ],
+    "timeLimitSeconds": 2400
+  },
+  "무대음향-2급": {
+    "count": 15,
+    "calc": 4,
+    "areas": [
+      "청음 진단",
+      "콘솔·마이크 운용",
+      "네트워크·결선",
+      "레벨·시스템 계산"
+    ],
+    "timeLimitSeconds": 3000
+  },
+  "무대음향-1급": {
+    "count": 14,
+    "calc": 9,
+    "areas": [
+      "시스템 디자인",
+      "스피커·정렬",
+      "운용·안전"
+    ],
+    "timeLimitSeconds": 7200
+  },
+  "무대조명-3급": {
+    "count": 16,
+    "calc": 5,
+    "areas": [
+      "DMX 컨트롤",
+      "기구·색",
+      "전기·계산",
+      "안전"
+    ],
+    "timeLimitSeconds": 2400
+  },
+  "무대조명-2급": {
+    "count": 15,
+    "calc": 8,
+    "areas": [
+      "도면·패치",
+      "장비·콘솔",
+      "조명전기",
+      "안전"
+    ],
+    "timeLimitSeconds": 3000
+  },
+  "무대조명-1급": {
+    "count": 15,
+    "calc": 12,
+    "areas": [
+      "디자인·계획",
+      "전기·부하",
+      "제어·시스템",
+      "안전·운영"
+    ],
+    "timeLimitSeconds": 7200
+  },
+  "무대기계-3급": {
+    "count": 15,
+    "calc": 7,
+    "areas": [
+      "리깅·로프",
+      "하중 계산",
+      "전기·제어",
+      "안전·도면"
+    ],
+    "timeLimitSeconds": 2400
+  },
+  "무대기계-2급": {
+    "count": 15,
+    "calc": 11,
+    "areas": [
+      "리깅·로프",
+      "하중·구동 계산",
+      "전기·제어"
+    ],
+    "timeLimitSeconds": 3000
+  },
+  "무대기계-1급": {
+    "count": 14,
+    "calc": 10,
+    "areas": [
+      "하중 계획",
+      "전환 장치·제어",
+      "안전·전환 계획"
+    ],
+    "timeLimitSeconds": 7200
   }
 };
