@@ -1,6 +1,18 @@
 # PASSMATE Current Status
 
-> Last updated: **2026-12-04**
+> Last updated: **2026-12-07**
+
+### Practical tab / seven more combined-exam subjects — 2026-12-07 (release in progress)
+
+- 가스산업기사, 가스기사, 가스기능장, 산업안전산업기사, 건설안전기사, 건설안전산업기사,
+  방수산업기사 gain the `#practical` tab on `/cbt/<종목>/practical/written/`
+  (Q-Net facts checked 2026-12-04). Each has 10 written + 8 scene items (126 items,
+  56 PASSMATE-drawn SVG scenes). Official part weights where published (가스산업기사·
+  가스기사·건설안전·방수 60/40, 산업안전산업기사 55/45); 가스기능장 shows per-part
+  scores only (split not published).
+- Sources: gas and 방수 sets use fact-checked manuscripts (jobs no/df/fs/vn); safety and
+  construction sets cite 산업안전보건기준에 관한 규칙 (시행 2026-03-02) articles. No
+  engine changes. 13 subjects / 210 items in total.
 
 ### Practical tab / video & work-type practice (M2) + combined exam sets — 2026-12-04 (release in progress)
 
