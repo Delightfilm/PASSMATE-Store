@@ -27,14 +27,40 @@ export type PracticalGuide = {
   examDay: string[];
   sources: PracticalSource[];
   /** 화면 연습 도구: 지게차 코스 시뮬레이션, 전기기능사 결선 연습, 필답형 답안 연습 */
-  simulator?: "forklift-course" | "electric-wiring" | "written-answer" | "precision-measure" | "stage-practice";
+  simulator?: "forklift-course" | "electric-wiring" | "written-answer" | "precision-measure" | "stage-practice" | "bake-process" | "drawing-read" | "tool-practice";
   /** 이 종목 안내를 공식 자료와 대조한 날 (없으면 practicalGuideCheckedAt) */
   checkedAt?: string;
   /** 종목정보 '출제경향'에서 확인한 안내 (PASSMATE 문장) */
   notes?: string[];
+  /** 응시자 후기에서 알려진 시험 진행 형태 (비공식, PASSMATE 문장). 근거 링크는 외곽 reports에 기록 */
+  reported?: string[];
+  /** 연습 문제가 다루지 않는 범위 (원고 범위 제한 등) */
+  scopeNote?: string;
   /** 무대예술전문인(국립극장) 종목: 출제기준·공지 장비·응시 후기에서 알려진 형태 */
   stage?: StageInfo;
+  /** 제과·제빵기능사: 공개과제 표와 배합 계산 연습을 보여 줄 분야 */
+  bake?: { field: "제과" | "제빵" };
+  /** CAD 제도 종목: 도면 읽기 연습 (실제 시험은 CAD 작업형) */
+  drawing?: { field: "기계" | "토목"; task: string };
+  /** 연습 도구 하나를 쓰는 종목: 엑셀 함수(sheet)·분개(journal)·CNC 프로그램(cnc) */
+  tool?: PracticalTool;
 };
+
+export type PracticalTool = {
+  /** written이면 문항 세트(복습용 drill)를 답안 연습 화면으로 연다 */
+  route: "sheet" | "journal" | "cnc" | "written" | "phonetic";
+  title: string;
+  bullets: string[];
+  start: string;
+  grade?: "1급" | "2급";
+  machine?: "lathe" | "mill";
+};
+
+/** 실기 탭에서 문항 세트(필답형 답안 연습 화면)를 쓰는 연습 도구 */
+export const WRITTEN_SET_SIMULATORS = ["written-answer", "stage-practice", "bake-process", "drawing-read"] as const;
+export function usesWrittenSet(guide: Pick<PracticalGuide, "simulator" | "tool">) {
+  return (WRITTEN_SET_SIMULATORS as readonly string[]).includes(guide.simulator ?? "") || guide.tool?.route === "written";
+}
 
 export type StageField = "무대음향" | "무대조명" | "무대기계";
 export type StageInfo = {
@@ -469,6 +495,28 @@ export const practicalGuides: PracticalGuide[] = [
     introduction: "건설안전산업기사 실기는 '건설안전실무'를 필답형(60점)과 작업형(40점)으로 치릅니다. 가설 구조물과 건설 기계 작업 장면의 위험 요인과 법령상 안전 조치를 써서 답해요.",
     notes: ["건설안전에 관한 이론 지식과 관련 법령을 바탕으로 일반·전문 지식과 응용·실무 능력을 평가해요"],
   }),
+  /* 화약취급기능사: 실기 과목·검정방법·작업형 장비·보호구는 Q-Net 종목정보(2026-12-08 확인).
+   * 후기 근거와 범위 제한 기록: 외곽 reports/practical-explosives-20261208/ */
+  ...writtenGuide({
+    slug: "화약취급기능사", jmCd: "7970", subject: "화약취급 및 발파 작업 실무", time: "필답형 1시간 + 작업형 1시간 정도", seconds: 7200, checkedAt: "2026-12-08",
+    combined: { method: "필답형 + 작업형", split: "필답형 50점 + 작업형 50점" },
+    introduction: "화약취급기능사 실기는 '화약취급 및 발파 작업 실무'를 필답형(1시간, 50점)과 작업형(1시간 정도, 50점)으로 치릅니다. 필답형은 용어 설명·법령·계산을 직접 쓰고, 작업형은 모형 기자재를 다루면서 감독관의 질문에 답해요.",
+    notes: [
+      "작업형은 화약류 취급과 발파작업의 실무경험·일반지식·전문지식·응용능력을 평가해요. 자세한 과제는 Q-Net 공개문제를 확인하세요",
+      "작업형 주요 장비는 모형 다이너마이트, 모형 전기뇌관, 전기 발파기, 발파작업용 파이프예요. 실내에서 치러요",
+      "보호구는 안전모·작업복·작업화예요. 보호구 착용, 정리정돈 상태, 안전사항도 채점될 수 있어요",
+    ],
+    reported: [
+      "필답형은 주관식 10문제 안팎이에요. 단답·빈칸 채우기와 함께 계산 문제가 여러 개 나오고, 계산은 식과 풀이 과정까지 써야 한다고 해요. 공식마다 단위가 달라 헷갈린다는 후기가 많아요",
+      "필답형에서는 화약·뇌관의 종류, 용어 설명(예: 노이만 효과), 천공 방식과 심빼기 종류, 벤치·터널 발파, 법규를 정리해 외웠다는 후기가 많아요",
+      "작업형은 대기실에서 기다리다 호출되면 한 명씩 들어가, 감독관 앞에서 기자재를 다루며 질문에 답하는 면접 형식이었다고 해요",
+      "모형 화약을 파이프 구멍에 넣고 모형 뇌관을 연결해 모의 발파하는 과제와, 파이프를 꽂아 천공·심빼기 방식을 보여 주고 설명하는 과제가 나왔다는 후기가 있어요",
+      "감독관은 진행 중에 이론, 화약·뇌관 종류, 운반할 때의 신고·표지, 현장에서 화약을 받아 쓰기까지의 관리 과정을 물었다고 해요",
+      "모의 발파가 되지 않으면 실격이고 실격이면 필답형까지 무효라는 정리가 있어요. 발파기 안전키를 빼지 않아 감점된 것 같다는 후기도 있어요",
+      "감독관마다 질문과 엄격함이 달라 작업형 점수 편차가 크다는 후기가 많아요. 학원 실습에서 기자재를 직접 만져 본 것이 가장 도움이 됐다는 수험자가 많아요",
+    ],
+    scopeNote: "PASSMATE 연습은 법령·안전 기준·용어와 진동·소음 계산까지 다뤄요. 장약량·최소저항선 설계 계산, 기폭약포 만들기, 결선·도통시험·점화 순서, 심빼기 배치는 다루지 않아요. 이 부분은 Q-Net 공개문제와 교육기관의 실습으로 준비하세요",
+  }),
   ...writtenGuide({
     slug: "방수산업기사", jmCd: "2630", subject: "방수시공 실무", time: "필답형 2시간 + 동영상 1시간", seconds: 10800,
     combined: { method: "필답형 + 작업형(동영상)", split: "필답형 60점 + 작업형 40점" },
@@ -497,6 +545,32 @@ export const practicalGuides: PracticalGuide[] = [
     work: { note: "VC-S 방법으로 시험편 탐상 후 지시 위치·분류 기록", artlSeq: "5204388", publishedAt: "2026-01-06" },
     introduction: "침투비파괴검사기능사 실기는 작업형으로, 지급된 시험편을 VC-S(염색 침투액·용제 제거·속건식 현상) 방법으로 탐상하고 지시의 위치와 분류를 답안지에 기록합니다.",
     notes: ["다른 탐상 방법을 쓰거나 정해진 작업 순서를 바꾸면 실격이에요", "Q-Net 종목정보의 검정방법은 작업형(30~60분 정도, 100점)이에요"],
+  }),
+  ...writtenGuide({
+    slug: "소방설비기사(기계분야)", jmCd: "1900", checkedAt: "2026-12-08", subject: "소방기계시설 설계 및 시공실무", time: "3시간", seconds: 10800,
+    introduction: "소방설비기사(기계분야) 실기는 '소방기계시설 설계 및 시공실무'를 필답형으로 치릅니다. 스프링클러·옥내소화전 같은 수계 설비의 수원·펌프·배관 계산과 화재안전기술기준의 설치 기준을 풀이 과정까지 써서 답해요.",
+    notes: ["화재안전기술기준(NFTC)과 관계 법령은 시험일 기준 최근 고시된 내용으로 준비해야 해요"],
+  }),
+  ...writtenGuide({
+    slug: "소방설비기사(전기분야)", jmCd: "1910", checkedAt: "2026-12-08", subject: "소방전기시설 설계 및 시공실무", time: "3시간", seconds: 10800,
+    introduction: "소방설비기사(전기분야) 실기는 '소방전기시설 설계 및 시공실무'를 필답형으로 치릅니다. 자동화재탐지설비·비상방송·유도등의 설치 기준, 감지기 수와 경계구역, 전선·전압강하 계산과 시퀀스 회로를 써서 답해요.",
+    notes: ["화재안전기술기준(NFTC)과 관계 법령은 시험일 기준 최근 고시된 내용으로 준비해야 해요"],
+  }),
+  ...writtenGuide({
+    slug: "건축기사", jmCd: "1630", checkedAt: "2026-12-08", subject: "건축시공 실무", time: "3시간", seconds: 10800,
+    introduction: "건축기사 실기는 '건축시공 실무'를 필답형으로 치릅니다. 공정표 작성과 공기 단축, 적산(물량 산출), 구조 계산, 시공·재료 용어를 풀이 과정까지 써서 답해요.",
+  }),
+  ...writtenGuide({
+    slug: "토목기사", jmCd: "1250", checkedAt: "2026-12-08", subject: "토목설계 및 시공 실무", time: "3시간", seconds: 10800,
+    introduction: "토목기사 실기는 '토목설계 및 시공 실무'를 필답형으로 치릅니다. 토질·기초 계산, 토공량과 공정 관리, 콘크리트·포장·교량 시공과 품질관리를 풀이 과정까지 써서 답해요.",
+  }),
+  ...writtenGuide({
+    slug: "산업위생관리기사", jmCd: "1472", checkedAt: "2026-12-08", subject: "작업환경관리 실무", time: "3시간", seconds: 10800,
+    introduction: "산업위생관리기사 실기는 '작업환경관리 실무'를 필답형으로 치릅니다. 유해물질 농도와 노출기준 계산, 소음·환기 계산, 국소배기장치 설계와 보호구, 관련 법령을 풀이 과정까지 써서 답해요.",
+  }),
+  ...writtenGuide({
+    slug: "공조냉동기계기사", jmCd: "1730", checkedAt: "2026-12-08", subject: "냉동 및 냉난방설계", time: "3시간", seconds: 10800,
+    introduction: "공조냉동기계기사 실기는 '냉동 및 냉난방설계'를 필답형으로 치릅니다. 냉동 사이클과 성적계수, 습공기 선도와 냉난방 부하, 덕트·배관 설계 계산을 풀이 과정까지 써서 답해요.",
   }),
   {
     // 근거 사본과 대조 기록: 외곽 reports/practical-measure-sources-20261207/
@@ -547,12 +621,69 @@ export const practicalGuides: PracticalGuide[] = [
       { id: "qnet-info", label: "Q-Net 종목정보 — 정밀측정기능사 시험정보", href: "https://www.q-net.or.kr/crf005.do?id=crf00503&gSite=Q&gId=&jmCd=6120" },
     ],
   },
+  bakeGuide("제과"),
+  bakeGuide("제빵"),
+  drawingGuide({
+    slug: "전산응용기계제도기능사", jmCd: "6151", subject: "기계설계제도실무", time: "5시간 정도", field: "기계",
+    task: "CAD 시스템으로 산업표준 규격(KS)에 맞춰 기계 도면을 제도하고 출력해요. 과제 요구사항은 Q-Net 공개문제에서 확인하세요",
+    introduction: "전산응용기계제도기능사 실기는 '기계설계제도실무'를 작업형으로 치릅니다. 컴퓨터와 CAD로 도면을 그려 출력하는 시험이라, 투상과 단면을 바르게 정하고 치수·공차·기하공차·표면 거칠기를 규격대로 표기하는 능력이 필요해요.",
+    notes: ["Q-Net 종목정보: CAD 시스템으로 제품 개발·설계·생산기술 부문의 도면을 산업표준 규격에 맞춰 제도하는 직무를 평가해요 (공개문제 참조)"],
+  }),
+  drawingGuide({
+    slug: "전산응용토목제도기능사", jmCd: "7072", subject: "전산응용 토목제도 작업", time: "3시간 정도", field: "토목",
+    task: "주어진 토목도면을 해석해 컴퓨터로 입력·편집·수정하며 설계도면을 작성하고 출력해요. 과제는 Q-Net 예시문제에서 확인하세요",
+    introduction: "전산응용토목제도기능사 실기는 '전산응용 토목제도 작업'을 작업형으로 치릅니다. 주어진 토목도면을 해석해 CAD로 도면을 작성하는 시험이라, 축척과 치수, 철근 표시와 단면 표현을 정확히 읽는 능력이 필요해요.",
+    notes: ["시험장에 계산기를 가져갈 수 없어요. 계산은 CAD 안의 계산기(명령어 QUICKCALC 또는 QC)로만 하고, 엑셀 같은 다른 프로그램은 쓸 수 없어요", "2022년부터 출제기준 개정으로 실기 평가 방법이 바뀌었어요. 자세한 내용은 Q-Net 공지사항을 확인하세요"],
+  }),
+  qnetToolGuide({
+    slug: "컴퓨터응용선반기능사", jmCd: "6012", subject: "컴퓨터응용선반가공 실무", time: "3시간 30분",
+    introduction: "컴퓨터응용선반기능사 실기는 '컴퓨터응용선반가공 실무'를 작업형으로 치릅니다. 가공 도면을 해독해 작업 계획을 세우고, 범용선반과 CNC선반으로 내외경 단차·홈·테이퍼·나사를 가공한 뒤 측정해 수정해요.",
+    equipment: "CNC선반, 범용선반, 컴퓨터",
+    steps: [{ title: "Q-Net 출제경향", actions: ["가공 도면 해독과 작업 계획", "범용선반·CNC선반으로 내외경 단차·홈·테이퍼·나사 가공", "공작물 측정과 수정", "장비 점검·정비·관리"] }],
+    tool: { route: "cnc", machine: "lathe", title: "CNC 선반 프로그램 연습", start: "프로그램 연습 시작", bullets: ["도면의 윤곽을 G00·G01·G02·G03으로 프로그래밍하고, 실행하면 공구 경로를 도면 위에 그려 맞는지 채점해요", "틀린 줄 찾기와 좌표 계산 문제도 있어요. 실제 기계 조작과 절삭은 연습할 수 없어요"] },
+  }),
+  qnetToolGuide({
+    slug: "컴퓨터응용밀링기능사", jmCd: "6032", subject: "컴퓨터응용밀링작업", time: "3시간",
+    introduction: "컴퓨터응용밀링기능사 실기는 '컴퓨터응용밀링작업'을 작업형으로 치릅니다. 범용밀링 작업과 머시닝센터 작업으로 나뉘고, 도면을 해독해 평면·곡면·홈·구멍·나사를 가공한 뒤 측정해 수정해요.",
+    equipment: "머시닝센터, 범용밀링, 컴퓨터",
+    steps: [{ title: "Q-Net 출제경향", actions: ["범용밀링 작업", "머시닝센터 작업", "평면·곡면·홈·구멍·나사 가공", "공작물 측정과 수정, 장비 점검·관리"] }],
+    tool: { route: "cnc", machine: "mill", title: "머시닝센터 프로그램 연습", start: "프로그램 연습 시작", bullets: ["윤곽·포켓을 G00·G01·G02·G03으로 프로그래밍하고, 실행하면 공구 경로를 도면 위에 그려 맞는지 채점해요", "틀린 줄 찾기와 좌표 계산 문제도 있어요. 실제 기계 조작과 절삭은 연습할 수 없어요"] },
+  }),
+  qnetToolGuide({
+    slug: "자동차정비기능사", jmCd: "6281", subject: "자동차정비 실무", time: "4시간 정도",
+    introduction: "자동차정비기능사 실기는 '자동차정비 실무'를 작업형으로 치릅니다. 공구와 점검 장비로 엔진·섀시·전기장치의 결함이나 고장 부위를 진단하고, 부품을 교체하거나 정비·검사하며 안전 수칙을 지키는지 평가해요.",
+    equipment: "자동차, 엔진, 검사기기, 각종 수공구",
+    steps: [{ title: "Q-Net 출제경향", actions: ["엔진·섀시·전기장치의 결함·고장 부위 진단", "알맞은 부품으로 교체하거나 정비", "검사와 안전 수칙 준수"] }],
+    tool: { route: "written", title: "정비 진단 문제", start: "진단 문제 시작", bullets: ["측정값과 규정값을 비교해 양호·불량을 판정하고 정비 조치를 쓰는 답안지 형식으로 연습해요", "실제 차량 측정과 분해·조립은 연습할 수 없어요. 시험장 수험자 지참공구 목록은 Q-Net 공개문제에서 확인하세요"] },
+  }),
+  toolGuideBase({
+    slug: "항공무선통신사",
+    subject: "무선통신술",
+    time: "3분 (송신·수신)",
+    method: "구술 송신·수신",
+    methodNote: "영문보통어를 전파관계법규의 영문통화표에 따라 1분에 50자 속도로",
+    pass: "과목당 40점 이상, 전 과목 평균 60점 이상",
+    examType: "실기",
+    introduction: "항공무선통신사 실기는 '무선통신술' 한 과목으로, 영문보통어를 전파관계법규(무선국의 운용 등에 관한 규정)에서 정한 영문통화표에 따라 1분에 50자 속도로 3분 동안 말로 송신하고 받아 적습니다.",
+    steps: [{ title: "무선통신술 (KCA 교육과정 내용)", actions: ["통화표", "항공업무 무선통신약어", "항공통신술 연습"] }],
+    notes: [
+      "숫자 통화표는 국내 고시 통화표(NADAZERO·UNAONE·BISSOTWO…)를 써요. 필기 영어에 나오는 ICAO 통화표(TREE·FIFE·NINER)와 달라요",
+      "실기 준비물은 수험표·신분증·흑색 볼펜이에요",
+      "글자 수를 세는 방법과 채점 방식은 공개되지 않았어요",
+    ],
+    tool: { route: "phonetic", title: "통화표 송·수신 연습", start: "통화표 연습 시작", bullets: ["송신 연습: 글자를 보고 통화표 단어로 써서 채점해요", "수신 연습: 브라우저 음성이 통화표를 분당 30~70자로 읽어 주면 받아 적어요. 기기에 영어 음성이 없으면 들을 수 없어요", "통화표 외우기 카드도 있어요. 실제 시험은 감독관의 목소리로 진행해요"] },
+    sources: [{ id: "kca", label: "한국방송통신전파진흥원 KCA — 항공무선통신사 자격검정안내", href: "https://www.cq.or.kr/qh_quagm02_003.do" }],
+  }),
+  kactaJournalGuide("1급"),
+  kactaJournalGuide("2급"),
+  korchamSheetGuide("1급"),
+  korchamSheetGuide("2급"),
   ...(["무대음향", "무대조명", "무대기계"] as const).flatMap((field) => ([3, 2, 1] as const).map((grade) => stageGuide(field, grade))),
 ];
 
 
 /** 필답형 실기 종목 안내: Q-Net 종목정보 '취득방법'의 실기 과목·검정방법·합격기준 */
-function writtenGuide(input: { slug: string; jmCd: string; subject: string; time: string; seconds: number; introduction: string; notes?: string[]; combined?: { method: string; split?: string }; work?: { note: string; artlSeq: string; publishedAt: string } }): PracticalGuide[] {
+function writtenGuide(input: { slug: string; jmCd: string; subject: string; time: string; seconds: number; introduction: string; checkedAt?: string; notes?: string[]; reported?: string[]; scopeNote?: string; combined?: { method: string; split?: string }; work?: { note: string; artlSeq: string; publishedAt: string } }): PracticalGuide[] {
   const examType = input.combined ? "복합형" : input.work ? "작업형" : "필답형";
   return [{
     slug: input.slug,
@@ -579,13 +710,187 @@ function writtenGuide(input: { slug: string; jmCd: string; subject: string; time
     disqualifications: [],
     examDay: [],
     simulator: "written-answer",
-    checkedAt: "2026-12-04",
+    checkedAt: input.checkedAt ?? "2026-12-04",
     notes: input.notes,
+    reported: input.reported,
+    scopeNote: input.scopeNote,
     sources: [
       { id: "qnet-info", label: `Q-Net 종목정보 — ${input.slug} 시험정보`, href: `https://www.q-net.or.kr/crf005.do?id=crf00503&gSite=Q&gId=&jmCd=${input.jmCd}` },
       ...(input.work ? [{ id: "qnet-open", label: `Q-Net 공개문제 자료실 — [공개문제] ${input.slug}`, href: `https://www.q-net.or.kr/cst006.do?artlSeq=${input.work.artlSeq}&brdId=Q006&gSite=Q&id=cst00602`, publishedAt: input.work.publishedAt }] : []),
     ],
   }];
+}
+/* ---------- 제과기능사·제빵기능사 ----------
+ * 근거 사본과 대조 기록: 외곽 reports/practical-bake-sources-20261208/
+ * 실기 과목·검정방법·합격기준: Q-Net 종목정보 · 과제·시간·실격 기준: 2026년도 공개문제(문제지 원문은 복제하지 않는다) */
+function bakeGuide(field: "제과" | "제빵"): PracticalGuide {
+  const slug = `${field}기능사`;
+  const bread = field === "제빵";
+  return {
+    slug,
+    title: `${slug} 실기 작업형 정리`,
+    shortTitle: slug,
+    description: `${slug} 실기(작업형) 2026년 공개과제 20개의 시험시간·반죽법·반죽온도와 실격 기준을 Q-Net 공개문제 기준으로 정리하고, 공정 확인 문제와 배합·온도 계산 연습을 제공합니다.`,
+    introduction: `${slug} 실기는 '${field} 실무'를 작업형으로 치릅니다. 공개된 20개 과제 가운데 시험장에서 정해 준 과제를 계량부터 ${bread ? "반죽·발효·성형·굽기" : "반죽·성형·굽기"}까지 시간 안에 만들어 제출해요. 반죽법과 반죽온도, 분할·성형 수량을 지키지 않으면 크게 감점되거나 실격이에요.`,
+    examType: "작업형",
+    taskName: `${field} 실무`,
+    timeLimitSeconds: 1800,
+    checkedAt: "2026-12-08",
+    facts: [
+      { label: "실기 과목", value: `${field} 실무`, sourceIds: ["qnet-info"] },
+      { label: "시험 방식", value: "작업형", note: "2026년 공개과제 20개, 배점은 제조공정 55점 + 제품평가 45점", sourceIds: ["qnet-info", "qnet-open"] },
+      { label: "시험 시간", value: bread ? "과제별 2시간 30분~3시간 40분" : "과제별 1시간 30분~2시간 30분", note: "Q-Net 종목정보: 2~4시간 정도", sourceIds: ["qnet-open", "qnet-info"] },
+      { label: "합격 기준", value: "100점 만점 60점 이상", sourceIds: ["qnet-info"] },
+    ],
+    zones: [],
+    steps: [
+      { title: "계량", actions: ["배합표의 재료를 과제마다 정해진 시간(재료당 약 1분) 안에 계량해 재료별로 진열해요", "감독위원이 계량을 확인해요. 늦거나 틀리면 추가 시간 없이 제조 시간에서 다시 맞춰요"] },
+      { title: "제조", actions: [bread ? "지정된 반죽법(스트레이트법·비상스트레이트법)과 표준 반죽온도를 지켜 반죽해요" : "지정된 반죽법(크림법·공립법·별립법·시퐁법 등)과 표준 반죽온도를 지켜 반죽해요", "요구사항의 분할 무게·개수와 모양대로 성형·팬닝하고 구워요"] },
+      { title: "제출·정리", actions: ["제출 수량에 맞춰 만들고, 남은 반죽은 감독위원 확인 뒤 따로 제출해요", "작업대와 기구를 정리정돈해요"] },
+    ],
+    numbers: [
+      { value: "55 + 45", meaning: "제조공정 55점 + 제품평가 45점" },
+      { value: "10점", meaning: "지정 수량보다 많이 만들었을 때 총점에서 감점 ('○개 이상' 과제는 제외)" },
+      { value: "0점 + 10점", meaning: "반죽 제조법을 어기면 반죽 제조 항목 0점, 총점에서 10점 추가 감점" },
+    ],
+    disqualifications: [
+      { id: "general", title: "실격 (채점 대상에서 제외)", rules: [
+        { id: "give-up", text: "시험 도중 스스로 포기 의사를 밝힘" },
+        { id: "uniform", text: "위생복 상의·하의(또는 앞치마)·위생모·마스크 중 하나라도 착용하지 않음 (평상복 상의·일반 모자 포함)" },
+        { id: "time", text: "시험시간 안에 제품을 제출하지 못함" },
+        { id: "count", text: "수량이 모자라거나 모양을 지키지 않음 (모양별 수량을 어겨도 수량 미달)" },
+        { id: "burnt", text: "상품성이 없을 만큼 타거나 익지 않음" },
+        { id: "material", text: "지급된 재료 이외의 재료를 사용함" },
+        { id: "danger", text: "시설·장비 조작이나 재료 취급이 미숙해 위해를 일으킬 것으로 감독위원 전원이 판단함" },
+      ] },
+    ],
+    examDay: [
+      "위생복 상의는 전체 흰색, 팔꿈치가 덮이는 길이 이상이어야 하고 금속 배지·핀은 달 수 없어요",
+      "하의는 흰색 위생복 긴바지 또는 발목 길이 긴바지 + 무릎 아래까지 덮는 흰색 앞치마예요",
+      "위생모는 머리카락이 보이지 않는 흰색 제과점용이어야 해요. 망사형·두건형은 안 돼요",
+      "반지·시계·귀걸이 같은 장신구는 모두 빼요. 미끄럽거나 발등이 드러나는 신발은 안 돼요",
+      "문제지와 수험자 인적사항은 검은색 필기구로만 써요",
+    ],
+    simulator: "bake-process",
+    bake: { field },
+    notes: ["시험장 팬의 크기나 개수가 공개문제와 다르면 감독위원이 수량을 따로 정해 줘요. 정해 준 수량을 지켜야 해요"],
+    sources: [
+      { id: "qnet-info", label: `Q-Net 종목정보 — ${slug} 시험정보`, href: `https://www.q-net.or.kr/crf005.do?id=crf00503&gSite=Q&gId=&jmCd=${bread ? "7893" : "7892"}` },
+      { id: "qnet-open", label: `Q-Net 공개문제 자료실 — [공개문제]${slug}(2026년도)`, href: `https://www.q-net.or.kr/cst006.do?artlSeq=${bread ? "5250955" : "5250954"}&brdId=Q006&gSite=Q&id=cst00602`, publishedAt: "2026-07-10" },
+    ],
+  };
+}
+
+/* ---------- CAD 제도 종목 (도면 읽기 연습) ----------
+ * 실기 과목·검정방법·합격기준: Q-Net 종목정보(2026-12-08 확인). 실제 시험은 CAD 작업형이고, PASSMATE 연습은 도면 읽기 복습이다 */
+function drawingGuide(input: { slug: string; jmCd: string; subject: string; time: string; field: "기계" | "토목"; task: string; introduction: string; notes?: string[] }): PracticalGuide {
+  return {
+    slug: input.slug,
+    title: `${input.slug} 실기 작업형 정리`,
+    shortTitle: input.slug,
+    description: `${input.slug} 실기(작업형, ${input.time}) '${input.subject}'의 시험 방식과 합격 기준을 Q-Net 종목정보 기준으로 정리하고, 도면 읽기 문제와 투상도 훈련을 제공합니다.`,
+    introduction: input.introduction,
+    examType: "작업형",
+    taskName: input.subject,
+    timeLimitSeconds: 1800,
+    checkedAt: "2026-12-08",
+    facts: [
+      { label: "실기 과목", value: input.subject, sourceIds: ["qnet-info"] },
+      { label: "시험 방식", value: "작업형", note: "컴퓨터·CAD로 도면을 그려 프린터로 출력", sourceIds: ["qnet-info"] },
+      { label: "시험 시간", value: input.time, sourceIds: ["qnet-info"] },
+      { label: "합격 기준", value: "100점 만점 60점 이상", sourceIds: ["qnet-info"] },
+    ],
+    zones: [],
+    steps: [{ title: "실기 작업", actions: [input.task] }],
+    numbers: [],
+    disqualifications: [],
+    examDay: [],
+    simulator: "drawing-read",
+    drawing: { field: input.field, task: input.task },
+    notes: input.notes,
+    sources: [{ id: "qnet-info", label: `Q-Net 종목정보 — ${input.slug} 시험정보`, href: `https://www.q-net.or.kr/crf005.do?id=crf00503&gSite=Q&gId=&jmCd=${input.jmCd}` }],
+  };
+}
+
+/* ---------- 연습 도구 하나를 쓰는 종목 ---------- */
+function toolGuideBase(input: { slug: string; subject: string; time: string; pass: string; method: string; methodNote?: string; introduction: string; steps?: PracticalStep[]; notes?: string[]; tool: PracticalTool; sources: PracticalSource[]; examType?: string }): PracticalGuide {
+  const examType = input.examType ?? "작업형";
+  return {
+    slug: input.slug,
+    title: `${input.slug} 실기 ${examType} 정리`,
+    shortTitle: input.slug,
+    description: `${input.slug} 실기(${examType}, ${input.time}) '${input.subject}'의 시험 방식과 합격 기준을 시행기관 안내 기준으로 정리하고, ${input.tool.title}을 제공합니다.`,
+    introduction: input.introduction,
+    examType,
+    taskName: input.subject,
+    timeLimitSeconds: input.tool.route === "written" ? 1800 : 0,
+    checkedAt: "2026-12-08",
+    facts: [
+      { label: "실기 과목", value: input.subject, sourceIds: [input.sources[0].id] },
+      { label: "시험 방식", value: input.method, note: input.methodNote, sourceIds: [input.sources[0].id] },
+      { label: "시험 시간", value: input.time, sourceIds: [input.sources[0].id] },
+      { label: "합격 기준", value: input.pass, sourceIds: [input.sources[0].id] },
+    ],
+    zones: [],
+    steps: input.steps ?? [],
+    numbers: [],
+    disqualifications: [],
+    examDay: [],
+    simulator: "tool-practice",
+    tool: input.tool,
+    notes: input.notes,
+    sources: input.sources,
+  };
+}
+
+/** Q-Net 종목정보(취득방법·출제경향, 2026-12-08 확인) 기반 작업형 종목 */
+function qnetToolGuide(input: { slug: string; jmCd: string; subject: string; time: string; introduction: string; equipment: string; steps: PracticalStep[]; tool: PracticalTool }): PracticalGuide {
+  return toolGuideBase({
+    ...input, method: "작업형", methodNote: `주요 장비: ${input.equipment}`, pass: "100점 만점 60점 이상",
+    sources: [{ id: "qnet-info", label: `Q-Net 종목정보 — ${input.slug} 시험정보`, href: `https://www.q-net.or.kr/crf005.do?id=crf00503&gSite=Q&gId=&jmCd=${input.jmCd}` }],
+    notes: ["과제 도면은 Q-Net 공개도면에서 확인하세요"],
+  });
+}
+
+/** 컴퓨터활용능력 (대한상공회의소 종목 안내, 2026-12-08 확인) */
+function korchamSheetGuide(grade: "1급" | "2급"): PracticalGuide {
+  const first = grade === "1급";
+  return toolGuideBase({
+    slug: `컴퓨터활용능력 ${grade}`,
+    subject: first ? "스프레드시트 실무 · 데이터베이스 실무" : "스프레드시트 실무",
+    time: first ? "90분 (과목별 45분)" : "40분",
+    method: "컴퓨터 작업형",
+    methodNote: "MS 오피스 LTSC 2021",
+    pass: first ? "100점 만점 70점 이상 (두 과목 모두)" : "100점 만점 70점 이상",
+    examType: "작업형",
+    introduction: first
+      ? "컴퓨터활용능력 1급 실기는 스프레드시트 실무(엑셀)와 데이터베이스 실무(액세스)를 과목별 45분씩 컴퓨터로 작업합니다. 두 과목 모두 70점 이상이어야 합격이고, 엑셀 계산작업에서는 여러 함수를 중첩한 수식을 직접 써야 해요."
+      : "컴퓨터활용능력 2급 실기는 스프레드시트 실무(엑셀)를 40분 동안 컴퓨터로 작업합니다. 70점 이상이면 합격이고, 계산작업에서는 조건 집계·찾기·반올림 같은 함수 수식을 직접 써야 해요.",
+    notes: ["윈도우 계산기와 메모장은 쓸 수 없어요", "실기는 필기 합격 후 2년 안에 응시할 수 있어요"],
+    tool: { route: "sheet", grade, title: "엑셀 함수 계산 연습", start: "함수 연습 시작", bullets: ["표를 보고 요구사항대로 수식을 써서 채점해요. 아래로 채우기까지 계산해 칸마다 맞는지 보여 줘요", first ? "INDEX·MATCH, 중첩 IF, 데이터베이스 함수 같은 1급 조합 문제가 들어 있어요" : "SUMIF·COUNTIF·VLOOKUP·ROUND 같은 2급 계산작업 함수를 연습해요", "실제 엑셀 화면 조작(서식·차트·매크로·피벗)은 연습할 수 없어요"] },
+    sources: [{ id: "korcham", label: "대한상공회의소 자격평가사업단 — 컴퓨터활용능력 종목소개", href: "https://license.korcham.net/co/examguide.do?mm=21&cd=0103" }],
+  });
+}
+
+/** 전산회계 (한국세무사회 시험개요, 2026-12-08 확인) */
+function kactaJournalGuide(grade: "1급" | "2급"): PracticalGuide {
+  const first = grade === "1급";
+  return toolGuideBase({
+    slug: `전산회계 ${grade}`,
+    subject: "실무 (KcLep 프로그램)",
+    time: "60분 (이론과 함께)",
+    method: "이론 30% + 실무 70%",
+    methodNote: "실무 프로그램 KcLep(케이렙)",
+    pass: "100점 만점 70점 이상",
+    examType: "실무형",
+    introduction: first
+      ? "전산회계 1급은 한국세무사회가 시행하는 국가공인 자격으로, 이론(30%)과 KcLep 프로그램으로 하는 실무(70%)를 60분 동안 함께 봅니다. 1급 실무는 2급 내용에 매입매출전표(부가가치세)와 제조업 결산이 더해져요."
+      : "전산회계 2급은 한국세무사회가 시행하는 국가공인 자격으로, 이론(30%)과 KcLep 프로그램으로 하는 실무(70%)를 60분 동안 함께 봅니다. 실무는 일반전표 입력과 수정, 상기업 결산이 중심이에요.",
+    steps: [{ title: "실무 범위 (시험개요)", actions: first ? ["2급 실무 전체", "매입매출전표 입력", "제조업을 포함한 결산"] : ["일반전표 입력·수정·삭제", "상기업 결산"] }],
+    notes: ["시험에 쓰는 KcLep은 해마다 시행 세법이 반영돼요. 한국세무사회 홈페이지에서 수험용 프로그램을 내려받아 연습하세요"],
+    tool: { route: "journal", grade, title: "분개 연습", start: "분개 연습 시작", bullets: ["거래를 읽고 차변·대변 계정과목과 금액을 직접 입력해 채점해요. 거래와 금액은 매번 새로 나와요", first ? "매입매출전표의 하단 분개(부가세예수금·부가세대급금)와 유가증권·자본 거래도 들어 있어요" : "상품 매매, 채권·채무, 급여·경비, 예금·차입, 유형자산, 결산정리를 연습해요", "KcLep 화면 조작(거래처·적요·전표 유형 입력)은 연습할 수 없어요"] },
+    sources: [{ id: "kacta", label: "한국세무사회 국가공인자격시험 — 시험개요", href: "https://license.kacta.or.kr/web/info/info_outline.aspx" }],
+  });
 }
 
 export function findPracticalGuide(value: string) {

@@ -8,6 +8,9 @@ import { ElectricPracticalTab } from "./electric-practical-tab";
 import { WrittenPracticalTab } from "./written-practical-tab";
 import { MeasurePracticalTab } from "./measure-practical-tab";
 import { StagePracticalTab } from "./stage-practical-tab";
+import { BakePracticalTab } from "./bake-practical-tab";
+import { DrawingPracticalTab } from "./drawing-practical-tab";
+import { ToolPracticalTab } from "./tool-practical-tab";
 
 type Run = { at: string; mode: string; finished: boolean; clock: number; faults: string[] };
 const fmt = (sec: number) => `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, "0")}`;
@@ -19,6 +22,9 @@ export function PracticalTab({ guide }: { guide: PracticalGuide }) {
   if (guide.simulator === "written-answer") return <WrittenPracticalTab guide={guide} />;
   if (guide.simulator === "precision-measure") return <MeasurePracticalTab guide={guide} />;
   if (guide.simulator === "stage-practice") return <StagePracticalTab guide={guide} />;
+  if (guide.simulator === "bake-process") return <BakePracticalTab guide={guide} />;
+  if (guide.simulator === "drawing-read") return <DrawingPracticalTab guide={guide} />;
+  if (guide.simulator === "tool-practice") return <ToolPracticalTab guide={guide} />;
   return <ForkliftPracticalTab guide={guide} />;
 }
 

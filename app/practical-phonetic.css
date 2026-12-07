@@ -1,0 +1,69 @@
+/* 항공무선통신사 통화표 송·수신 연습 (phx-*). 바탕 틀은 wsim-*·lsim-*·esim-*·ptab-segments 를 함께 쓴다 */
+
+.phx { overflow-x: clip; }
+.phx a { overflow-wrap: anywhere; }
+
+/* 모드·설정 버튼: ptab-segments 의 a 모양을 button 에도 */
+.phx-seg { margin-top: 0; }
+.phx-seg button { display: inline-flex; align-items: center; min-height: 40px; padding: 0 12px; border: 1px solid var(--blue-line); border-radius: var(--radius-pill); background: var(--white); color: var(--blue); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.phx-seg button.is-on { border-color: var(--blue); background: var(--blue); color: var(--white); }
+.phx-seg button:disabled { cursor: default; opacity: 0.55; }
+.phx-seg button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+.phx-settings { display: grid; gap: 10px; margin: 0 0 14px; padding: 0 0 14px; border-bottom: 1px solid #e2e8f0; }
+.phx-field { display: grid; grid-template-columns: 88px minmax(0, 1fr); align-items: center; gap: 8px; }
+.phx-field__label { color: var(--muted); font-size: 13px; font-weight: 700; }
+.phx-field .ptab-segments { margin-top: 0; }
+
+/* 송신·수신할 글자 */
+.phx-groups { display: flex; flex-wrap: wrap; gap: 8px 14px; margin: 0 0 12px; padding: 12px 14px; border-radius: var(--radius-control); background: var(--soft); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 20px; font-weight: 700; letter-spacing: 0.12em; line-height: 1.5; }
+.phx-groups span { min-width: 0; overflow-wrap: anywhere; }
+
+.phx-label { display: block; margin: 0 0 6px; font-size: 13px; font-weight: 700; }
+.phx-input { display: block; box-sizing: border-box; width: 100%; max-width: 100%; min-height: 88px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--white); color: var(--ink); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 16px; line-height: 1.6; text-transform: uppercase; resize: vertical; }
+.phx-input:focus { outline: 2px solid var(--blue); outline-offset: 1px; }
+.phx-input:disabled { background: #f8fafc; color: var(--muted); }
+.phx-actions { flex-wrap: wrap; gap: 8px; }
+
+.phx-player { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0 0 14px; }
+.phx-progress { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+p.phx-progress { margin: 0 0 8px; }
+.phx-warn { background: #fff7e6; }
+
+/* 채점 결과 */
+.phx-result > b { font-size: 16px; font-variant-numeric: tabular-nums; }
+.phx-marks { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 6px; margin: 10px 0 4px; padding: 0; list-style: none; }
+.phx-marks li { display: grid; gap: 2px; min-width: 0; padding: 6px 8px; border: 1px solid #e2e8f0; border-left: 3px solid var(--success); border-radius: 8px; background: var(--white); font-size: 12px; line-height: 1.4; }
+.phx-marks li.is-no { border-left-color: var(--error); background: #fdeceb; }
+.phx-marks__char { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 16px; font-weight: 800; }
+.phx-marks__word { font-weight: 700; overflow-wrap: anywhere; }
+.phx-marks__got { color: var(--error); overflow-wrap: anywhere; }
+
+/* 카드 */
+.phx-flash { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 168px; margin: 0; padding: 16px; border: 1px solid var(--blue-line); border-radius: var(--radius-card); background: var(--blue-soft); color: var(--ink); font: inherit; text-align: center; cursor: pointer; }
+.phx-flash.is-flipped { background: var(--white); }
+.phx-flash:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.phx-flash__front { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 44px; font-weight: 800; letter-spacing: 0.06em; overflow-wrap: anywhere; }
+.phx-flash__back { display: grid; gap: 6px; min-width: 0; }
+.phx-flash__back strong { font-size: 26px; overflow-wrap: anywhere; }
+.phx-flash__back small { color: var(--muted); font-size: 13px; line-height: 1.5; }
+
+.phx-table { margin-top: 16px; font-size: 14px; }
+.phx-table summary { min-height: 40px; display: flex; align-items: center; color: var(--blue); font-weight: 700; cursor: pointer; }
+.phx-table dl { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; margin: 8px 0 0; }
+.phx-table dl > div { display: flex; gap: 8px; min-width: 0; padding: 6px 10px; border-radius: 8px; background: var(--soft); }
+.phx-table dt { min-width: 14px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-weight: 800; }
+.phx-table dd { display: grid; min-width: 0; margin: 0; }
+.phx-table dd small { color: var(--muted); font-size: 11px; overflow-wrap: anywhere; }
+
+.phx-source { margin-top: 16px; }
+
+@media (max-width: 640px) {
+  .phx-field { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .phx-seg button { padding: 0 10px; }
+  .phx-groups { font-size: 18px; gap: 6px 12px; padding: 10px 12px; }
+  .phx-marks { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
+  .phx-flash__front { font-size: 38px; }
+  .phx-table dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .phx-actions .button { flex: 1 1 auto; }
+}

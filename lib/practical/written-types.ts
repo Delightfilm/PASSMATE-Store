@@ -66,8 +66,10 @@ export type WrittenSet = {
   slug: string;
   /** 공식 실기 과목명 */
   subject: string;
-  /** 실제 시험 시간(초). 복합형이면 부분 시간의 합 */
+  /** 실제 시험 시간(초). 복합형이면 부분 시간의 합. drill이면 복습용 제한 시간 */
   timeLimitSeconds: number;
+  /** 작업형 종목의 복습 문제: timeLimitSeconds는 실제 시험 시간이 아니라 복습용 제한 시간이다 */
+  drill?: boolean;
   /** 복합형 실기의 부분. 없으면 필답형 한 부분 */
   parts?: WrittenPart[];
   items: WrittenItem[];

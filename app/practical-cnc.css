@@ -1,0 +1,87 @@
+/* ---------- 컴퓨터응용선반·밀링기능사 CNC 프로그램 연습 (csim-*) ----------
+   wsim·esim-bar·wsim-item·wsim-explain·lsim-*·ptab-segments 공통 모양 위에 이 화면만의 부분을 더한다 */
+.csim { min-width: 0; }
+.csim-filter { margin: 0 0 10px; }
+.csim-filter button { display: inline-flex; align-items: center; min-height: 40px; padding: 0 12px; border: 1px solid var(--blue-line); border-radius: var(--radius-pill); background: var(--white); color: var(--blue); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.csim-filter button.is-on { border-color: var(--blue); background: var(--blue); color: var(--white); }
+
+.csim-tasks { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 6px; margin: 0 0 14px; padding: 0; list-style: none; }
+.csim-tasks button { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; gap: 0 8px; width: 100%; min-height: 44px; padding: 7px 10px; border: 1px solid #dbe3ec; border-radius: var(--radius-control); background: var(--white); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.csim-tasks button b { grid-row: span 2; color: var(--blue); font-size: 15px; font-variant-numeric: tabular-nums; }
+.csim-tasks button span { overflow: hidden; font-size: 14px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.csim-tasks button small { color: var(--muted); font-size: 12px; }
+.csim-tasks button:hover { border-color: var(--blue); }
+.csim-tasks button.is-on { border-color: var(--blue); background: var(--blue-soft); box-shadow: inset 0 0 0 1px var(--blue); }
+
+.csim-card { min-width: 0; }
+.csim-req { margin: 0 0 12px; padding-left: 18px; font-size: 14px; line-height: 1.65; word-break: keep-all; overflow-wrap: anywhere; }
+
+.csim-figure { margin: 0 0 12px; }
+.csim-svg { display: block; width: 100%; max-width: 560px; height: auto; margin: 0 auto; border: 1px solid #dbe3ec; border-radius: var(--radius-control); background: var(--white); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.csim-stock { fill: #f1f5f9; stroke: #94a3b8; stroke-width: 1; stroke-dasharray: 4 3; }
+.csim-part { fill: #dbeafe; stroke: none; }
+.csim-cleared { fill: var(--white); stroke: none; }
+.csim-hole { fill: var(--white); stroke: #1e3a8a; stroke-width: 1.2; }
+.csim-axis { stroke: #64748b; stroke-width: 1; stroke-dasharray: 10 3 2 3; }
+.csim-contour { fill: none; stroke: #1e3a8a; stroke-width: 2.2; stroke-linejoin: round; }
+.csim-origin circle { fill: var(--white); stroke: #1e3a8a; stroke-width: 1.5; }
+.csim-start { fill: #f59e0b; stroke: var(--white); stroke-width: 1; }
+.csim-label { fill: var(--ink); font-size: 11px; font-weight: 700; paint-order: stroke; stroke: var(--white); stroke-width: 3px; stroke-linejoin: round; }
+.csim-rapid { fill: none; stroke: #ea580c; stroke-width: 1.4; stroke-dasharray: 5 4; }
+.csim-feed { fill: none; stroke: #0891b2; stroke-width: 1.8; stroke-linejoin: round; }
+.csim-plunge.csim-rapid { fill: var(--white); }
+.csim-plunge.csim-feed { fill: #0891b2; }
+.csim-rapid.is-current, .csim-feed.is-current { stroke-width: 3.2; }
+.csim-tool { fill: #0891b2; fill-opacity: 0.25; stroke: #0e7490; stroke-width: 1.5; }
+.csim-issue circle { fill: rgba(181, 71, 60, 0.12); stroke: var(--error); stroke-width: 2; }
+.csim-issue text { fill: var(--error); font-size: 12px; font-weight: 800; paint-order: stroke; stroke: var(--white); stroke-width: 3px; }
+.csim-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 12px; margin-top: 6px; color: var(--muted); font-size: 12px; }
+.csim-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.csim-key { display: inline-block; width: 18px; height: 0; border-top: 2px solid #1e3a8a; }
+.csim-key.is-rapid { border-top: 2px dashed #ea580c; }
+.csim-key.is-feed { border-top-color: #0891b2; }
+.csim-key.is-start { width: 8px; height: 8px; border: 0; background: #f59e0b; }
+
+.csim-editor { display: grid; gap: 6px; margin: 0 0 10px; }
+.csim-editor label { font-size: 14px; font-weight: 700; }
+.csim-editor label small { margin-left: 6px; color: var(--muted); font-weight: 500; }
+.wsim textarea.csim-code { min-height: 260px; font: 14px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: pre; overflow-x: auto; resize: vertical; }
+.csim-listing { max-height: 360px; overflow: auto; }
+.csim-listing span { display: block; margin: 0 -16px; padding: 0 16px; }
+.csim-listing span.is-on { background: rgba(8, 145, 178, 0.35); }
+.csim-listing span.is-good { background: rgba(37, 115, 67, 0.45); }
+.csim-listing span.is-bad { background: rgba(181, 71, 60, 0.45); }
+.csim-model { margin-top: 8px; }
+
+.csim-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; }
+.csim-actions:empty { display: none; }
+.csim-actions .button { min-height: 44px; }
+
+.csim-step { margin: 0 0 10px; padding: 10px 12px; border-radius: var(--radius-control); background: var(--blue-soft); font-size: 14px; line-height: 1.6; }
+.csim-step p { margin: 4px 0 0; overflow-wrap: anywhere; }
+.csim-step code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-weight: 700; }
+.csim-step__nav { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.csim-step__nav span { min-width: 52px; text-align: center; font-variant-numeric: tabular-nums; font-weight: 700; }
+.csim-step__nav button { min-width: 44px; min-height: 40px; padding: 0 12px; border: 1px solid var(--blue-line); border-radius: var(--radius-pill); background: var(--white); color: var(--blue); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.csim-step__nav button:disabled { opacity: 0.4; cursor: default; }
+.csim-step__state { color: var(--muted); font-size: 13px; }
+
+.csim-notes { margin: 0 0 10px; padding: 0; list-style: none; display: grid; gap: 4px; font-size: 13px; line-height: 1.5; }
+.csim-notes li { padding: 6px 10px; border-radius: var(--radius-control); background: var(--soft); overflow-wrap: anywhere; }
+.csim-notes li.is-error { background: #fdeceb; color: var(--error); font-weight: 700; }
+.csim-notes li.is-warn { background: #fff7e6; color: var(--warning); }
+.csim-issues { margin: 6px 0 0; padding-left: 20px; overflow-wrap: anywhere; }
+.csim-question { margin-top: 4px; }
+.csim-answer input { max-width: 100%; }
+.csim-hints { margin-top: 12px; font-size: 14px; }
+.csim-hints summary { min-height: 40px; display: flex; align-items: center; color: var(--blue); font-weight: 700; cursor: pointer; }
+.csim-hints ul { margin: 4px 0 0; padding-left: 20px; line-height: 1.65; }
+
+@media (max-width: 640px) {
+  .csim-tasks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .csim-tasks button { grid-template-columns: minmax(0, 1fr); padding: 6px 8px; }
+  .csim-tasks button b { grid-row: auto; font-size: 13px; }
+  .csim-tasks button span { font-size: 13px; }
+  .wsim textarea.csim-code { min-height: 220px; font-size: 13px; }
+  .csim-actions .button { flex: 1 1 calc(50% - 8px); }
+}
