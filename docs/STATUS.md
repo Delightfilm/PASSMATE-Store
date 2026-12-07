@@ -1,8 +1,29 @@
 # PASSMATE Current Status
 
-> Last updated: **2026-12-07**
+> Last updated: **2026-12-08**
 
-### Practical tab / stage equipment practice (M9) — 2026-12-07 (release in progress)
+### Practical tab / M10·M1·M8·M7·M5 expansion — 2026-12-08 (branch `claude/practical-next`, not deployed)
+
+- 제과·제빵기능사 (`bake-process`): Q-Net 2026 public-task table (20+20 tasks: time, weighing
+  time, mixing method, dough temperature, key requirements), 실격·감점 and 위생복장 rules,
+  40 공정 확인 questions (30-minute `drill` set) and an endless 배합·온도 계산 drill
+  `/practical/bake/` (baker's %, dough/flour, water temp, friction, ice, specific gravity).
+- 필답형 answer practice for 소방설비기사(기계·전기), 건축기사, 토목기사, 산업위생관리기사,
+  공조냉동기계기사 (Q-Net 종목정보 checked 2026-12-08; 94 items from fact-checked manuscripts).
+- 전산응용기계·토목제도기능사 (`drawing-read`): 도면 읽기 drill (39 items, 14 self-drawn
+  scenes) + endless 투상도 훈련 `/practical/projection/` (random block solids, 3각법 views).
+- `tool-practice` guides with one practice tool each:
+  - 컴퓨터활용능력 1·2급 (대한상공회의소): `/practical/sheet/` — safe formula engine with
+    fill-down, 26 tasks.
+  - 전산회계 1·2급 (한국세무사회): `/practical/journal/` — 56 journal-entry templates.
+  - 컴퓨터응용선반·밀링기능사: `/practical/cnc/` — G-code parser/2D simulator, 23 tasks.
+  - 자동차정비기능사: 정비 진단 drill set (21 items, 정비지침서 values only as stated conditions).
+  - 항공무선통신사 (KCA): `/practical/phonetic/` — 영문통화표 송신·수신(speechSynthesis)·카드.
+- Not done from the plan: 손작업 49종목 checklists, 생물·수목 식별, 공압·PLC 결선 (M4 extension),
+  more 동영상 (M2) subjects. 전산응용건축제도기능사 has no fact-checked manuscript yet.
+- Sources: reports/practical-bake-sources-20261208 (outside the repo).
+
+### Practical tab / stage equipment practice (M9) — 2026-12-07 (released, PR #77·#78)
 
 - 무대음향·무대조명·무대기계 1~3급 (국립극장 무대예술전문인): practical tab with official facts
   (작업형 원칙·필기형 혼용, 3급 약 30~40분 / 2급 40~50분 / 1급 60~120분, 100점 만점 60점),
@@ -30,7 +51,7 @@
   fact-checked manuscripts and Q-Net public problems (times 40/30/30/30 min).
 - Public problem files are kept outside the repo (reports/practical-measure-sources-20261207).
 
-### Practical tab / seven more combined-exam subjects — 2026-12-07 (release in progress)
+### Practical tab / seven more combined-exam subjects — 2026-12-07 (released)
 
 - 가스산업기사, 가스기사, 가스기능장, 산업안전산업기사, 건설안전기사, 건설안전산업기사,
   방수산업기사 gain the `#practical` tab on `/cbt/<종목>/practical/written/`
@@ -42,7 +63,7 @@
   construction sets cite 산업안전보건기준에 관한 규칙 (시행 2026-03-02) articles. No
   engine changes. 13 subjects / 210 items in total.
 
-### Practical tab / video & work-type practice (M2) + combined exam sets — 2026-12-04 (release in progress)
+### Practical tab / video & work-type practice (M2) + combined exam sets — 2026-12-04 (released)
 
 - 가스기능사 (필답형 1시간 + 동영상 1시간) and 산업안전기사 (필답형 55점 + 작업형
   45점) gain the `#practical` tab on the same noindex route
@@ -56,7 +77,7 @@
   values cite 산업안전보건기준에 관한 규칙 (시행 2026-03-02) articles. Scenes are
   practice drawings, not exam videos. Browser-only storage.
 
-### Practical tab / written-answer practice (M1) — 2026-12-04 (release in progress)
+### Practical tab / written-answer practice (M1) — 2026-12-04 (released)
 
 - 전기기사, 전기산업기사, 위험물기능사, 정보처리기사 gain the `#practical` tab:
   Q-Net info facts (실기 과목, 필답형, 시험 시간, 100점 만점 60점 이상; checked
@@ -70,7 +91,7 @@
   (`lib/practical/written-summary.ts`). Browser-only storage. Not a substitute for
   examiner grading of working and units; not verified on real iOS/Android devices.
 
-### Practical tab / 전기기능사 wiring practice — 2026-12-04 (release in progress)
+### Practical tab / 전기기능사 wiring practice — 2026-12-04 (released)
 
 - 전기기능사 gains the `#practical` tab: official guide card (Q-Net public
   problem 2025-08-04, info page) plus a noindex wiring practice route
@@ -81,7 +102,7 @@
   are judged automatically. Browser-only storage. Details and limits:
   PRACTICAL_ELECTRIC_WIRING.md. Not verified on real iOS/Android devices.
 
-### Practical tab / forklift course simulator — 2026-12-01 (release in progress)
+### Practical tab / forklift course simulator — 2026-12-01 (released)
 
 - CBT exam pages gain a `#practical` tab where a practical guide exists
   (지게차운전기능사 first). A noindex simulator route runs the course in 3D on
