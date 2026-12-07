@@ -630,6 +630,8 @@ export const practicalGuides: PracticalGuide[] = [
     steps: [{ title: "Q-Net 출제경향", actions: ["엔진·섀시·전기장치의 결함·고장 부위 진단", "알맞은 부품으로 교체하거나 정비", "검사와 안전 수칙 준수"] }],
     tool: { route: "written", title: "정비 진단 문제", start: "진단 문제 시작", bullets: ["측정값과 규정값을 비교해 양호·불량을 판정하고 정비 조치를 쓰는 답안지 형식으로 연습해요", "실제 차량 측정과 분해·조립은 연습할 수 없어요. 시험장 수험자 지참공구 목록은 Q-Net 공개문제에서 확인하세요"] },
   }),
+  kactaJournalGuide("1급"),
+  kactaJournalGuide("2급"),
   korchamSheetGuide("1급"),
   korchamSheetGuide("2급"),
   ...(["무대음향", "무대조명", "무대기계"] as const).flatMap((field) => ([3, 2, 1] as const).map((grade) => stageGuide(field, grade))),
@@ -821,6 +823,27 @@ function korchamSheetGuide(grade: "1급" | "2급"): PracticalGuide {
     notes: ["윈도우 계산기와 메모장은 쓸 수 없어요", "실기는 필기 합격 후 2년 안에 응시할 수 있어요"],
     tool: { route: "sheet", grade, title: "엑셀 함수 계산 연습", start: "함수 연습 시작", bullets: ["표를 보고 요구사항대로 수식을 써서 채점해요. 아래로 채우기까지 계산해 칸마다 맞는지 보여 줘요", first ? "INDEX·MATCH, 중첩 IF, 데이터베이스 함수 같은 1급 조합 문제가 들어 있어요" : "SUMIF·COUNTIF·VLOOKUP·ROUND 같은 2급 계산작업 함수를 연습해요", "실제 엑셀 화면 조작(서식·차트·매크로·피벗)은 연습할 수 없어요"] },
     sources: [{ id: "korcham", label: "대한상공회의소 자격평가사업단 — 컴퓨터활용능력 종목소개", href: "https://license.korcham.net/co/examguide.do?mm=21&cd=0103" }],
+  });
+}
+
+/** 전산회계 (한국세무사회 시험개요, 2026-12-08 확인) */
+function kactaJournalGuide(grade: "1급" | "2급"): PracticalGuide {
+  const first = grade === "1급";
+  return toolGuideBase({
+    slug: `전산회계 ${grade}`,
+    subject: "실무 (KcLep 프로그램)",
+    time: "60분 (이론과 함께)",
+    method: "이론 30% + 실무 70%",
+    methodNote: "실무 프로그램 KcLep(케이렙)",
+    pass: "100점 만점 70점 이상",
+    examType: "실무형",
+    introduction: first
+      ? "전산회계 1급은 한국세무사회가 시행하는 국가공인 자격으로, 이론(30%)과 KcLep 프로그램으로 하는 실무(70%)를 60분 동안 함께 봅니다. 1급 실무는 2급 내용에 매입매출전표(부가가치세)와 제조업 결산이 더해져요."
+      : "전산회계 2급은 한국세무사회가 시행하는 국가공인 자격으로, 이론(30%)과 KcLep 프로그램으로 하는 실무(70%)를 60분 동안 함께 봅니다. 실무는 일반전표 입력과 수정, 상기업 결산이 중심이에요.",
+    steps: [{ title: "실무 범위 (시험개요)", actions: first ? ["2급 실무 전체", "매입매출전표 입력", "제조업을 포함한 결산"] : ["일반전표 입력·수정·삭제", "상기업 결산"] }],
+    notes: ["시험에 쓰는 KcLep은 해마다 시행 세법이 반영돼요. 한국세무사회 홈페이지에서 수험용 프로그램을 내려받아 연습하세요"],
+    tool: { route: "journal", grade, title: "분개 연습", start: "분개 연습 시작", bullets: ["거래를 읽고 차변·대변 계정과목과 금액을 직접 입력해 채점해요. 거래와 금액은 매번 새로 나와요", first ? "매입매출전표의 하단 분개(부가세예수금·부가세대급금)와 유가증권·자본 거래도 들어 있어요" : "상품 매매, 채권·채무, 급여·경비, 예금·차입, 유형자산, 결산정리를 연습해요", "KcLep 화면 조작(거래처·적요·전표 유형 입력)은 연습할 수 없어요"] },
+    sources: [{ id: "kacta", label: "한국세무사회 국가공인자격시험 — 시험개요", href: "https://license.kacta.or.kr/web/info/info_outline.aspx" }],
   });
 }
 

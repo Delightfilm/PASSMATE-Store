@@ -15,6 +15,7 @@ import "./store-unavailable.css";
 import "./practical.css";
 import "./practical-electric.css";
 import "./practical-written.css";
+import "./practical-journal.css";
 import "./analytics.css";
 import "./admin-members.css";
 import "@/lib/cbt-home-catalog";
