@@ -122,16 +122,17 @@ const STAGE_REPORTED: Partial<Record<`${StageField}-${1 | 2 | 3}`, string[]>> = 
 
 function stageGuide(field: StageField, grade: 1 | 2 | 3): PracticalGuide {
   const slug = `${field}-${grade}급`;
+  const name = `${field} ${grade}급`;
   const subject = `${field} ${ROMAN.slice(0, 4 - grade).join("·")}`;
   const time = STAGE_TIME[grade];
   const reported = STAGE_REPORTED[`${field}-${grade}`] ?? [];
   const what = field === "무대음향" ? "음향 장비 연결·운용과 소리 분석" : field === "무대조명" ? "조명기구 조작과 컨트롤·전기 작업" : "리깅·로프·평형추와 무대기계 전기";
   return {
     slug,
-    title: `${slug} 실기 정리`,
-    shortTitle: slug,
-    description: `${slug} 실기(${subject}, ${time.text}) 시험 방식·합격 기준과 2026년 실기 출제기준·공지 장비를 국립극장 자료로 정리하고, 실기 연습 문제를 제공합니다.`,
-    introduction: `${slug} 실기는 국립극장에서 작업형을 원칙으로 치르고 필기형을 섞을 수 있어요. 공지된 장비로 ${what}을 평가하며, 실기 문제와 세부 배점은 공개되지 않아요.`,
+    title: `${name} 실기 정리`,
+    shortTitle: name,
+    description: `${name} 실기(${subject}, ${time.text}) 시험 방식·합격 기준과 2026년 실기 출제기준·공지 장비를 국립극장 자료로 정리하고, 실기 연습 문제를 제공합니다.`,
+    introduction: `${name} 실기는 국립극장에서 작업형을 원칙으로 치르고 필기형을 섞을 수 있어요. 공지된 장비로 ${what}을 평가하며, 실기 문제와 세부 배점은 공개되지 않아요.`,
     examType: "작업형",
     taskName: subject,
     timeLimitSeconds: time.seconds,
@@ -150,7 +151,7 @@ function stageGuide(field: StageField, grade: 1 | 2 | 3): PracticalGuide {
     simulator: "stage-practice",
     stage: { field, grade, criteria: STAGE_CRITERIA[field], equipment: STAGE_EQUIPMENT[field], reported },
     sources: [
-      { id: "ntok-exam", label: "국립극장 무대예술전문인 자격검정 — 시험과목 및 합격결정기준", href: "https://www.ntok.go.kr/staff/examguide/qualificationexam" },
+      { id: "ntok-exam", label: "시험과목 및 합격결정기준", href: "https://www.ntok.go.kr/staff/examguide/qualificationexam" },
       { id: "ntok-notice", label: "제28회 실기시험 유의사항", href: "https://www.ntok.go.kr/staff/community/notice/detail/242" },
       { id: "ntok-equipment", label: "제28회 실기시험 장비 목록", href: "https://www.ntok.go.kr/staff/community/notice/detail/241", publishedAt: "2026-07-06" },
       { id: "ntok-criteria", label: "2026년도 출제기준표", href: "https://www.ntok.go.kr/staff/community/notice/detail/225", publishedAt: "2026-03-05" },
