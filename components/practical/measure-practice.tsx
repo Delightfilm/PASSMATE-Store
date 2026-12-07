@@ -1,5 +1,7 @@
 "use client";
 
+import { PracticeBack } from "./practical-ui";
+
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { checkAnswer, fmt3, makeProblem, MEASURE_KINDS, MEASURE_RUNS_KEY, type MeasureCheck, type MeasureKind, type MeasureProblem, type MeasureRun } from "@/lib/practical/measure";
@@ -75,13 +77,13 @@ export function MeasurePractice({ backHref, initialMode, initialKind }: { backHr
 
   return <div className="wsim msim">
     <header className="esim-bar wsim-bar">
-      <Link className="esim-back" href={backHref} prefetch={false} aria-label="실기 탭으로 돌아가기">←</Link>
+      <PracticeBack href={backHref} />
       <div className="esim-bar__title">
         <span className="esim-bar__eyebrow">정밀측정기능사 실기 · 측정 연습</span>
         <strong>{mode === "exam" ? "실전 과제 (30분)" : MEASURE_KINDS.find((k) => k.kind === kind)?.label}</strong>
       </div>
       <div className="wsim-status" aria-live="polite">
-        {mode === "exam" && !finished && <span className={`wsim-timer${EXAM_SECONDS - elapsed <= 300 ? " is-low" : ""}`}>⏱ {clock(EXAM_SECONDS - elapsed)}</span>}
+        {mode === "exam" && !finished && <span className={`wsim-timer${EXAM_SECONDS - elapsed <= 300 ? " is-low" : ""}`}>남은 시간 {clock(EXAM_SECONDS - elapsed)}</span>}
         {mode === "practice" && <span>맞힘 {stats.correct}/{stats.total}</span>}
         {mode === "exam" && <span>{index + 1}/{problems?.length ?? 0}문항</span>}
       </div>

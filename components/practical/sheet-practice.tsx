@@ -1,5 +1,7 @@
 "use client";
 
+import { PracticeBack } from "./practical-ui";
+
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { colToLetters, formatCell, type CellResult } from "@/lib/practical/sheet-engine";
@@ -115,7 +117,7 @@ export function SheetPractice({ slug, backHref, grade, initialTaskId }: { slug: 
 
   return <div className="wsim lsim ssim">
     <header className="esim-bar wsim-bar">
-      <Link className="esim-back" href={backHref} prefetch={false} aria-label="실기 탭으로 돌아가기">←</Link>
+      <PracticeBack href={backHref} />
       <div className="esim-bar__title">
         <span className="esim-bar__eyebrow">{slug} 실기 · 엑셀 함수 계산</span>
         <strong>{task ? task.title : "문제를 고르는 중이에요"}</strong>

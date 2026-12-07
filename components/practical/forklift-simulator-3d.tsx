@@ -179,7 +179,7 @@ export function ForkliftSimulator3D({ backHref, initialMode = "practice", initia
       <ol className="fsim-steps f3d-steps" aria-label="작업 단계">{Array.from({ length: 9 }, (_, i) => i + 1).map((n) => <li key={n} className={n < hud.step || hud.finished ? "is-done" : n === hud.step ? "is-now" : ""}>{n}</li>)}</ol>
       <div className="fsim-clock"><strong className={hud.clock > 200 ? "is-warn" : ""}>{fmt(hud.clock)}</strong>{segment === "full" && <small>/ 4:00</small>}</div>
       <div className="f3d-top-actions">
-        <button type="button" className="button button-secondary" onClick={() => start(mode, segment)}>↺ 다시하기</button>
+        <button type="button" className="button button-secondary" onClick={() => start(mode, segment)}>다시하기</button>
         {practice && <button type="button" className="button button-secondary" onClick={rewind}>3초 전으로</button>}
         <button type="button" className="button button-secondary" onClick={() => setPaused((p) => !p)} disabled={over}>{paused ? "계속" : "일시정지"}</button>
       </div>

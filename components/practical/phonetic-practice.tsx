@@ -1,5 +1,7 @@
 "use client";
 
+import { PracticeBack } from "./practical-ui";
+
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
@@ -358,7 +360,7 @@ export function PhoneticPractice({ slug, backHref }: { slug: string; backHref: s
 
   return <div className="wsim lsim phx">
     <header className="esim-bar wsim-bar">
-      <Link className="esim-back" href={backHref} prefetch={false} aria-label="실기 탭으로 돌아가기">←</Link>
+      <PracticeBack href={backHref} />
       <div className="esim-bar__title">
         <span className="esim-bar__eyebrow">{slug} 실기 · 무선통신술</span>
         <strong>통화표 송·수신 연습</strong>

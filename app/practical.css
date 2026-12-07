@@ -1,38 +1,86 @@
 /* 실기: CBT 종목 페이지의 '실기' 탭과 지게차 코스 시뮬레이션 */
 
-/* ---------- 실기 탭 ---------- */
-.ptab { display: grid; gap: 16px; }
-.ptab-card { padding: 20px; border: 1px solid var(--line); border-radius: var(--radius-control); background: var(--white); }
-.ptab-card h2 { margin: 0 0 6px; font-size: 20px; line-height: 1.4; }
-.ptab-card > p { margin: 0 0 14px; color: var(--muted); font-size: 14px; line-height: 1.6; }
-.ptab-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; }
-.ptab-facts > div { padding: 12px 14px; border-radius: var(--radius-control); background: var(--soft); }
-.ptab-facts dt { color: var(--muted); font-size: 12px; }
-.ptab-facts dd { margin: 2px 0 0; font-size: 15px; font-weight: 700; line-height: 1.4; }
-.ptab-sim { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px; align-items: center; border-color: var(--blue-line); background: var(--blue-soft); }
-.ptab-sim .eyebrow { color: var(--blue); }
-.ptab-sim ul { margin: 0; padding-left: 18px; font-size: 14px; line-height: 1.7; }
-.ptab-sim__actions { display: grid; gap: 8px; min-width: 200px; }
-.ptab-sim__actions .button { min-height: 48px; }
-.ptab-segments { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
-.ptab-segments a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 12px; border: 1px solid var(--blue-line); border-radius: var(--radius-pill); background: var(--white); color: var(--blue); font-size: 13px; font-weight: 700; }
-.ptab-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; counter-reset: pstep; }
-.ptab-steps li { position: relative; padding: 10px 12px 10px 40px; border-radius: var(--radius-control); background: var(--soft); font-size: 14px; line-height: 1.45; counter-increment: pstep; }
-.ptab-steps li::before { content: counter(pstep); position: absolute; left: 10px; top: 9px; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--blue); color: var(--white); font-size: 12px; font-weight: 800; }
-.ptab-rules { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 16px; margin: 0; padding-left: 18px; font-size: 14px; line-height: 1.6; }
-.ptab-rules .is-manual { color: var(--muted); }
-.ptab-source { font-size: 13px; color: var(--muted); }
-.ptab-source a { color: var(--blue); text-decoration: underline; text-underline-offset: 3px; }
-.ptab-history { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 10px 0 0; padding: 0; list-style: none; font-size: 13px; color: var(--muted); }
-.ptab-history b.is-bad { color: var(--error); }
-.ptab-history b.is-good { color: var(--success); }
-@media (max-width: 767px) {
-  .ptab-card { padding: 16px; }
+/* ---------- 실기 탭 ----------
+   문제은행 '회차별 기출' 탭과 같은 부품을 쓴다: question-bank-grid(왼쪽 선택 카드 + 오른쪽 선택 요약),
+   question-library-card + question-card-head(번호 카드), cbt-chip-list(칩). 여기에는 카드 안 내용만 둔다. */
+.ptab { display: grid; gap: 22px; }
+.ptab .is-good { color: var(--success); }
+.ptab .is-bad { color: var(--error); }
+.ptab-chooser .question-selection-panel > p { word-break: keep-all; overflow-wrap: anywhere; }
+.ptab-chooser .question-selection-actions { margin-top: 24px; }
+.ptab-chooser .question-library-card > .ptab-list { margin-top: 0; }
+.ptab-recent { display: grid; gap: 6px; margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line); font-size: var(--text-small); line-height: var(--leading-small); }
+.ptab-recent > span { color: var(--muted); font-weight: 700; }
+.ptab-recent ul { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0; padding: 0; list-style: none; color: var(--muted); }
+.ptab-recent b { font-variant-numeric: tabular-nums; }
+
+.ptab-block > .question-card-head { margin-bottom: 20px; }
+.ptab-lead { margin: 0 0 16px; font-size: var(--text-explanation); line-height: var(--leading-body); word-break: keep-all; overflow-wrap: anywhere; }
+.ptab-lead:last-child { margin-bottom: 0; }
+.ptab-facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; margin: 0 0 16px; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-control); background: var(--line); }
+.ptab-facts:last-child { margin-bottom: 0; }
+.ptab-facts > div { padding: 14px 16px; background: var(--white); }
+.ptab-facts dt { color: var(--muted); font-size: var(--text-small); line-height: var(--leading-small); }
+.ptab-facts dd { margin: 4px 0 0; font-size: var(--text-explanation); font-weight: 700; line-height: var(--leading-subtitle); word-break: keep-all; }
+.ptab-facts dd small { display: block; margin-top: 2px; color: var(--muted); font-size: var(--text-small); font-weight: 400; line-height: var(--leading-small); }
+
+.ptab-list, .ptab-olist { display: grid; gap: 8px; margin: 0; padding-left: 20px; font-size: var(--text-explanation); line-height: var(--leading-body); word-break: keep-all; overflow-wrap: anywhere; }
+.ptab-list li::marker, .ptab-olist li::marker { color: var(--muted); }
+.ptab-olist li::marker { font-weight: 700; font-variant-numeric: tabular-nums; }
+.ptab-list li.is-muted { color: var(--muted); }
+.ptab-list li.is-auto { color: var(--blue-dark); font-weight: 600; }
+.ptab-facts + .ptab-list, .ptab-lead + .ptab-list { margin-top: 0; }
+
+.ptab-timeline { display: grid; margin: 0; padding: 0; list-style: none; counter-reset: ptl; }
+.ptab-timeline li { display: grid; grid-template-columns: 28px minmax(0, 1fr); column-gap: 14px; row-gap: 2px; padding: 14px 0; border-top: 1px solid var(--line); counter-increment: ptl; }
+.ptab-timeline li:first-child { padding-top: 0; border-top: 0; }
+.ptab-timeline li:last-child { padding-bottom: 0; }
+.ptab-timeline li::before { content: counter(ptl); grid-row: 1 / span 3; display: grid; place-items: center; width: 28px; height: 28px; border: 1px solid var(--line); border-radius: 50%; color: var(--muted); font-size: var(--text-small); font-weight: 700; }
+.ptab-timeline b { font-size: var(--text-explanation); line-height: var(--leading-subtitle); }
+.ptab-timeline small { color: var(--blue-dark); font-size: var(--text-small); font-weight: 600; }
+.ptab-timeline span { color: var(--muted); font-size: var(--text-small); line-height: var(--leading-small); word-break: keep-all; }
+
+.ptab-groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 22px 32px; }
+.ptab-groups h3 { margin: 0 0 10px; font-size: var(--text-explanation); line-height: var(--leading-subtitle); }
+
+.ptab-numbers { display: grid; margin: 16px 0 0; border-top: 1px solid var(--line); }
+.ptab-numbers:first-child, .question-card-head + .ptab-numbers { margin-top: 0; }
+.ptab-numbers div { display: grid; grid-template-columns: minmax(96px, auto) minmax(0, 1fr); gap: 14px; align-items: baseline; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.ptab-numbers dt { font-weight: 700; font-variant-numeric: tabular-nums; }
+.ptab-numbers dd { margin: 0; color: var(--muted); font-size: var(--text-explanation); line-height: var(--leading-body); word-break: keep-all; }
+
+.ptab-tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.ptab-tags li { padding: 8px 14px; border: 1px solid var(--line); border-radius: var(--radius-pill); font-size: var(--text-small); font-weight: 600; }
+
+.ptab-tasks { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+.ptab-tasks > li { border-bottom: 1px solid var(--line); }
+.ptab-tasks summary { display: grid; grid-template-columns: 28px minmax(0, 1fr); column-gap: 12px; row-gap: 2px; min-height: 44px; padding: 12px 0; cursor: pointer; list-style: none; }
+.ptab-tasks summary::-webkit-details-marker { display: none; }
+.ptab-tasks summary:hover b { color: var(--blue); }
+.ptab-tasks__no { grid-row: 1 / span 2; color: var(--muted); font-weight: 700; font-variant-numeric: tabular-nums; }
+.ptab-tasks summary b { font-size: var(--text-explanation); }
+.ptab-tasks__meta { color: var(--muted); font-size: var(--text-small); line-height: var(--leading-small); }
+.ptab-tasks details[open] summary b { color: var(--blue); }
+.ptab-tasks details .ptab-list { margin: 0 0 14px 40px; font-size: var(--text-small); }
+
+.ptab-source { margin: 0; color: var(--muted); font-size: var(--text-small); line-height: var(--leading-small); word-break: keep-all; }
+.ptab-source a { color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
+.ptab-source a:hover { color: var(--blue); }
+
+/* 연습 화면의 종류 칩: 문제은행 칩과 같은 모양 */
+.ptab-segments { display: flex; flex-wrap: wrap; gap: 8px; }
+.ptab-segments a, .ptab-segments button { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 0 15px; border: 1px solid var(--line); border-radius: var(--radius-pill); background: var(--white); color: var(--muted); font: inherit; font-size: var(--text-button); font-weight: 700; cursor: pointer; }
+.ptab-segments a:hover, .ptab-segments button:hover { border-color: var(--blue-line); color: var(--blue); }
+.ptab-segments a.is-on, .ptab-segments a[aria-current="page"], .ptab-segments button.is-on, .ptab-segments button[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: var(--white); }
+
+@media (max-width: 900px) {
   .ptab-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .ptab-sim { grid-template-columns: minmax(0, 1fr); }
-  .ptab-sim__actions { min-width: 0; }
-  .ptab-steps { grid-template-columns: minmax(0, 1fr); }
-  .ptab-rules { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 767px) {
+  .ptab { gap: 16px; }
+  .ptab-facts > div { padding: 12px 14px; }
+  .ptab-numbers div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .ptab-tasks details .ptab-list { margin-left: 0; }
 }
 
 /* ---------- 시뮬레이션 ---------- */

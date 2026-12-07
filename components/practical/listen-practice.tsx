@@ -1,5 +1,7 @@
 "use client";
 
+import { PracticeBack } from "./practical-ui";
+
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { makeListenQuestion, type ListenQuestion } from "@/lib/practical/listen-drill";
@@ -45,7 +47,7 @@ export function ListenPractice({ slug, backHref, initialKind }: { slug: string; 
 
   return <div className="wsim lsim">
     <header className="esim-bar wsim-bar">
-      <Link className="esim-back" href={backHref} prefetch={false} aria-label="실기 탭으로 돌아가기">←</Link>
+      <PracticeBack href={backHref} />
       <div className="esim-bar__title">
         <span className="esim-bar__eyebrow">{slug} 실기 · 청음 훈련</span>
         <strong>{info.label}</strong>
@@ -55,7 +57,7 @@ export function ListenPractice({ slug, backHref, initialKind }: { slug: string; 
 
     <nav className="ptab-segments lsim-kinds" aria-label="문제 종류">{LISTEN_KINDS.map((k) => <Link key={k.kind} href={listenPracticeHref(slug, k.kind)} prefetch={false} className={k.kind === kind ? "is-on" : ""} aria-current={k.kind === kind ? "page" : undefined}>{k.label}</Link>)}</nav>
     <div className="wsim-audiohead">
-      <p>🎧 브라우저가 만든 합성음이에요. 헤드폰을 쓰고 <b>음량을 낮게 시작</b>하세요. 실제 시험은 녹음 음원을 스피커로 틀어 줘요.</p>
+      <p>브라우저가 만든 합성음이에요. 헤드폰을 쓰고 <b>음량을 낮게 시작</b>하세요. 실제 시험은 녹음 음원을 스피커로 틀어 줘요.</p>
       <label>음량 <input type="range" min={0.1} max={1} step={0.05} defaultValue={0.7} onChange={(e) => setVolume(Number(e.target.value))} /></label>
     </div>
     <p className="wsim-disclaimer">{info.detail}. 문제는 매번 새로 나와요.{total ? ` 누적 ${total.correct}/${total.tried} · 최고 연속 ${total.best}` : ""}</p>

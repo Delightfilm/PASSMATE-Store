@@ -1,10 +1,6 @@
 /* 필답형 실기: 실기 탭(wtab-*) · 답안 연습 화면(wsim-*). 상단 바·뒤로가기·모드 전환은 esim-* 를 함께 쓴다 */
 
 /* ---------- 실기 탭 ---------- */
-.wtab-facts { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.wtab-notes, .wtab-tips { margin: 12px 0 0; padding-left: 18px; font-size: 14px; line-height: 1.7; }
-.wtab-notes { color: var(--ink); }
-.wtab-tips { margin-top: 0; color: var(--ink); }
 
 /* ---------- 답안 연습 화면 ---------- */
 .wsim { max-width: 880px; margin: 0 auto; padding: 12px 16px 40px; color: var(--ink); }
@@ -12,11 +8,11 @@
 .esim-seg a { display: inline-flex; align-items: center; min-height: 36px; min-width: 60px; justify-content: center; padding: 0 14px; border-radius: var(--radius-pill); color: var(--muted); font-size: 14px; font-weight: 700; }
 .esim-seg a.is-on { background: var(--white); color: var(--blue); box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12); }
 .wsim-status { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
-.wsim-timer { padding: 7px 12px; border-radius: var(--radius-pill); background: #f1f5f9; color: var(--ink); font-size: 14px; font-weight: 800; }
+.wsim-timer { padding: 7px 12px; border-radius: var(--radius-pill); background: var(--soft); color: var(--ink); font-size: 14px; font-weight: 800; }
 .wsim-timer.is-low { background: #fdeceb; color: var(--error); }
 .wsim-disclaimer, .wsim-notice { margin: 0 0 12px; color: var(--muted); font-size: 13px; line-height: 1.6; }
 .wsim-notice { padding: 10px 12px; border-radius: var(--radius-control); background: var(--blue-soft); color: var(--ink); }
-.wsim-score { margin: 0 0 12px; padding: 10px 14px; border-radius: var(--radius-control); background: var(--white); border: 1px solid #e2e8f0; font-size: 14px; }
+.wsim-score { margin: 0 0 12px; padding: 10px 14px; border-radius: var(--radius-control); background: var(--white); border: 1px solid var(--line); font-size: 14px; }
 .wsim-score b, .wsim-result h2 b { font-variant-numeric: tabular-nums; }
 .wsim-score .is-good, .wsim-result .is-good { color: var(--success); }
 .wsim-score .is-bad, .wsim-result .is-bad { color: var(--error); }
@@ -30,7 +26,7 @@
 .wsim-areas li { display: flex; justify-content: space-between; gap: 8px; padding: 8px 12px; border-radius: var(--radius-control); background: var(--soft); font-size: 13px; }
 
 .wsim-items { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
-.wsim-item { padding: 18px 20px; border: 1px solid #e2e8f0; border-left: 4px solid #e2e8f0; border-radius: var(--radius-card); background: var(--white); scroll-margin-top: 96px; }
+.wsim-item { padding: 18px 20px; border: 1px solid var(--line); border-left: 4px solid var(--line); border-radius: var(--radius-card); background: var(--white); scroll-margin-top: 96px; }
 .wsim-item.is-good { border-left-color: var(--success); }
 .wsim-item.is-part, .wsim-item.is-pending { border-left-color: var(--warning); }
 .wsim-item.is-bad { border-left-color: var(--error); }
@@ -42,9 +38,9 @@
 .wsim-tablewrap { margin: 0 0 12px; overflow-x: auto; }
 .wsim-table { border-collapse: collapse; font-size: 14px; min-width: 100%; }
 .wsim-table caption { padding-bottom: 6px; text-align: left; color: var(--muted); font-size: 13px; }
-.wsim-table th, .wsim-table td { padding: 7px 10px; border: 1px solid #dbe3ec; text-align: center; white-space: nowrap; }
+.wsim-table th, .wsim-table td { padding: 7px 10px; border: 1px solid var(--line); text-align: center; white-space: nowrap; }
 .wsim-table th { background: var(--blue-soft); font-weight: 700; }
-.wsim-code { margin: 0 0 12px; padding: 14px 16px; overflow-x: auto; border-radius: var(--radius-control); background: #0f172a; color: #e2e8f0; font: 13.5px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; tab-size: 4; }
+.wsim-code { margin: 0 0 12px; padding: 14px 16px; overflow-x: auto; border-radius: var(--radius-control); background: #0f172a; color: var(--line); font: 13.5px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; tab-size: 4; }
 .wsim-code[data-lang]::before { content: attr(data-lang); display: block; margin-bottom: 6px; color: #94a3b8; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; }
 
 .wsim-work { display: grid; gap: 4px; margin: 0 0 10px; font-size: 13px; color: var(--muted); }
@@ -53,10 +49,10 @@
 .wsim-blank { display: grid; gap: 4px; }
 .wsim-blank > label { font-size: 14px; font-weight: 700; }
 .wsim-blank__row { display: flex; align-items: flex-start; gap: 8px; }
-.wsim textarea, .wsim-blank input { width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: var(--radius-control); background: var(--white); color: var(--ink); font: inherit; font-size: 16px; line-height: 1.5; resize: vertical; }
+.wsim textarea, .wsim-blank input { width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius-control); background: var(--white); color: var(--ink); font: inherit; font-size: 16px; line-height: 1.5; resize: vertical; }
 .wsim-blank input { max-width: 320px; }
 .wsim textarea:focus, .wsim-blank input:focus { outline: 2px solid var(--blue); outline-offset: 1px; border-color: var(--blue); }
-.wsim textarea:disabled, .wsim-blank input:disabled { background: #f8fafc; color: var(--ink); }
+.wsim textarea:disabled, .wsim-blank input:disabled { background: var(--soft); color: var(--ink); }
 .wsim-blank.is-good input, .wsim-blank.is-good textarea { border-color: var(--success); }
 .wsim-blank.is-part input, .wsim-blank.is-part textarea { border-color: var(--warning); }
 .wsim-blank.is-bad input, .wsim-blank.is-bad textarea { border-color: var(--error); }
@@ -68,7 +64,7 @@
 .wsim-answer { font-size: 14px; color: var(--muted); white-space: pre-line; }
 .wsim-answer b { color: var(--ink); }
 .wsim-self { display: inline-flex; gap: 6px; margin-top: 4px; }
-.wsim-self button { min-height: 40px; min-width: 64px; padding: 0 14px; border: 1px solid #cbd5e1; border-radius: var(--radius-pill); background: var(--white); color: var(--ink); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.wsim-self button { min-height: 40px; min-width: 64px; padding: 0 14px; border: 1px solid var(--line); border-radius: var(--radius-pill); background: var(--white); color: var(--ink); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
 .wsim-self button.is-on { border-color: var(--blue); background: var(--blue); color: var(--white); }
 .wsim-check { margin-top: 12px; min-height: 44px; }
 .wsim-explain { margin-top: 14px; padding: 12px 14px; border-radius: var(--radius-control); background: var(--soft); font-size: 14px; line-height: 1.7; }
@@ -79,8 +75,8 @@
 
 /* ---------- 복합형: 진행 단계 · 부분별 결과 ---------- */
 .wsim-stages { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; padding: 0; list-style: none; }
-.wsim-stages li { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border: 1px solid #e2e8f0; border-radius: var(--radius-pill); background: var(--white); color: var(--muted); font-size: 13px; }
-.wsim-stages li b { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: #f1f5f9; font-size: 12px; }
+.wsim-stages li { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border: 1px solid var(--line); border-radius: var(--radius-pill); background: var(--white); color: var(--muted); font-size: 13px; }
+.wsim-stages li b { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--soft); font-size: 12px; }
 .wsim-stages li.is-current { border-color: var(--blue); color: var(--ink); font-weight: 700; }
 .wsim-stages li.is-current b { background: var(--blue); color: var(--white); }
 .wsim-stages li.is-done b { background: #dcefe3; color: var(--success); }
@@ -93,7 +89,7 @@
 
 /* ---------- 동영상·작업형 장면 ---------- */
 .wsim-scene { margin: 0 0 12px; }
-.wsim-scene__frame { position: relative; overflow: hidden; border: 1px solid #dbe3ec; border-radius: var(--radius-control); background: var(--white); aspect-ratio: 640 / 400; }
+.wsim-scene__frame { position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-control); background: var(--white); aspect-ratio: 640 / 400; }
 .wsim-scene__frame img { display: block; width: 100%; height: 100%; user-select: none; -webkit-user-drag: none; }
 .wsim-scene__layer { position: absolute; inset: 0; width: 100%; height: 100%; }
 .wsim-scene.is-interactive .wsim-scene__layer { cursor: crosshair; touch-action: manipulation; }
@@ -106,7 +102,6 @@
 .wsim-spot.is-hit text { fill: var(--success); }
 .wsim-spotbar { display: grid; gap: 4px; padding: 10px 12px; border-radius: var(--radius-control); background: var(--soft); font-size: 14px; line-height: 1.5; width: 100%; }
 
-@media (max-width: 900px) { .wtab-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 640px) {
   .wsim { padding: 8px 12px 32px; }
   .wsim-bar { top: 0; border-radius: var(--radius-control); }
@@ -123,13 +118,13 @@
 .msim-kinds button small { color: var(--muted); font-size: 11px; font-weight: 500; }
 .msim-kinds button.is-on { border-color: var(--blue); background: var(--blue); color: var(--white); }
 .msim-kinds button.is-on small { color: #dbeafe; }
-.msim-scroll { margin: 0 0 12px; overflow-x: auto; border: 1px solid #dbe3ec; border-radius: var(--radius-control); background: var(--white); -webkit-overflow-scrolling: touch; }
+.msim-scroll { margin: 0 0 12px; overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius-control); background: var(--white); -webkit-overflow-scrolling: touch; }
 .msim-two { display: flex; gap: 8px; align-items: flex-start; }
 .msim-svg { display: block; max-width: none; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
 .msim-dialwrap { display: flex; justify-content: center; margin: 0 0 12px; }
 .msim-dial { width: min(320px, 100%); height: auto; }
 .msim-zoom { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 6px; color: var(--muted); font-size: 13px; }
-.msim-zoom button { min-height: 32px; padding: 0 10px; border: 1px solid #cbd5e1; border-radius: var(--radius-pill); background: var(--white); color: var(--ink); font: inherit; font-size: 12px; cursor: pointer; }
+.msim-zoom button { min-height: 32px; padding: 0 10px; border: 1px solid var(--line); border-radius: var(--radius-pill); background: var(--white); color: var(--ink); font: inherit; font-size: 12px; cursor: pointer; }
 .msim-zoom button.is-on { border-color: var(--blue); color: var(--blue); font-weight: 800; }
 .msim-msg { margin: 10px 0 0; font-weight: 700; font-size: 14px; }
 .msim-msg.is-good { color: var(--success); }
@@ -144,7 +139,7 @@
 
 /* ---------- 보기 고르기 · 청음 문항 (무대 실기) ---------- */
 .wsim-choices { display: flex; flex-wrap: wrap; gap: 6px; width: 100%; }
-.wsim-choice { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 6px 12px 6px 6px; border: 1px solid #cbd5e1; border-radius: var(--radius-control); background: var(--white); color: var(--ink); font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
+.wsim-choice { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 6px 12px 6px 6px; border: 1px solid var(--line); border-radius: var(--radius-control); background: var(--white); color: var(--ink); font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
 .wsim-choice__no { display: inline-grid; place-items: center; min-width: 24px; height: 24px; border-radius: 50%; background: var(--soft); color: var(--muted); font-size: 12px; font-weight: 800; }
 .wsim-choice:hover:not(:disabled) { border-color: var(--blue); }
 .wsim-choice.is-on { border-color: var(--blue); background: var(--blue-soft); font-weight: 700; }
@@ -168,11 +163,6 @@
 @media (max-width: 767px) { .wsim-choice { flex: 1 1 calc(50% - 6px); } }
 
 /* ---------- 무대 실기 탭 · 청음 훈련 ---------- */
-.stab-criteria { display: grid; gap: 8px; margin: 8px 0 0; padding-left: 20px; font-size: 14px; line-height: 1.6; }
-.stab-criteria li b { display: block; }
-.stab-criteria li span { color: var(--muted); }
-.stab-equip { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; padding: 0; list-style: none; }
-.stab-equip li { padding: 6px 12px; border-radius: var(--radius-pill); background: var(--soft); font-size: 13px; }
 .lsim-kinds { margin: 0 0 12px; }
 .lsim-kinds a.is-on { border-color: var(--blue); background: var(--blue); color: var(--white); }
 .lsim-card .wsim-choices { margin-top: 4px; }
@@ -187,19 +177,6 @@
 @media (max-width: 767px) { .wsim-choices.is-compact { grid-template-columns: repeat(3, minmax(0, 1fr)); } .wsim-choices.is-compact .wsim-choice { font-size: 13px; } }
 
 /* 제과·제빵기능사 실기 탭: 공개과제 목록 · 큰 감점 숫자 */
-.btab-tasks { display: grid; gap: 6px; margin: 10px 0 0; padding: 0; list-style: none; }
-.btab-tasks details { border: 1px solid var(--line); border-radius: 10px; background: var(--white); }
-.btab-tasks summary { display: grid; grid-template-columns: auto 1fr; gap: 2px 8px; align-items: baseline; padding: 10px 12px; cursor: pointer; list-style: none; }
-.btab-tasks summary::-webkit-details-marker { display: none; }
-.btab-tasks summary b { font-size: 15px; }
-.btab-tasks .btab-no { grid-row: span 2; color: var(--blue); font-size: 18px; line-height: 1.2; }
-.btab-tasks .btab-meta { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
-.btab-tasks details[open] summary { border-bottom: 1px solid var(--line); }
-.btab-tasks details ul { margin: 0; padding: 10px 12px 12px 34px; font-size: 14px; line-height: 1.65; }
-.ptab-numbers { display: grid; gap: 8px; margin: 12px 0 0; }
-.ptab-numbers div { display: grid; grid-template-columns: minmax(84px, auto) 1fr; gap: 10px; align-items: baseline; }
-.ptab-numbers dt { font-weight: 800; color: var(--error); font-variant-numeric: tabular-nums; }
-.ptab-numbers dd { margin: 0; font-size: 14px; }
 
 /* 배합·온도 계산 연습 */
 .bsim-given { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 6px; margin: 10px 0; }
@@ -213,13 +190,11 @@
 .bsim-steps { margin: 6px 0; padding-left: 20px; font-variant-numeric: tabular-nums; line-height: 1.7; }
 
 /* CAD 제도 종목 탭 · 투상도 훈련 */
-.dtab-task { margin: 12px 0 0; padding: 10px 12px; border-radius: 8px; background: var(--blue-soft); font-size: 14px; line-height: 1.6; }
-.dtab-task b { margin-right: 6px; color: var(--blue-dark); }
 .psim-iso { display: block; width: 100%; max-width: 300px; height: auto; margin: 4px auto 10px; }
 .psim-face { stroke: #334155; stroke-width: 1; stroke-linejoin: round; }
-.psim-face--top { fill: #f8fafc; }
+.psim-face--top { fill: var(--soft); }
 .psim-face--front { fill: #94a3b8; }
-.psim-face--right { fill: #cbd5e1; }
+.psim-face--right { fill: var(--line); }
 .psim-arrow { stroke: var(--blue); stroke-width: 3; }
 .psim-arrowhead { fill: var(--blue); }
 .psim-arrow-label { fill: var(--blue); font-size: 13px; font-weight: 700; }

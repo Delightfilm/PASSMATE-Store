@@ -1,5 +1,7 @@
 "use client";
 
+import { PracticeBack } from "./practical-ui";
+
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { VIEW_LABEL, isoFaces, isoPoint, makeProjectionQuestion, projectView, type ProjectionQuestion, type View, type ViewKind } from "@/lib/practical/projection";
@@ -76,7 +78,7 @@ export function ProjectionPractice({ slug, backHref, initialKind }: { slug: stri
 
   return <div className="wsim lsim psim">
     <header className="esim-bar wsim-bar">
-      <Link className="esim-back" href={backHref} prefetch={false} aria-label="실기 탭으로 돌아가기">←</Link>
+      <PracticeBack href={backHref} />
       <div className="esim-bar__title">
         <span className="esim-bar__eyebrow">{slug} 실기 · 투상도 훈련</span>
         <strong>{info.label}</strong>
