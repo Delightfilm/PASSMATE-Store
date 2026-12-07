@@ -1,0 +1,52 @@
+/* 컴퓨터활용능력 실기 엑셀 함수 계산 연습(ssim-*). 상단 바·카드·해설은 esim-* · wsim-* · lsim-* 를 함께 쓴다 */
+.ssim-tools { margin: 0 0 12px; }
+.ssim-tools button { display: inline-flex; align-items: center; min-height: 40px; padding: 0 12px; border: 1px solid var(--blue-line); border-radius: var(--radius-pill); background: var(--white); color: var(--blue); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.ssim-tools button.is-on { border-color: var(--blue); background: var(--blue); color: var(--white); }
+
+.ssim-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 6px; margin: 0 0 14px; padding: 0; list-style: none; }
+.ssim-list button { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; align-items: center; gap: 8px; width: 100%; min-height: 48px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--white); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.ssim-list button:hover { border-color: var(--blue-line); }
+.ssim-list button.is-on { border-color: var(--blue); background: var(--blue-soft); }
+.ssim-list__no { color: var(--blue); font-weight: 800; font-variant-numeric: tabular-nums; }
+.ssim-list__title { display: grid; min-width: 0; font-size: 14px; font-weight: 700; line-height: 1.35; }
+.ssim-list__title small { overflow: hidden; color: var(--muted); font-size: 12px; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+.ssim-list__done { color: var(--success); font-weight: 800; }
+
+/* 워크시트 격자: 넓은 표는 이 상자 안에서만 가로로 민다 */
+.ssim-gridwrap { max-width: 100%; margin: 0 0 14px; overflow-x: auto; border: 1px solid #cbd5e1; border-radius: 8px; background: var(--white); -webkit-overflow-scrolling: touch; }
+.ssim-gridwrap:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.ssim-grid { border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+.ssim-grid th, .ssim-grid td { height: 30px; padding: 4px 8px; border: 1px solid #e2e8f0; white-space: nowrap; }
+.ssim-grid thead th, .ssim-grid tbody th { background: #f1f5f9; color: var(--muted); font-size: 12px; font-weight: 600; text-align: center; }
+.ssim-grid thead th { min-width: 64px; }
+.ssim-grid tbody th { position: sticky; left: 0; z-index: 1; min-width: 34px; }
+.ssim-grid .ssim-corner { min-width: 34px; position: sticky; left: 0; z-index: 2; }
+.ssim-grid td { min-width: 64px; color: var(--ink); text-align: left; }
+.ssim-grid td.is-num { text-align: right; }
+.ssim-grid td.is-center { text-align: center; }
+.ssim-grid td.is-label { color: var(--blue); font-weight: 800; }
+.ssim-grid td.is-target { background: #fffbeb; box-shadow: inset 0 0 0 1px #f59e0b; }
+.ssim-grid td.is-target.is-good { background: #ecfdf5; box-shadow: inset 0 0 0 1px var(--success); }
+.ssim-grid td.is-target.is-bad { background: #fef2f2; box-shadow: inset 0 0 0 1px var(--error); }
+.ssim-user { display: block; font-weight: 700; }
+.ssim-expect { display: block; color: var(--error); font-size: 11px; font-weight: 700; }
+
+.ssim-form { display: grid; gap: 6px; }
+.ssim-form label { font-size: 14px; font-weight: 700; }
+.ssim-fx { display: flex; align-items: stretch; gap: 8px; min-width: 0; }
+.ssim-fx > span { display: grid; place-items: center; min-width: 36px; border-radius: 8px; background: #f1f5f9; color: var(--muted); font: italic 700 14px/1 ui-serif, Georgia, serif; }
+.ssim-fx input { flex: 1 1 auto; min-width: 0; min-height: 44px; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px; background: var(--white); color: var(--ink); font: 15px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.ssim-fx input:focus { outline: 2px solid var(--blue); outline-offset: 1px; border-color: var(--blue); }
+.ssim-fx .button { flex: 0 0 auto; min-height: 44px; }
+.ssim-form .lsim-hint { margin: 0; }
+
+.ssim-code { font: 13px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; overflow-wrap: anywhere; word-break: break-all; }
+.ssim-help { margin: 6px 0 0; padding-left: 18px; font-size: 13px; line-height: 1.6; }
+
+@media (max-width: 767px) {
+  .ssim .wsim-item { padding: 14px 12px; }
+  .ssim-list { grid-template-columns: minmax(0, 1fr); }
+  .ssim-fx { flex-wrap: wrap; }
+  .ssim-fx input { flex-basis: calc(100% - 44px); }
+  .ssim-fx .button { flex: 1 1 100%; }
+}
