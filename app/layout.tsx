@@ -16,6 +16,7 @@ import "./practical.css";
 import "./practical-electric.css";
 import "./practical-written.css";
 import "./practical-journal.css";
+import "./practical-phonetic.css";
 import "./analytics.css";
 import "./admin-members.css";
 import "@/lib/cbt-home-catalog";

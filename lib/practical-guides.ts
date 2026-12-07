@@ -44,7 +44,7 @@ export type PracticalGuide = {
 
 export type PracticalTool = {
   /** written이면 문항 세트(복습용 drill)를 답안 연습 화면으로 연다 */
-  route: "sheet" | "journal" | "cnc" | "written";
+  route: "sheet" | "journal" | "cnc" | "written" | "phonetic";
   title: string;
   bullets: string[];
   start: string;
@@ -629,6 +629,24 @@ export const practicalGuides: PracticalGuide[] = [
     equipment: "자동차, 엔진, 검사기기, 각종 수공구",
     steps: [{ title: "Q-Net 출제경향", actions: ["엔진·섀시·전기장치의 결함·고장 부위 진단", "알맞은 부품으로 교체하거나 정비", "검사와 안전 수칙 준수"] }],
     tool: { route: "written", title: "정비 진단 문제", start: "진단 문제 시작", bullets: ["측정값과 규정값을 비교해 양호·불량을 판정하고 정비 조치를 쓰는 답안지 형식으로 연습해요", "실제 차량 측정과 분해·조립은 연습할 수 없어요. 시험장 수험자 지참공구 목록은 Q-Net 공개문제에서 확인하세요"] },
+  }),
+  toolGuideBase({
+    slug: "항공무선통신사",
+    subject: "무선통신술",
+    time: "3분 (송신·수신)",
+    method: "구술 송신·수신",
+    methodNote: "영문보통어를 전파관계법규의 영문통화표에 따라 1분에 50자 속도로",
+    pass: "과목당 40점 이상, 전 과목 평균 60점 이상",
+    examType: "실기",
+    introduction: "항공무선통신사 실기는 '무선통신술' 한 과목으로, 영문보통어를 전파관계법규(무선국의 운용 등에 관한 규정)에서 정한 영문통화표에 따라 1분에 50자 속도로 3분 동안 말로 송신하고 받아 적습니다.",
+    steps: [{ title: "무선통신술 (KCA 교육과정 내용)", actions: ["통화표", "항공업무 무선통신약어", "항공통신술 연습"] }],
+    notes: [
+      "숫자 통화표는 국내 고시 통화표(NADAZERO·UNAONE·BISSOTWO…)를 써요. 필기 영어에 나오는 ICAO 통화표(TREE·FIFE·NINER)와 달라요",
+      "실기 준비물은 수험표·신분증·흑색 볼펜이에요",
+      "글자 수를 세는 방법과 채점 방식은 공개되지 않았어요",
+    ],
+    tool: { route: "phonetic", title: "통화표 송·수신 연습", start: "통화표 연습 시작", bullets: ["송신 연습: 글자를 보고 통화표 단어로 써서 채점해요", "수신 연습: 브라우저 음성이 통화표를 분당 30~70자로 읽어 주면 받아 적어요. 기기에 영어 음성이 없으면 들을 수 없어요", "통화표 외우기 카드도 있어요. 실제 시험은 감독관의 목소리로 진행해요"] },
+    sources: [{ id: "kca", label: "한국방송통신전파진흥원 KCA — 항공무선통신사 자격검정안내", href: "https://www.cq.or.kr/qh_quagm02_003.do" }],
   }),
   kactaJournalGuide("1급"),
   kactaJournalGuide("2급"),
