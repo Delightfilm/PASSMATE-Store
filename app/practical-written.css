@@ -211,3 +211,28 @@
 .bsim-answer input { width: 140px; min-height: 44px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; font-size: 17px; font-variant-numeric: tabular-nums; }
 .bsim-formula { font-weight: 700; }
 .bsim-steps { margin: 6px 0; padding-left: 20px; font-variant-numeric: tabular-nums; line-height: 1.7; }
+
+/* CAD 제도 종목 탭 · 투상도 훈련 */
+.dtab-task { margin: 12px 0 0; padding: 10px 12px; border-radius: 8px; background: var(--blue-soft); font-size: 14px; line-height: 1.6; }
+.dtab-task b { margin-right: 6px; color: var(--blue-dark); }
+.psim-iso { display: block; width: 100%; max-width: 300px; height: auto; margin: 4px auto 10px; }
+.psim-face { stroke: #334155; stroke-width: 1; stroke-linejoin: round; }
+.psim-face--top { fill: #f8fafc; }
+.psim-face--front { fill: #94a3b8; }
+.psim-face--right { fill: #cbd5e1; }
+.psim-arrow { stroke: var(--blue); stroke-width: 3; }
+.psim-arrowhead { fill: var(--blue); }
+.psim-arrow-label { fill: var(--blue); font-size: 13px; font-weight: 700; }
+.psim-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.psim-option { flex-direction: column; align-items: center; gap: 4px; padding: 8px; }
+.psim-option__no { align-self: flex-start; font-weight: 700; }
+.psim-option small { color: var(--muted); font-size: 12px; text-align: center; }
+.psim-view { width: 100%; max-width: 110px; height: auto; }
+.psim-view line { stroke: var(--ink); stroke-width: 2.4; stroke-linecap: square; }
+.psim-third { display: grid; grid-template-columns: auto auto; grid-template-areas: "top ." "front right"; gap: 6px 14px; justify-content: center; margin: 10px 0 4px; }
+.psim-third figure { margin: 0; text-align: center; }
+.psim-third figcaption { color: var(--muted); font-size: 12px; }
+.psim-third .psim-view { max-width: 92px; }
+.psim-third__top { grid-area: top; }
+.psim-third__front { grid-area: front; }
+.psim-third__right { grid-area: right; }

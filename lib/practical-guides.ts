@@ -27,7 +27,7 @@ export type PracticalGuide = {
   examDay: string[];
   sources: PracticalSource[];
   /** 화면 연습 도구: 지게차 코스 시뮬레이션, 전기기능사 결선 연습, 필답형 답안 연습 */
-  simulator?: "forklift-course" | "electric-wiring" | "written-answer" | "precision-measure" | "stage-practice" | "bake-process";
+  simulator?: "forklift-course" | "electric-wiring" | "written-answer" | "precision-measure" | "stage-practice" | "bake-process" | "drawing-read" | "tool-practice";
   /** 이 종목 안내를 공식 자료와 대조한 날 (없으면 practicalGuideCheckedAt) */
   checkedAt?: string;
   /** 종목정보 '출제경향'에서 확인한 안내 (PASSMATE 문장) */
@@ -36,12 +36,26 @@ export type PracticalGuide = {
   stage?: StageInfo;
   /** 제과·제빵기능사: 공개과제 표와 배합 계산 연습을 보여 줄 분야 */
   bake?: { field: "제과" | "제빵" };
+  /** CAD 제도 종목: 도면 읽기 연습 (실제 시험은 CAD 작업형) */
+  drawing?: { field: "기계" | "토목"; task: string };
+  /** 연습 도구 하나를 쓰는 종목: 엑셀 함수(sheet)·분개(journal)·CNC 프로그램(cnc) */
+  tool?: PracticalTool;
+};
+
+export type PracticalTool = {
+  /** written이면 문항 세트(복습용 drill)를 답안 연습 화면으로 연다 */
+  route: "sheet" | "journal" | "cnc" | "written";
+  title: string;
+  bullets: string[];
+  start: string;
+  grade?: "1급" | "2급";
+  machine?: "lathe" | "mill";
 };
 
 /** 실기 탭에서 문항 세트(필답형 답안 연습 화면)를 쓰는 연습 도구 */
-export const WRITTEN_SET_SIMULATORS = ["written-answer", "stage-practice", "bake-process"] as const;
-export function usesWrittenSet(guide: Pick<PracticalGuide, "simulator">) {
-  return (WRITTEN_SET_SIMULATORS as readonly string[]).includes(guide.simulator ?? "");
+export const WRITTEN_SET_SIMULATORS = ["written-answer", "stage-practice", "bake-process", "drawing-read"] as const;
+export function usesWrittenSet(guide: Pick<PracticalGuide, "simulator" | "tool">) {
+  return (WRITTEN_SET_SIMULATORS as readonly string[]).includes(guide.simulator ?? "") || guide.tool?.route === "written";
 }
 
 export type StageField = "무대음향" | "무대조명" | "무대기계";
@@ -583,6 +597,41 @@ export const practicalGuides: PracticalGuide[] = [
   },
   bakeGuide("제과"),
   bakeGuide("제빵"),
+  drawingGuide({
+    slug: "전산응용기계제도기능사", jmCd: "6151", subject: "기계설계제도실무", time: "5시간 정도", field: "기계",
+    task: "CAD 시스템으로 산업표준 규격(KS)에 맞춰 기계 도면을 제도하고 출력해요. 과제 요구사항은 Q-Net 공개문제에서 확인하세요",
+    introduction: "전산응용기계제도기능사 실기는 '기계설계제도실무'를 작업형으로 치릅니다. 컴퓨터와 CAD로 도면을 그려 출력하는 시험이라, 투상과 단면을 바르게 정하고 치수·공차·기하공차·표면 거칠기를 규격대로 표기하는 능력이 필요해요.",
+    notes: ["Q-Net 종목정보: CAD 시스템으로 제품 개발·설계·생산기술 부문의 도면을 산업표준 규격에 맞춰 제도하는 직무를 평가해요 (공개문제 참조)"],
+  }),
+  drawingGuide({
+    slug: "전산응용토목제도기능사", jmCd: "7072", subject: "전산응용 토목제도 작업", time: "3시간 정도", field: "토목",
+    task: "주어진 토목도면을 해석해 컴퓨터로 입력·편집·수정하며 설계도면을 작성하고 출력해요. 과제는 Q-Net 예시문제에서 확인하세요",
+    introduction: "전산응용토목제도기능사 실기는 '전산응용 토목제도 작업'을 작업형으로 치릅니다. 주어진 토목도면을 해석해 CAD로 도면을 작성하는 시험이라, 축척과 치수, 철근 표시와 단면 표현을 정확히 읽는 능력이 필요해요.",
+    notes: ["시험장에 계산기를 가져갈 수 없어요. 계산은 CAD 안의 계산기(명령어 QUICKCALC 또는 QC)로만 하고, 엑셀 같은 다른 프로그램은 쓸 수 없어요", "2022년부터 출제기준 개정으로 실기 평가 방법이 바뀌었어요. 자세한 내용은 Q-Net 공지사항을 확인하세요"],
+  }),
+  qnetToolGuide({
+    slug: "컴퓨터응용선반기능사", jmCd: "6012", subject: "컴퓨터응용선반가공 실무", time: "3시간 30분",
+    introduction: "컴퓨터응용선반기능사 실기는 '컴퓨터응용선반가공 실무'를 작업형으로 치릅니다. 가공 도면을 해독해 작업 계획을 세우고, 범용선반과 CNC선반으로 내외경 단차·홈·테이퍼·나사를 가공한 뒤 측정해 수정해요.",
+    equipment: "CNC선반, 범용선반, 컴퓨터",
+    steps: [{ title: "Q-Net 출제경향", actions: ["가공 도면 해독과 작업 계획", "범용선반·CNC선반으로 내외경 단차·홈·테이퍼·나사 가공", "공작물 측정과 수정", "장비 점검·정비·관리"] }],
+    tool: { route: "cnc", machine: "lathe", title: "CNC 선반 프로그램 연습", start: "프로그램 연습 시작", bullets: ["도면의 윤곽을 G00·G01·G02·G03으로 프로그래밍하고, 실행하면 공구 경로를 도면 위에 그려 맞는지 채점해요", "틀린 줄 찾기와 좌표 계산 문제도 있어요. 실제 기계 조작과 절삭은 연습할 수 없어요"] },
+  }),
+  qnetToolGuide({
+    slug: "컴퓨터응용밀링기능사", jmCd: "6032", subject: "컴퓨터응용밀링작업", time: "3시간",
+    introduction: "컴퓨터응용밀링기능사 실기는 '컴퓨터응용밀링작업'을 작업형으로 치릅니다. 범용밀링 작업과 머시닝센터 작업으로 나뉘고, 도면을 해독해 평면·곡면·홈·구멍·나사를 가공한 뒤 측정해 수정해요.",
+    equipment: "머시닝센터, 범용밀링, 컴퓨터",
+    steps: [{ title: "Q-Net 출제경향", actions: ["범용밀링 작업", "머시닝센터 작업", "평면·곡면·홈·구멍·나사 가공", "공작물 측정과 수정, 장비 점검·관리"] }],
+    tool: { route: "cnc", machine: "mill", title: "머시닝센터 프로그램 연습", start: "프로그램 연습 시작", bullets: ["윤곽·포켓을 G00·G01·G02·G03으로 프로그래밍하고, 실행하면 공구 경로를 도면 위에 그려 맞는지 채점해요", "틀린 줄 찾기와 좌표 계산 문제도 있어요. 실제 기계 조작과 절삭은 연습할 수 없어요"] },
+  }),
+  qnetToolGuide({
+    slug: "자동차정비기능사", jmCd: "6281", subject: "자동차정비 실무", time: "4시간 정도",
+    introduction: "자동차정비기능사 실기는 '자동차정비 실무'를 작업형으로 치릅니다. 공구와 점검 장비로 엔진·섀시·전기장치의 결함이나 고장 부위를 진단하고, 부품을 교체하거나 정비·검사하며 안전 수칙을 지키는지 평가해요.",
+    equipment: "자동차, 엔진, 검사기기, 각종 수공구",
+    steps: [{ title: "Q-Net 출제경향", actions: ["엔진·섀시·전기장치의 결함·고장 부위 진단", "알맞은 부품으로 교체하거나 정비", "검사와 안전 수칙 준수"] }],
+    tool: { route: "written", title: "정비 진단 문제", start: "진단 문제 시작", bullets: ["측정값과 규정값을 비교해 양호·불량을 판정하고 정비 조치를 쓰는 답안지 형식으로 연습해요", "실제 차량 측정과 분해·조립은 연습할 수 없어요. 시험장 수험자 지참공구 목록은 Q-Net 공개문제에서 확인하세요"] },
+  }),
+  korchamSheetGuide("1급"),
+  korchamSheetGuide("2급"),
   ...(["무대음향", "무대조명", "무대기계"] as const).flatMap((field) => ([3, 2, 1] as const).map((grade) => stageGuide(field, grade))),
 ];
 
@@ -682,6 +731,97 @@ function bakeGuide(field: "제과" | "제빵"): PracticalGuide {
       { id: "qnet-open", label: `Q-Net 공개문제 자료실 — [공개문제]${slug}(2026년도)`, href: `https://www.q-net.or.kr/cst006.do?artlSeq=${bread ? "5250955" : "5250954"}&brdId=Q006&gSite=Q&id=cst00602`, publishedAt: "2026-07-10" },
     ],
   };
+}
+
+/* ---------- CAD 제도 종목 (도면 읽기 연습) ----------
+ * 실기 과목·검정방법·합격기준: Q-Net 종목정보(2026-12-08 확인). 실제 시험은 CAD 작업형이고, PASSMATE 연습은 도면 읽기 복습이다 */
+function drawingGuide(input: { slug: string; jmCd: string; subject: string; time: string; field: "기계" | "토목"; task: string; introduction: string; notes?: string[] }): PracticalGuide {
+  return {
+    slug: input.slug,
+    title: `${input.slug} 실기 작업형 정리`,
+    shortTitle: input.slug,
+    description: `${input.slug} 실기(작업형, ${input.time}) '${input.subject}'의 시험 방식과 합격 기준을 Q-Net 종목정보 기준으로 정리하고, 도면 읽기 문제와 투상도 훈련을 제공합니다.`,
+    introduction: input.introduction,
+    examType: "작업형",
+    taskName: input.subject,
+    timeLimitSeconds: 1800,
+    checkedAt: "2026-12-08",
+    facts: [
+      { label: "실기 과목", value: input.subject, sourceIds: ["qnet-info"] },
+      { label: "시험 방식", value: "작업형", note: "컴퓨터·CAD로 도면을 그려 프린터로 출력", sourceIds: ["qnet-info"] },
+      { label: "시험 시간", value: input.time, sourceIds: ["qnet-info"] },
+      { label: "합격 기준", value: "100점 만점 60점 이상", sourceIds: ["qnet-info"] },
+    ],
+    zones: [],
+    steps: [{ title: "실기 작업", actions: [input.task] }],
+    numbers: [],
+    disqualifications: [],
+    examDay: [],
+    simulator: "drawing-read",
+    drawing: { field: input.field, task: input.task },
+    notes: input.notes,
+    sources: [{ id: "qnet-info", label: `Q-Net 종목정보 — ${input.slug} 시험정보`, href: `https://www.q-net.or.kr/crf005.do?id=crf00503&gSite=Q&gId=&jmCd=${input.jmCd}` }],
+  };
+}
+
+/* ---------- 연습 도구 하나를 쓰는 종목 ---------- */
+function toolGuideBase(input: { slug: string; subject: string; time: string; pass: string; method: string; methodNote?: string; introduction: string; steps?: PracticalStep[]; notes?: string[]; tool: PracticalTool; sources: PracticalSource[]; examType?: string }): PracticalGuide {
+  const examType = input.examType ?? "작업형";
+  return {
+    slug: input.slug,
+    title: `${input.slug} 실기 ${examType} 정리`,
+    shortTitle: input.slug,
+    description: `${input.slug} 실기(${examType}, ${input.time}) '${input.subject}'의 시험 방식과 합격 기준을 시행기관 안내 기준으로 정리하고, ${input.tool.title}을 제공합니다.`,
+    introduction: input.introduction,
+    examType,
+    taskName: input.subject,
+    timeLimitSeconds: input.tool.route === "written" ? 1800 : 0,
+    checkedAt: "2026-12-08",
+    facts: [
+      { label: "실기 과목", value: input.subject, sourceIds: [input.sources[0].id] },
+      { label: "시험 방식", value: input.method, note: input.methodNote, sourceIds: [input.sources[0].id] },
+      { label: "시험 시간", value: input.time, sourceIds: [input.sources[0].id] },
+      { label: "합격 기준", value: input.pass, sourceIds: [input.sources[0].id] },
+    ],
+    zones: [],
+    steps: input.steps ?? [],
+    numbers: [],
+    disqualifications: [],
+    examDay: [],
+    simulator: "tool-practice",
+    tool: input.tool,
+    notes: input.notes,
+    sources: input.sources,
+  };
+}
+
+/** Q-Net 종목정보(취득방법·출제경향, 2026-12-08 확인) 기반 작업형 종목 */
+function qnetToolGuide(input: { slug: string; jmCd: string; subject: string; time: string; introduction: string; equipment: string; steps: PracticalStep[]; tool: PracticalTool }): PracticalGuide {
+  return toolGuideBase({
+    ...input, method: "작업형", methodNote: `주요 장비: ${input.equipment}`, pass: "100점 만점 60점 이상",
+    sources: [{ id: "qnet-info", label: `Q-Net 종목정보 — ${input.slug} 시험정보`, href: `https://www.q-net.or.kr/crf005.do?id=crf00503&gSite=Q&gId=&jmCd=${input.jmCd}` }],
+    notes: ["과제 도면은 Q-Net 공개도면에서 확인하세요"],
+  });
+}
+
+/** 컴퓨터활용능력 (대한상공회의소 종목 안내, 2026-12-08 확인) */
+function korchamSheetGuide(grade: "1급" | "2급"): PracticalGuide {
+  const first = grade === "1급";
+  return toolGuideBase({
+    slug: `컴퓨터활용능력 ${grade}`,
+    subject: first ? "스프레드시트 실무 · 데이터베이스 실무" : "스프레드시트 실무",
+    time: first ? "90분 (과목별 45분)" : "40분",
+    method: "컴퓨터 작업형",
+    methodNote: "MS 오피스 LTSC 2021",
+    pass: first ? "100점 만점 70점 이상 (두 과목 모두)" : "100점 만점 70점 이상",
+    examType: "작업형",
+    introduction: first
+      ? "컴퓨터활용능력 1급 실기는 스프레드시트 실무(엑셀)와 데이터베이스 실무(액세스)를 과목별 45분씩 컴퓨터로 작업합니다. 두 과목 모두 70점 이상이어야 합격이고, 엑셀 계산작업에서는 여러 함수를 중첩한 수식을 직접 써야 해요."
+      : "컴퓨터활용능력 2급 실기는 스프레드시트 실무(엑셀)를 40분 동안 컴퓨터로 작업합니다. 70점 이상이면 합격이고, 계산작업에서는 조건 집계·찾기·반올림 같은 함수 수식을 직접 써야 해요.",
+    notes: ["윈도우 계산기와 메모장은 쓸 수 없어요", "실기는 필기 합격 후 2년 안에 응시할 수 있어요"],
+    tool: { route: "sheet", grade, title: "엑셀 함수 계산 연습", start: "함수 연습 시작", bullets: ["표를 보고 요구사항대로 수식을 써서 채점해요. 아래로 채우기까지 계산해 칸마다 맞는지 보여 줘요", first ? "INDEX·MATCH, 중첩 IF, 데이터베이스 함수 같은 1급 조합 문제가 들어 있어요" : "SUMIF·COUNTIF·VLOOKUP·ROUND 같은 2급 계산작업 함수를 연습해요", "실제 엑셀 화면 조작(서식·차트·매크로·피벗)은 연습할 수 없어요"] },
+    sources: [{ id: "korcham", label: "대한상공회의소 자격평가사업단 — 컴퓨터활용능력 종목소개", href: "https://license.korcham.net/co/examguide.do?mm=21&cd=0103" }],
+  });
 }
 
 export function findPracticalGuide(value: string) {

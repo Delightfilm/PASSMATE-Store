@@ -28,8 +28,8 @@ assert.equal(new Set(Array.from(practicalGuides,g=>g.slug)).size,practicalGuides
 for(const guide of practicalGuides){
   assert.equal(findPracticalGuide(encodeURIComponent(guide.slug))?.slug,guide.slug);
   const sourceIds=new Set(Array.from(guide.sources,s=>s.id));
-  // 국가기술자격은 Q-Net, 무대예술전문인은 시행기관인 국립극장 공식 자료만 근거로 쓴다
-  const official=guide.stage?/^https:\/\/www\.ntok\.go\.kr\/staff\//:/^https:\/\/www\.q-net\.or\.kr\//;
+  // 국가기술자격은 Q-Net, 무대예술전문인은 국립극장, 컴퓨터활용능력은 대한상공회의소, 전산회계는 한국세무사회 공식 자료만 근거로 쓴다
+  const official=guide.stage?/^https:\/\/www\.ntok\.go\.kr\/staff\//:guide.slug.startsWith('컴퓨터활용능력')?/^https:\/\/license\.korcham\.net\//:guide.slug.startsWith('전산회계')?/^https:\/\/license\.kacta\.or\.kr\//:/^https:\/\/www\.q-net\.or\.kr\//;
   for(const source of guide.sources) assert.match(source.href,official,'실기 근거는 시행기관 공식 자료만 사용합니다');
   for(const fact of guide.facts){ assert.ok(fact.sourceIds.length>0,`근거 없는 사실: ${fact.label}`); for(const id of fact.sourceIds) assert.ok(sourceIds.has(id),`없는 근거 ${id}`); }
   const ruleIds=guide.disqualifications.flatMap(g=>Array.from(g.rules,r=>r.id));
