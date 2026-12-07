@@ -51,7 +51,7 @@ assert.equal(pr.weighted,false,'배점 비공개면 합산하지 않는다'); as
 const data=loadAnalyticsTs('lib/practical/written-data.ts');
 const guides=loadAnalyticsTs('lib/practical-guides.ts',{URLSearchParams});
 const writtenGuides=guides.practicalGuides.filter(x=>x.simulator==='written-answer');
-assert.deepEqual(Array.from(writtenGuides,x=>x.slug).sort(),['가스기능사','가스산업기사','가스기사','가스기능장','산업안전기사','산업안전산업기사','건설안전기사','건설안전산업기사','방수산업기사','위험물기능사','전기기사','전기산업기사','정보처리기사'].sort());
+assert.deepEqual(Array.from(writtenGuides,x=>x.slug).sort(),['가스기능사','가스산업기사','가스기사','가스기능장','산업안전기사','산업안전산업기사','건설안전기사','건설안전산업기사','방수산업기사','위험물기능사','전기기사','전기산업기사','정보처리기사','초음파비파괴검사기능사','방사선비파괴검사기능사','자기비파괴검사기능사','침투비파괴검사기능사'].sort());
 const allIds=new Set();
 for(const guide of writtenGuides){
   const s=data.findWrittenSet(guide.slug);
@@ -60,7 +60,7 @@ for(const guide of writtenGuides){
   assert.equal(s.subject,guide.taskName,`${guide.slug}: 실기 과목명 불일치`);
   assert.ok(s.items.length>=10,`${guide.slug}: 문항이 너무 적습니다`);
   if(s.parts){
-    assert.equal(guide.examType,'복합형');
+    assert.equal(guide.examType,s.parts.length>1?'복합형':'작업형');
     assert.equal(s.parts.reduce((sum,p)=>sum+p.seconds,0),s.timeLimitSeconds,`${guide.slug}: 부분 시간 합 = 전체 시간`);
     const ids=new Set(Array.from(s.parts,p=>p.id));
     for(const item of s.items) assert.ok(ids.has(item.part),`${item.id}: 없는 부분 ${item.part}`);

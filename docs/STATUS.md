@@ -2,6 +2,19 @@
 
 > Last updated: **2026-12-07**
 
+### Practical tab / measurement & reading practice (M6) — 2026-12-07 (release in progress)
+
+- 정밀측정기능사: new noindex route `/cbt/정밀측정기능사/practical/measure/` with
+  generated drills (vernier 0.05/0.02, micrometer 0.01/0.001 with sleeve vernier,
+  dial gauge, hole centre distance, geometric deviation, cylinder-gauge comparison,
+  dovetail roller). Instrument drawings are computed from the answer; graded with
+  the Q-Net public problem recording rules (mm to 3 decimals, calculation steps
+  required — strict in exam mode: 9 items / 30 min). Tab shows the 8 official tasks.
+- 초음파·방사선·자기·침투비파괴검사기능사: 작업형 single-part sets (12 items each,
+  44 PASSMATE-drawn screens/films/test pieces) on the written-practice route, from
+  fact-checked manuscripts and Q-Net public problems (times 40/30/30/30 min).
+- Public problem files are kept outside the repo (reports/practical-measure-sources-20261207).
+
 ### Practical tab / seven more combined-exam subjects — 2026-12-07 (release in progress)
 
 - 가스산업기사, 가스기사, 가스기능장, 산업안전산업기사, 건설안전기사, 건설안전산업기사,

@@ -118,9 +118,12 @@ export function WrittenPractice({ set, backHref, initialMode, part, area, retryW
     nextStage();
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
-  const eyebrow = set.parts ? (mode === "exam" ? "실전 세트" : "실기 연습") : "필답형 답안 연습";
+  // 부분이 둘 이상인 복합형만 단계 표시·부분별 점수를 쓴다 (작업형 한 부분은 필답형처럼 한 번에)
+  const multi = (set.parts?.length ?? 0) > 1;
+  const single = set.parts?.length === 1 ? set.parts[0] : undefined;
+  const eyebrow = multi ? (mode === "exam" ? "실전 세트" : "실기 연습") : single ? `${single.name} 연습` : "필답형 답안 연습";
   const disclaimer = mode === "exam"
-    ? set.parts
+    ? multi
       ? ` 실제 시험 순서대로 ${stages.map((s) => `${s.name} ${clock(s.seconds)}`).join(" → ")}로 진행해요. 부분마다 제출하면 다음 부분으로 넘어가요.`
       : ` 실제 시험 시간 ${clock(set.timeLimitSeconds)} 안에 모두 풀고 제출하세요.`
     : " 문항마다 답을 쓰고 채점하기를 누르세요.";
@@ -130,7 +133,7 @@ export function WrittenPractice({ set, backHref, initialMode, part, area, retryW
       <Link className="esim-back" href={backHref} prefetch={false} aria-label="실기 탭으로 돌아가기">←</Link>
       <div className="esim-bar__title">
         <span className="esim-bar__eyebrow">{set.slug} 실기 · {eyebrow}</span>
-        <strong>{set.subject}{mode === "exam" && set.parts && !finished ? ` · ${current.name}` : partName ? ` · ${partName}` : ""}{area ? ` · ${area}` : ""}</strong>
+        <strong>{set.subject}{mode === "exam" && multi && !finished ? ` · ${current.name}` : partName ? ` · ${partName}` : ""}{area ? ` · ${area}` : ""}</strong>
       </div>
       <div className="wsim-status" aria-live="polite">
         {mode === "exam" && !finished && <span className={`wsim-timer${remaining <= 300 ? " is-low" : ""}`} aria-label="남은 시간">⏱ {clock(remaining)}</span>}
@@ -142,12 +145,12 @@ export function WrittenPractice({ set, backHref, initialMode, part, area, retryW
       </div>
     </header>
 
-    {mode === "exam" && set.parts && !finished && <ol className="wsim-stages" aria-label="실전 진행">{stages.map((s, i) => <li key={s.id} className={i === stage ? "is-current" : i < stage ? "is-done" : ""}><b>{i < stage ? "✓" : i + 1}</b> {s.name} <small>{clock(s.seconds)}{s.points ? ` · ${s.points}점` : ""}</small></li>)}</ol>}
+    {mode === "exam" && multi && !finished && <ol className="wsim-stages" aria-label="실전 진행">{stages.map((s, i) => <li key={s.id} className={i === stage ? "is-current" : i < stage ? "is-done" : ""}><b>{i < stage ? "✓" : i + 1}</b> {s.name} <small>{clock(s.seconds)}{s.points ? ` · ${s.points}점` : ""}</small></li>)}</ol>}
     <p className="wsim-disclaimer">PASSMATE가 출제기준 범위에서 새로 만든 연습 문제예요. 실제 시험의 문항 수·배점·채점과 다를 수 있어요.{disclaimer}</p>
     {notice && <p className="wsim-notice">{notice}</p>}
 
     {mode === "exam" && finished && <ResultPanel graded={graded} items={items} />}
-    {mode === "practice" && checked.size > 0 && <div className="wsim-score" aria-live="polite">채점한 {checked.size}문항 <b>{checkedSimple.score}/{checkedSimple.max}점</b>{set.parts
+    {mode === "practice" && checked.size > 0 && <div className="wsim-score" aria-live="polite">채점한 {checked.size}문항 <b>{checkedSimple.score}/{checkedSimple.max}점</b>{multi
       ? checkedGraded.parts.map((p) => <span key={p.id}> · {p.name} <b className={p.result.pass ? "is-good" : "is-bad"}>{p.result.percent}점</b></span>)
       : <> · 100점 환산 <b className={checkedSimple.pass ? "is-good" : "is-bad"}>{checkedSimple.percent}점</b></>}</div>}
 
