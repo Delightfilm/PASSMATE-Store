@@ -25,12 +25,15 @@ import { stageLighting1Set } from "./written/stage-lighting-1";
 import { stageMachinery3Set } from "./written/stage-machinery-3";
 import { stageMachinery2Set } from "./written/stage-machinery-2";
 import { stageMachinery1Set } from "./written/stage-machinery-1";
+import { bakeConfectionerySet } from "./written/bake-confectionery";
+import { bakeBreadSet } from "./written/bake-bread";
 
 /** 필답형 답안 연습 문항 세트. 연습 화면과 실기 탭(동적 로딩)에서만 불러온다 (종목 slug 기준) */
 export const WRITTEN_SETS: WrittenSet[] = [electricEngineerSet, electricIndustrialSet, hazmatCraftsmanSet, infoProcessingSet, gasCraftsmanSet, industrialSafetySet,
   gasIndustrialSet, gasEngineerSet, gasMasterSet, industrialSafetyIndustrialSet, constructionSafetySet, constructionSafetyIndustrialSet, waterproofingIndustrialSet,
   utCraftsmanSet, rtCraftsmanSet, mtCraftsmanSet, ptCraftsmanSet,
-  stageAudio3Set, stageAudio2Set, stageAudio1Set, stageLighting3Set, stageLighting2Set, stageLighting1Set, stageMachinery3Set, stageMachinery2Set, stageMachinery1Set];
+  stageAudio3Set, stageAudio2Set, stageAudio1Set, stageLighting3Set, stageLighting2Set, stageLighting1Set, stageMachinery3Set, stageMachinery2Set, stageMachinery1Set,
+  bakeConfectionerySet, bakeBreadSet];
 
 export function findWrittenSet(slug: string) {
   return WRITTEN_SETS.find((set) => set.slug === slug);

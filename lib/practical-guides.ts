@@ -27,14 +27,22 @@ export type PracticalGuide = {
   examDay: string[];
   sources: PracticalSource[];
   /** 화면 연습 도구: 지게차 코스 시뮬레이션, 전기기능사 결선 연습, 필답형 답안 연습 */
-  simulator?: "forklift-course" | "electric-wiring" | "written-answer" | "precision-measure" | "stage-practice";
+  simulator?: "forklift-course" | "electric-wiring" | "written-answer" | "precision-measure" | "stage-practice" | "bake-process";
   /** 이 종목 안내를 공식 자료와 대조한 날 (없으면 practicalGuideCheckedAt) */
   checkedAt?: string;
   /** 종목정보 '출제경향'에서 확인한 안내 (PASSMATE 문장) */
   notes?: string[];
   /** 무대예술전문인(국립극장) 종목: 출제기준·공지 장비·응시 후기에서 알려진 형태 */
   stage?: StageInfo;
+  /** 제과·제빵기능사: 공개과제 표와 배합 계산 연습을 보여 줄 분야 */
+  bake?: { field: "제과" | "제빵" };
 };
+
+/** 실기 탭에서 문항 세트(필답형 답안 연습 화면)를 쓰는 연습 도구 */
+export const WRITTEN_SET_SIMULATORS = ["written-answer", "stage-practice", "bake-process"] as const;
+export function usesWrittenSet(guide: Pick<PracticalGuide, "simulator">) {
+  return (WRITTEN_SET_SIMULATORS as readonly string[]).includes(guide.simulator ?? "");
+}
 
 export type StageField = "무대음향" | "무대조명" | "무대기계";
 export type StageInfo = {
@@ -498,6 +506,32 @@ export const practicalGuides: PracticalGuide[] = [
     introduction: "침투비파괴검사기능사 실기는 작업형으로, 지급된 시험편을 VC-S(염색 침투액·용제 제거·속건식 현상) 방법으로 탐상하고 지시의 위치와 분류를 답안지에 기록합니다.",
     notes: ["다른 탐상 방법을 쓰거나 정해진 작업 순서를 바꾸면 실격이에요", "Q-Net 종목정보의 검정방법은 작업형(30~60분 정도, 100점)이에요"],
   }),
+  ...writtenGuide({
+    slug: "소방설비기사(기계분야)", jmCd: "1900", checkedAt: "2026-12-08", subject: "소방기계시설 설계 및 시공실무", time: "3시간", seconds: 10800,
+    introduction: "소방설비기사(기계분야) 실기는 '소방기계시설 설계 및 시공실무'를 필답형으로 치릅니다. 스프링클러·옥내소화전 같은 수계 설비의 수원·펌프·배관 계산과 화재안전기술기준의 설치 기준을 풀이 과정까지 써서 답해요.",
+    notes: ["화재안전기술기준(NFTC)과 관계 법령은 시험일 기준 최근 고시된 내용으로 준비해야 해요"],
+  }),
+  ...writtenGuide({
+    slug: "소방설비기사(전기분야)", jmCd: "1910", checkedAt: "2026-12-08", subject: "소방전기시설 설계 및 시공실무", time: "3시간", seconds: 10800,
+    introduction: "소방설비기사(전기분야) 실기는 '소방전기시설 설계 및 시공실무'를 필답형으로 치릅니다. 자동화재탐지설비·비상방송·유도등의 설치 기준, 감지기 수와 경계구역, 전선·전압강하 계산과 시퀀스 회로를 써서 답해요.",
+    notes: ["화재안전기술기준(NFTC)과 관계 법령은 시험일 기준 최근 고시된 내용으로 준비해야 해요"],
+  }),
+  ...writtenGuide({
+    slug: "건축기사", jmCd: "1630", checkedAt: "2026-12-08", subject: "건축시공 실무", time: "3시간", seconds: 10800,
+    introduction: "건축기사 실기는 '건축시공 실무'를 필답형으로 치릅니다. 공정표 작성과 공기 단축, 적산(물량 산출), 구조 계산, 시공·재료 용어를 풀이 과정까지 써서 답해요.",
+  }),
+  ...writtenGuide({
+    slug: "토목기사", jmCd: "1250", checkedAt: "2026-12-08", subject: "토목설계 및 시공 실무", time: "3시간", seconds: 10800,
+    introduction: "토목기사 실기는 '토목설계 및 시공 실무'를 필답형으로 치릅니다. 토질·기초 계산, 토공량과 공정 관리, 콘크리트·포장·교량 시공과 품질관리를 풀이 과정까지 써서 답해요.",
+  }),
+  ...writtenGuide({
+    slug: "산업위생관리기사", jmCd: "1472", checkedAt: "2026-12-08", subject: "작업환경관리 실무", time: "3시간", seconds: 10800,
+    introduction: "산업위생관리기사 실기는 '작업환경관리 실무'를 필답형으로 치릅니다. 유해물질 농도와 노출기준 계산, 소음·환기 계산, 국소배기장치 설계와 보호구, 관련 법령을 풀이 과정까지 써서 답해요.",
+  }),
+  ...writtenGuide({
+    slug: "공조냉동기계기사", jmCd: "1730", checkedAt: "2026-12-08", subject: "냉동 및 냉난방설계", time: "3시간", seconds: 10800,
+    introduction: "공조냉동기계기사 실기는 '냉동 및 냉난방설계'를 필답형으로 치릅니다. 냉동 사이클과 성적계수, 습공기 선도와 냉난방 부하, 덕트·배관 설계 계산을 풀이 과정까지 써서 답해요.",
+  }),
   {
     // 근거 사본과 대조 기록: 외곽 reports/practical-measure-sources-20261207/
     slug: "정밀측정기능사",
@@ -547,12 +581,14 @@ export const practicalGuides: PracticalGuide[] = [
       { id: "qnet-info", label: "Q-Net 종목정보 — 정밀측정기능사 시험정보", href: "https://www.q-net.or.kr/crf005.do?id=crf00503&gSite=Q&gId=&jmCd=6120" },
     ],
   },
+  bakeGuide("제과"),
+  bakeGuide("제빵"),
   ...(["무대음향", "무대조명", "무대기계"] as const).flatMap((field) => ([3, 2, 1] as const).map((grade) => stageGuide(field, grade))),
 ];
 
 
 /** 필답형 실기 종목 안내: Q-Net 종목정보 '취득방법'의 실기 과목·검정방법·합격기준 */
-function writtenGuide(input: { slug: string; jmCd: string; subject: string; time: string; seconds: number; introduction: string; notes?: string[]; combined?: { method: string; split?: string }; work?: { note: string; artlSeq: string; publishedAt: string } }): PracticalGuide[] {
+function writtenGuide(input: { slug: string; jmCd: string; subject: string; time: string; seconds: number; introduction: string; checkedAt?: string; notes?: string[]; combined?: { method: string; split?: string }; work?: { note: string; artlSeq: string; publishedAt: string } }): PracticalGuide[] {
   const examType = input.combined ? "복합형" : input.work ? "작업형" : "필답형";
   return [{
     slug: input.slug,
@@ -579,13 +615,73 @@ function writtenGuide(input: { slug: string; jmCd: string; subject: string; time
     disqualifications: [],
     examDay: [],
     simulator: "written-answer",
-    checkedAt: "2026-12-04",
+    checkedAt: input.checkedAt ?? "2026-12-04",
     notes: input.notes,
     sources: [
       { id: "qnet-info", label: `Q-Net 종목정보 — ${input.slug} 시험정보`, href: `https://www.q-net.or.kr/crf005.do?id=crf00503&gSite=Q&gId=&jmCd=${input.jmCd}` },
       ...(input.work ? [{ id: "qnet-open", label: `Q-Net 공개문제 자료실 — [공개문제] ${input.slug}`, href: `https://www.q-net.or.kr/cst006.do?artlSeq=${input.work.artlSeq}&brdId=Q006&gSite=Q&id=cst00602`, publishedAt: input.work.publishedAt }] : []),
     ],
   }];
+}
+/* ---------- 제과기능사·제빵기능사 ----------
+ * 근거 사본과 대조 기록: 외곽 reports/practical-bake-sources-20261208/
+ * 실기 과목·검정방법·합격기준: Q-Net 종목정보 · 과제·시간·실격 기준: 2026년도 공개문제(문제지 원문은 복제하지 않는다) */
+function bakeGuide(field: "제과" | "제빵"): PracticalGuide {
+  const slug = `${field}기능사`;
+  const bread = field === "제빵";
+  return {
+    slug,
+    title: `${slug} 실기 작업형 정리`,
+    shortTitle: slug,
+    description: `${slug} 실기(작업형) 2026년 공개과제 20개의 시험시간·반죽법·반죽온도와 실격 기준을 Q-Net 공개문제 기준으로 정리하고, 공정 확인 문제와 배합·온도 계산 연습을 제공합니다.`,
+    introduction: `${slug} 실기는 '${field} 실무'를 작업형으로 치릅니다. 공개된 20개 과제 가운데 시험장에서 정해 준 과제를 계량부터 ${bread ? "반죽·발효·성형·굽기" : "반죽·성형·굽기"}까지 시간 안에 만들어 제출해요. 반죽법과 반죽온도, 분할·성형 수량을 지키지 않으면 크게 감점되거나 실격이에요.`,
+    examType: "작업형",
+    taskName: `${field} 실무`,
+    timeLimitSeconds: 1800,
+    checkedAt: "2026-12-08",
+    facts: [
+      { label: "실기 과목", value: `${field} 실무`, sourceIds: ["qnet-info"] },
+      { label: "시험 방식", value: "작업형", note: "2026년 공개과제 20개, 배점은 제조공정 55점 + 제품평가 45점", sourceIds: ["qnet-info", "qnet-open"] },
+      { label: "시험 시간", value: bread ? "과제별 2시간 30분~3시간 40분" : "과제별 1시간 30분~2시간 30분", note: "Q-Net 종목정보: 2~4시간 정도", sourceIds: ["qnet-open", "qnet-info"] },
+      { label: "합격 기준", value: "100점 만점 60점 이상", sourceIds: ["qnet-info"] },
+    ],
+    zones: [],
+    steps: [
+      { title: "계량", actions: ["배합표의 재료를 과제마다 정해진 시간(재료당 약 1분) 안에 계량해 재료별로 진열해요", "감독위원이 계량을 확인해요. 늦거나 틀리면 추가 시간 없이 제조 시간에서 다시 맞춰요"] },
+      { title: "제조", actions: [bread ? "지정된 반죽법(스트레이트법·비상스트레이트법)과 표준 반죽온도를 지켜 반죽해요" : "지정된 반죽법(크림법·공립법·별립법·시퐁법 등)과 표준 반죽온도를 지켜 반죽해요", "요구사항의 분할 무게·개수와 모양대로 성형·팬닝하고 구워요"] },
+      { title: "제출·정리", actions: ["제출 수량에 맞춰 만들고, 남은 반죽은 감독위원 확인 뒤 따로 제출해요", "작업대와 기구를 정리정돈해요"] },
+    ],
+    numbers: [
+      { value: "55 + 45", meaning: "제조공정 55점 + 제품평가 45점" },
+      { value: "10점", meaning: "지정 수량보다 많이 만들었을 때 총점에서 감점 ('○개 이상' 과제는 제외)" },
+      { value: "0점 + 10점", meaning: "반죽 제조법을 어기면 반죽 제조 항목 0점, 총점에서 10점 추가 감점" },
+    ],
+    disqualifications: [
+      { id: "general", title: "실격 (채점 대상에서 제외)", rules: [
+        { id: "give-up", text: "시험 도중 스스로 포기 의사를 밝힘" },
+        { id: "uniform", text: "위생복 상의·하의(또는 앞치마)·위생모·마스크 중 하나라도 착용하지 않음 (평상복 상의·일반 모자 포함)" },
+        { id: "time", text: "시험시간 안에 제품을 제출하지 못함" },
+        { id: "count", text: "수량이 모자라거나 모양을 지키지 않음 (모양별 수량을 어겨도 수량 미달)" },
+        { id: "burnt", text: "상품성이 없을 만큼 타거나 익지 않음" },
+        { id: "material", text: "지급된 재료 이외의 재료를 사용함" },
+        { id: "danger", text: "시설·장비 조작이나 재료 취급이 미숙해 위해를 일으킬 것으로 감독위원 전원이 판단함" },
+      ] },
+    ],
+    examDay: [
+      "위생복 상의는 전체 흰색, 팔꿈치가 덮이는 길이 이상이어야 하고 금속 배지·핀은 달 수 없어요",
+      "하의는 흰색 위생복 긴바지 또는 발목 길이 긴바지 + 무릎 아래까지 덮는 흰색 앞치마예요",
+      "위생모는 머리카락이 보이지 않는 흰색 제과점용이어야 해요. 망사형·두건형은 안 돼요",
+      "반지·시계·귀걸이 같은 장신구는 모두 빼요. 미끄럽거나 발등이 드러나는 신발은 안 돼요",
+      "문제지와 수험자 인적사항은 검은색 필기구로만 써요",
+    ],
+    simulator: "bake-process",
+    bake: { field },
+    notes: ["시험장 팬의 크기나 개수가 공개문제와 다르면 감독위원이 수량을 따로 정해 줘요. 정해 준 수량을 지켜야 해요"],
+    sources: [
+      { id: "qnet-info", label: `Q-Net 종목정보 — ${slug} 시험정보`, href: `https://www.q-net.or.kr/crf005.do?id=crf00503&gSite=Q&gId=&jmCd=${bread ? "7893" : "7892"}` },
+      { id: "qnet-open", label: `Q-Net 공개문제 자료실 — [공개문제]${slug}(2026년도)`, href: `https://www.q-net.or.kr/cst006.do?artlSeq=${bread ? "5250955" : "5250954"}&brdId=Q006&gSite=Q&id=cst00602`, publishedAt: "2026-07-10" },
+    ],
+  };
 }
 
 export function findPracticalGuide(value: string) {

@@ -32,7 +32,7 @@ function writeRun(slug: string, run: WrittenRun) {
 /** 필답형·복합형 실기 답안 연습 화면: 연습(문항마다 바로 채점) · 실전(실제 시험 순서·시간, 부분별 제출 후 채점) */
 export function WrittenPractice({ set, backHref, initialMode, part, area, retryWrong, label }: Props) {
   const mode = initialMode;
-  const stages: WrittenPart[] = useMemo(() => set.parts ?? [{ id: "written", name: "필답형", seconds: set.timeLimitSeconds, points: 100 }], [set]);
+  const stages: WrittenPart[] = useMemo(() => set.parts ?? [{ id: "written", name: set.drill ? "복습" : "필답형", seconds: set.timeLimitSeconds, points: 100 }], [set]);
   const partName = part ? stages.find((s) => s.id === part)?.name : undefined;
   const [items, setItems] = useState<WrittenItem[]>(() => set.items.filter((item) => (!part || partOf(item) === part) && (!area || item.area === area)));
   const [notice, setNotice] = useState<string | null>(null);
@@ -130,7 +130,7 @@ export function WrittenPractice({ set, backHref, initialMode, part, area, retryW
   const disclaimer = mode === "exam"
     ? multi
       ? ` 실제 시험 순서대로 ${stages.map((s) => `${s.name} ${clock(s.seconds)}`).join(" → ")}로 진행해요. 부분마다 제출하면 다음 부분으로 넘어가요.`
-      : ` 실제 시험 시간 ${clock(set.timeLimitSeconds)} 안에 모두 풀고 제출하세요.`
+      : set.drill ? ` 제한 시간 ${clock(set.timeLimitSeconds)} 안에 모두 풀고 제출하세요. 실제 시험은 직접 만드는 작업형이에요.` : ` 실제 시험 시간 ${clock(set.timeLimitSeconds)} 안에 모두 풀고 제출하세요.`
     : " 문항마다 답을 쓰고 채점하기를 누르세요.";
 
   return <div className="wsim">

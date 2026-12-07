@@ -707,6 +707,30 @@ export const WRITTEN_SUMMARY: Record<string, WrittenSummary> = {
       }
     ]
   },
+  "제과기능사": {
+    "count": 20,
+    "calc": 4,
+    "areas": [
+      "반죽법·반죽온도",
+      "시간·계량",
+      "성형·팬닝·제출",
+      "실격·감점",
+      "배합·온도 계산"
+    ],
+    "timeLimitSeconds": 1800
+  },
+  "제빵기능사": {
+    "count": 20,
+    "calc": 5,
+    "areas": [
+      "반죽법·반죽온도",
+      "시간·계량",
+      "성형·팬닝·제출",
+      "실격·감점",
+      "배합·온도 계산"
+    ],
+    "timeLimitSeconds": 1800
+  },
   "무대음향-3급": {
     "count": 17,
     "calc": 3,
