@@ -47,13 +47,32 @@ const openSet={...weightedSet,parts:[{id:'written',name:'필답형',seconds:1},{
 pr=g.gradeParts(openSet,[pw,pv],{p1:[{value:'A'}],p2:[{value:'B'}]});
 assert.equal(pr.weighted,false,'배점 비공개면 합산하지 않는다'); assert.equal(pr.total,null);
 
+const ch={kind:'choice',label:'',options:['a','b','c','d'],answer:[1]};
+assert.equal(g.gradeBlank(ch,{value:'1'},10).score,10);
+assert.equal(g.gradeBlank(ch,{value:'2'},10).score,0);
+assert.equal(g.gradeBlank(ch,{value:'1,2'},10).score,0,'한 개 고르기에 여러 개를 고르면 오답');
+const mch={kind:'choice',label:'',options:['a','b','c','d'],answer:[0,2],multi:true};
+assert.equal(g.gradeBlank(mch,{value:'0,2'},10).score,10);
+assert.equal(g.gradeBlank(mch,{value:'0'},10).score,5,'하나만 맞히면 절반');
+assert.equal(g.gradeBlank(mch,{value:'0,1'},10).score,0,'맞힌 수 − 잘못 고른 수');
+assert.equal(g.gradeBlank(mch,{value:'0,1,2'},10).score,5);
+assert.equal(g.blankAnswerText(mch),'a, c');
+assert.equal(JSON.stringify(g.parseChoice('')),'[]','빈 답은 아무것도 고르지 않은 것');
+assert.equal(JSON.stringify(g.parseChoice('2, x,2,0')),'[2,0]');
+
 // ---------- 문항 데이터 계약 ----------
 const data=loadAnalyticsTs('lib/practical/written-data.ts');
 const guides=loadAnalyticsTs('lib/practical-guides.ts',{URLSearchParams});
-const writtenGuides=guides.practicalGuides.filter(x=>x.simulator==='written-answer');
-assert.deepEqual(Array.from(writtenGuides,x=>x.slug).sort(),['가스기능사','가스산업기사','가스기사','가스기능장','산업안전기사','산업안전산업기사','건설안전기사','건설안전산업기사','방수산업기사','위험물기능사','전기기사','전기산업기사','정보처리기사','초음파비파괴검사기능사','방사선비파괴검사기능사','자기비파괴검사기능사','침투비파괴검사기능사'].sort());
+const writtenGuides=guides.practicalGuides.filter(x=>x.simulator==='written-answer'||x.simulator==='stage-practice');
+const stageSlugs=['무대음향','무대조명','무대기계'].flatMap(f=>[1,2,3].map(n=>`${f}-${n}급`));
+assert.deepEqual(Array.from(writtenGuides,x=>x.slug).sort(),['가스기능사','가스산업기사','가스기사','가스기능장','산업안전기사','산업안전산업기사','건설안전기사','건설안전산업기사','방수산업기사','위험물기능사','전기기사','전기산업기사','정보처리기사','초음파비파괴검사기능사','방사선비파괴검사기능사','자기비파괴검사기능사','침투비파괴검사기능사',...stageSlugs].sort());
+const FX=new Set(['peak','hpf','lpf','reverb','delay','pingpong','chorus','flanger','phaser','tremolo','vibrato','autopan','wah','haas','doppler','clip','hum','buzz','hiss','dropout','pop','feedback','comb','polarity','gate','woofer','driver']);
+const SOURCES=new Set(['sine','pink','music','drums','pluck']);
 const allIds=new Set();
+// 작성 중 확인용: WRITTEN_ONLY=무대조명-3급,무대조명-2급 처럼 일부 종목만 검사한다 (요약 파일 검사도 건너뜀)
+const ONLY=process.env.WRITTEN_ONLY?process.env.WRITTEN_ONLY.split(',').map(x=>x.trim()):null;
 for(const guide of writtenGuides){
+  if(ONLY&&!ONLY.includes(guide.slug)) continue;
   const s=data.findWrittenSet(guide.slug);
   assert.ok(s,`${guide.slug}: 문항 세트가 없습니다`);
   assert.equal(s.timeLimitSeconds,guide.timeLimitSeconds,`${guide.slug}: 실전 시간은 공식 시험 시간과 같아야 합니다`);
@@ -68,7 +87,11 @@ for(const guide of writtenGuides){
     const pts=s.parts.map(p=>p.points); assert.ok(pts.every(x=>x===undefined)||pts.reduce((a,b)=>a+b,0)===100,`${guide.slug}: 공식 배점 합 100`);
   } else assert.equal(s.items.reduce((sum,i)=>sum+i.points,0),100,`${guide.slug}: 배점 합은 100`);
   assert.deepEqual(Array.from(guide.facts,f=>f.label),['실기 과목','시험 방식','시험 시간','합격 기준']);
-  assert.match(guide.sources[0].href,/^https:\/\/www\.q-net\.or\.kr\/crf005\.do\?id=crf00503&gSite=Q&gId=&jmCd=\d{4}$/);
+  if(guide.simulator==='stage-practice'){
+    assert.ok(guide.stage&&guide.slug===`${guide.stage.field}-${guide.stage.grade}급`,`${guide.slug}: 무대 종목 정보`);
+    assert.ok(guide.sources.every(x=>x.href.startsWith('https://www.ntok.go.kr/staff/')),`${guide.slug}: 국립극장 자료만 근거로 씁니다`);
+    assert.ok(guide.stage.criteria.length>=6,`${guide.slug}: 출제기준`);
+  } else assert.match(guide.sources[0].href,/^https:\/\/www\.q-net\.or\.kr\/crf005\.do\?id=crf00503&gSite=Q&gId=&jmCd=\d{4}$/);
   for(const item of s.items){
     assert.ok(!allIds.has(item.id),`중복 id ${item.id}`); allIds.add(item.id);
     assert.ok(item.prompt.trim().length>=10,`${item.id}: 문제 본문`);
@@ -83,8 +106,26 @@ for(const guide of writtenGuides){
       assert.ok(item.scene.alt.trim().length>=10,`${item.id}: 장면 대체 텍스트`);
     }
     assert.doesNotMatch(item.prompt+item.explanation,/기출|\d{4}년\s*\d회/,`${item.id}: 기출 회차를 표시하지 않습니다`);
+    if(item.audio){
+      assert.equal(guide.stage?.field,'무대음향',`${item.id}: 소리 문항은 무대음향 종목만`);
+      assert.ok(item.audio.clips.length>=1&&item.audio.clips.length<=3,`${item.id}: 소리 1~3개`);
+      for(const c of item.audio.clips){
+        assert.ok(c.label.trim(),`${item.id}: 소리 이름`); assert.ok(SOURCES.has(c.source.type),`${item.id}: 원음 종류 ${c.source.type}`);
+        if(c.source.type==='sine') assert.ok(c.source.freq>=20&&c.source.freq<=20000,`${item.id}: 사인파 주파수`);
+        for(const f of c.fx??[]){ assert.ok(FX.has(f.type),`${item.id}: 효과 종류 ${f.type}`); if('freq' in f) assert.ok(f.freq>=20&&f.freq<=20000,`${item.id}: 효과 주파수`); if(f.type==='peak') assert.ok(Math.abs(f.gain)<=15,`${item.id}: 부스트는 15 dB 이하 (청력 보호)`); }
+      }
+      assert.ok(item.blanks.some(b=>b.kind==='choice'),`${item.id}: 소리 문항은 보기 고르기로 답합니다`);
+    }
     for(const b of item.blanks){
-      assert.ok(['number','text','list','self','spot'].includes(b.kind),`${item.id}: 칸 종류`);
+      assert.ok(['number','text','list','self','spot','choice'].includes(b.kind),`${item.id}: 칸 종류`);
+      if(b.kind==='choice'){
+        assert.ok(b.options.length>=2&&b.options.every(o=>o.trim()),`${item.id}: 보기`);
+        assert.equal(new Set(b.options).size,b.options.length,`${item.id}: 보기 중복`);
+        assert.ok(b.answer.length>=1&&b.answer.every(i=>Number.isInteger(i)&&i>=0&&i<b.options.length),`${item.id}: 정답 보기 번호`);
+        assert.equal(new Set(b.answer).size,b.answer.length,`${item.id}: 정답 중복`);
+        if(!b.multi) assert.equal(b.answer.length,1,`${item.id}: 한 개 고르기의 정답은 하나`);
+        assert.equal(g.gradeBlank(b,{value:b.answer.join(',')},10).score,10,`${item.id}: 정답 보기가 스스로 맞아야 합니다`);
+      }
       if(b.kind==='number'){ assert.ok(Number.isFinite(b.answer),`${item.id}: 숫자 정답`); assert.ok((b.tolerance??0.01)<=0.02,`${item.id}: 허용 오차는 2% 이하`); assert.ok(g.numberMatches(b,String(b.answer)),`${item.id}: 정답이 스스로 맞아야 합니다`); }
       if(b.kind==='text'){ assert.ok(b.accept.length>0&&b.accept.every(a=>g.normalizeText(a).length>0),`${item.id}: 정답 표현`); assert.ok(g.textMatches(b.accept,b.accept[0])); }
       if(b.kind==='list'){ assert.ok(b.count>0&&b.options.length>=b.count,`${item.id}: 목록 정답 수`); assert.equal(g.listMatches(b,Array.from(b.options.slice(0,b.count),o=>o[0]).join('\n')),b.count,`${item.id}: 목록 정답이 스스로 맞아야 합니다`);
@@ -110,10 +151,13 @@ export const WRITTEN_SUMMARY: Record<string, WrittenSummary> = ${JSON.stringify(
 `);
 }
 const summary=loadAnalyticsTs('lib/practical/written-summary.ts');
-for(const guide of writtenGuides) assert.deepEqual(JSON.parse(JSON.stringify(summary.WRITTEN_SUMMARY[guide.slug])),JSON.parse(JSON.stringify(data.writtenSummary(guide.slug))),`${guide.slug}: written-summary.ts를 다시 만드세요 (node scripts/test-written-practice.mjs --write-summary)`);
+if(!ONLY) for(const guide of writtenGuides) assert.deepEqual(JSON.parse(JSON.stringify(summary.WRITTEN_SUMMARY[guide.slug])),JSON.parse(JSON.stringify(data.writtenSummary(guide.slug))),`${guide.slug}: written-summary.ts를 다시 만드세요 (node scripts/test-written-practice.mjs --write-summary)`);
 
 // ---------- 화면 ----------
-for(const file of ['app/cbt/[certSlug]/practical/written/page.tsx','components/practical/written-practice.tsx','components/practical/written-practical-tab.tsx','app/practical-written.css']) assert.ok(exists(file),`누락: ${file}`);
+for(const file of ['app/cbt/[certSlug]/practical/written/page.tsx','components/practical/written-practice.tsx','components/practical/written-practical-tab.tsx','app/practical-written.css','components/practical/stage-practical-tab.tsx','components/practical/listen-practice.tsx','components/practical/audio-clips.tsx','app/cbt/[certSlug]/practical/listen/page.tsx']) assert.ok(exists(file),`누락: ${file}`);
+assert.match(read('app/cbt/[certSlug]/practical/listen/page.tsx'),/robots: \{ index: false, follow: false \}/,'청음 훈련 화면은 검색 제외');
+for(const file of ['components/practical/stage-practical-tab.tsx']){ const src=read(file); assert.doesNotMatch(src,/written-data|stage-audio|listen-drill/,`${file}: CBT 페이지 번들에 문항·소리 합성 코드를 넣지 않습니다`); }
+assert.doesNotMatch(read('components/practical/audio-clips.tsx'),/^import (?!type ).*stage-audio";$/m,'소리 합성 코드는 재생할 때 불러옵니다 (type import만 허용)');
 const page=read('app/cbt/[certSlug]/practical/written/page.tsx');
 assert.match(page,/robots: \{ index: false, follow: false \}/,'연습 화면은 검색 제외');
 assert.match(page,/basis: ""/,'내부 근거 기록은 화면으로 보내지 않습니다');
@@ -121,7 +165,7 @@ assert.match(read('app/layout.tsx'),/import "\.\/practical-written\.css";/);
 const tab=read('components/practical/written-practical-tab.tsx');
 assert.doesNotMatch(tab,/import\(?["']@\/lib\/practical\/written-data["']\)?|from "@\/lib\/practical\/written-data"/,'실기 탭은 문항 데이터를 불러오지 않습니다 (CBT 페이지 번들)');
 assert.doesNotMatch(read('components/practical/practical-tab.tsx'),/written-data/);
-for(const file of ['components/practical/written-practice.tsx','components/practical/written-practical-tab.tsx']){
+for(const file of ['components/practical/written-practice.tsx','components/practical/written-practical-tab.tsx','components/practical/stage-practical-tab.tsx','components/practical/listen-practice.tsx']){
   const src=read(file);
   assert.equal((src.match(/localStorage/g)||[]).length,(src.match(/try \{/g)||[]).length,`${file}: localStorage 접근마다 try가 필요합니다`);
 }

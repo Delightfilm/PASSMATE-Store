@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic";
 
 export default async function PracticalWrittenPage({ params, searchParams }: Props) {
   const guide = findPracticalGuide((await params).certSlug);
-  if (!guide || guide.simulator !== "written-answer") notFound();
+  if (!guide || (guide.simulator !== "written-answer" && guide.simulator !== "stage-practice")) notFound();
   const set = findWrittenSet(guide.slug);
   if (!set) notFound();
   const query = await searchParams;
@@ -24,5 +24,5 @@ export default async function PracticalWrittenPage({ params, searchParams }: Pro
   const retryWrong = mode === "practice" && query.retry === "wrong";
   // 내부 근거 기록(basis)은 화면 데이터로 보내지 않는다
   const publicSet = { ...set, items: set.items.map((item) => ({ ...item, basis: "" })) };
-  return <div className="esim-page wsim-page"><WrittenPractice key={`${mode}-${part ?? ""}-${area ?? ""}-${retryWrong}`} set={publicSet}backHref={practicalTabHref(guide.slug)} initialMode={mode} part={part} area={area} retryWrong={retryWrong} /></div>;
+  return <div className="esim-page wsim-page"><WrittenPractice key={`${mode}-${part ?? ""}-${area ?? ""}-${retryWrong}`} set={publicSet}backHref={practicalTabHref(guide.slug)} initialMode={mode} part={part} area={area} retryWrong={retryWrong} label={guide.simulator === "stage-practice" ? (mode === "exam" ? "실전 연습" : "실기 연습") : undefined} /></div>;
 }

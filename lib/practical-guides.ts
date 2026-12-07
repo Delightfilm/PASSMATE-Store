@@ -27,11 +27,25 @@ export type PracticalGuide = {
   examDay: string[];
   sources: PracticalSource[];
   /** 화면 연습 도구: 지게차 코스 시뮬레이션, 전기기능사 결선 연습, 필답형 답안 연습 */
-  simulator?: "forklift-course" | "electric-wiring" | "written-answer" | "precision-measure";
+  simulator?: "forklift-course" | "electric-wiring" | "written-answer" | "precision-measure" | "stage-practice";
   /** 이 종목 안내를 공식 자료와 대조한 날 (없으면 practicalGuideCheckedAt) */
   checkedAt?: string;
   /** 종목정보 '출제경향'에서 확인한 안내 (PASSMATE 문장) */
   notes?: string[];
+  /** 무대예술전문인(국립극장) 종목: 출제기준·공지 장비·응시 후기에서 알려진 형태 */
+  stage?: StageInfo;
+};
+
+export type StageField = "무대음향" | "무대조명" | "무대기계";
+export type StageInfo = {
+  field: StageField;
+  grade: 1 | 2 | 3;
+  /** 2026년도 실기 출제기준 대분류·중분류 (급수 공통) */
+  criteria: PracticalStep[];
+  /** 2026년 실기 장비 공지 (급수 구분 없음) */
+  equipment: string[];
+  /** 응시자 후기에서 알려진 출제 형태 (비공식). 찾지 못했으면 빈 배열 */
+  reported: string[];
 };
 
 export const practicalGuideCheckedAt = "2026-12-01";
@@ -42,6 +56,106 @@ export function practicalSimulatorHref(slug: string, query: { mode?: "exam" | "p
   const params = new URLSearchParams(Object.entries(query).filter((entry): entry is [string, string] => Boolean(entry[1])));
   const qs = params.toString();
   return `/cbt/${encodeURIComponent(slug)}/practical/course/${qs ? `?${qs}` : ""}`;
+}
+
+/* ---------- 무대예술전문인 (국립극장) ----------
+ * 근거 사본과 대조 기록: 외곽 reports/practical-stage-sources-20261207/
+ * 시험 시간·방식: 제28회(2026) 실기 유의사항 공지 · 합격 기준·과목: 자격검정시험 안내 · 장비: 2026 실기 장비 공지 · 출제기준: 2026년도 출제기준표(실기) */
+const STAGE_TIME = { 3: { text: "약 30~40분", seconds: 2400 }, 2: { text: "약 40~50분", seconds: 3000 }, 1: { text: "약 60~120분", seconds: 7200 } } as const;
+const ROMAN = ["Ⅰ", "Ⅱ", "Ⅲ"];
+
+export const STAGE_CRITERIA: Record<StageField, PracticalStep[]> = {
+  무대음향: [
+    { title: "음향 시스템 디자인", actions: ["음향 기기의 이해와 시스템 구성", "객석 구조 및 형태의 분석", "스피커 시스템 디자인"] },
+    { title: "음향이론의 이해와 청취", actions: ["음향 현상의 이해", "소리를 듣고 분석하기"] },
+    { title: "음향 시스템 설치", actions: ["음향 기기의 연결", "아날로그 및 디지털 음향 신호 계통의 운영", "음향 신호와 적정레벨 설정"] },
+    { title: "음향 시스템 운용", actions: ["믹싱 콘솔의 운용", "음향효과기의 운용", "무선마이크의 운용"] },
+    { title: "마이크로폰의 사용", actions: ["음악 장르와 목적에 따른 마이크의 선택과 사용", "스테레오 마이킹의 적용"] },
+    { title: "음향 시스템 최적화", actions: ["음향 시스템 최적화의 기술 요소 이해", "스피커 시스템의 측정 및 조정"] },
+  ],
+  무대조명: [
+    { title: "조명디자인", actions: ["도면 및 서류의 판독과 작성", "공연장 기술정보 활용", "조명계획도 분석과 물량 산출", "작업계획 수립과 관리"] },
+    { title: "조명장비 운용", actions: ["조명기구 분해조립, 기능 조작", "부수기재 취급 요령", "부수기재 제작"] },
+    { title: "조명작업 실행", actions: ["매달기, 철거하기", "시설 오류검출", "빛 맞추기"] },
+    { title: "컨트롤 시스템 운용", actions: ["컨트롤 시스템의 이해", "시스템 설계 및 구성", "시스템 조작 및 운용"] },
+    { title: "조명전기", actions: ["전기의 이해", "회로구성 및 점검", "전기안전 및 케이블 취급"] },
+    { title: "작업안전 및 유지보수", actions: ["고소작업장비 운용", "작업용품 및 안전장구 취급", "조명장비 유지보수 요령", "소통 및 위기 대응 능력"] },
+  ],
+  무대기계: [
+    { title: "무대장치와 소통", actions: ["도면 및 기술문서의 준비", "기술 디자인 프로세스"] },
+    { title: "무대기술공학", actions: ["힘의 응용", "무대기계 하중계획"] },
+    { title: "평면장치", actions: ["상부 트랙 시스템"] },
+    { title: "무대장치 연결", actions: ["리깅요소/연결 철물", "장치봉/트러스", "하중이동장치 기본 계산"] },
+    { title: "로프와 와이어로프", actions: ["섬유로프", "와이어로프"] },
+    { title: "상부무대 전환장치", actions: ["카운터웨이트 시스템", "상부무대장치 전환", "무대 공중 연기 기술"] },
+    { title: "하부무대 전환장치", actions: ["하부 전환장치", "무대기계와 무대기계장치 요소"] },
+    { title: "무대전기", actions: ["전기 이론", "제어 네트워크 구성", "무대기계와 전동장치", "무대기계 하중 안전 계획", "도면의 이해"] },
+  ],
+};
+
+const STAGE_EQUIPMENT: Record<StageField, string[]> = {
+  무대음향: ["디지털 믹싱 콘솔", "파워드 스피커", "노트북", "오디오 인터페이스"],
+  무대조명: ["컨벤셔널 라이트 (집스트립 포함)", "무빙라이트 (Martin MAC TW1 포함)", "전원 배전반", "전원 커넥터", "콘트롤 시스템"],
+  무대기계: ["합성섬유 무대슬링", "단조 섀클", "주조·단조 턴버클", "와이어로프·심블", "합성섬유 로프·로프 심블", "카라비너", "더블 도르래", "버니어캘리퍼스", "토크렌치", "계산기·제도자", "컨트롤 판넬 점검·구성요소", "위험성 평가서 (1급)"],
+};
+
+/** 응시자 후기에서 알려진 형태 (비공식, 연도마다 다름). 후기를 찾지 못한 급수는 비워 둔다 */
+const STAGE_REPORTED: Partial<Record<`${StageField}-${1 | 2 | 3}`, string[]>> = {
+  "무대음향-3": [
+    "객석에서 스피커로 틀어 주는 소리를 듣고 고르는 청음 문항: 사인파 주파수, 원음과 비교해 바뀐 대역, 걸린 효과, 잡음·고장의 종류",
+    "커넥터 결선(XLR·TRS·TS·3.5 mm)과 3상 전선 색, 지연시간·거리 감쇠 같은 지필 문항",
+  ],
+  "무대음향-2": [
+    "디지털 믹싱 콘솔을 직접 조작: 채널 문제 찾기, 인이어 모니터 믹스, 덕킹(사이드체인), 채널 딜레이",
+    "디지털 오디오 네트워크 구성도와 IP 주소, 케이블 결선도 작성",
+    "해에 따라 구역별 스피커 소리를 돌아가며 듣고 문제점과 해결을 쓰는 형태도 있었어요",
+  ],
+  "무대음향-1": [
+    "공연장 도면과 장비 매뉴얼을 보고 음향 시스템을 설계하는 지필형: 블록다이어그램, 주·예비 네트워크, 스피커 배치와 커버리지, 딜레이 정렬",
+  ],
+  "무대조명-3": [
+    "필답: 조명 용어, 3상 4선 전선 색, 옴의 법칙·전력, 빔 지름 계산",
+    "작업형: 배튼에 걸린 LED 프로파일(ERS)의 DMX 주소·모드·색온도 설정, 고보·아이리스 장착과 초점, 필터 고르기",
+    "케이블 제작·점검: 커넥터 결선과 전선 굵기, 통전 시험기로 불량 케이블 찾기",
+  ],
+};
+
+function stageGuide(field: StageField, grade: 1 | 2 | 3): PracticalGuide {
+  const slug = `${field}-${grade}급`;
+  const subject = `${field} ${ROMAN.slice(0, 4 - grade).join("·")}`;
+  const time = STAGE_TIME[grade];
+  const reported = STAGE_REPORTED[`${field}-${grade}`] ?? [];
+  const what = field === "무대음향" ? "음향 장비 연결·운용과 소리 분석" : field === "무대조명" ? "조명기구 조작과 컨트롤·전기 작업" : "리깅·로프·평형추와 무대기계 전기";
+  return {
+    slug,
+    title: `${slug} 실기 정리`,
+    shortTitle: slug,
+    description: `${slug} 실기(${subject}, ${time.text}) 시험 방식·합격 기준과 2026년 실기 출제기준·공지 장비를 국립극장 자료로 정리하고, 실기 연습 문제를 제공합니다.`,
+    introduction: `${slug} 실기는 국립극장에서 작업형을 원칙으로 치르고 필기형을 섞을 수 있어요. 공지된 장비로 ${what}을 평가하며, 실기 문제와 세부 배점은 공개되지 않아요.`,
+    examType: "작업형",
+    taskName: subject,
+    timeLimitSeconds: time.seconds,
+    checkedAt: "2026-12-07",
+    facts: [
+      { label: "실기 과목", value: subject, note: grade === 3 ? undefined : "로마 숫자는 난이도 단계예요", sourceIds: ["ntok-exam"] },
+      { label: "시험 방식", value: "작업형 (필기형 혼용 가능)", note: "시험 장비는 모두 제공하고 개인 장비는 쓸 수 없어요", sourceIds: ["ntok-notice"] },
+      { label: "시험 시간", value: time.text, sourceIds: ["ntok-notice"] },
+      { label: "합격 기준", value: "100점 만점 60점 이상", sourceIds: ["ntok-exam"] },
+    ],
+    zones: [],
+    steps: [],
+    numbers: [],
+    disqualifications: [],
+    examDay: [],
+    simulator: "stage-practice",
+    stage: { field, grade, criteria: STAGE_CRITERIA[field], equipment: STAGE_EQUIPMENT[field], reported },
+    sources: [
+      { id: "ntok-exam", label: "국립극장 무대예술전문인 자격검정 — 시험과목 및 합격결정기준", href: "https://www.ntok.go.kr/staff/examguide/qualificationexam" },
+      { id: "ntok-notice", label: "제28회 실기시험 유의사항", href: "https://www.ntok.go.kr/staff/community/notice/detail/242" },
+      { id: "ntok-equipment", label: "제28회 실기시험 장비 목록", href: "https://www.ntok.go.kr/staff/community/notice/detail/241", publishedAt: "2026-07-06" },
+      { id: "ntok-criteria", label: "2026년도 출제기준표", href: "https://www.ntok.go.kr/staff/community/notice/detail/225", publishedAt: "2026-03-05" },
+    ],
+  };
 }
 
 export const practicalGuides: PracticalGuide[] = [
@@ -432,7 +546,9 @@ export const practicalGuides: PracticalGuide[] = [
       { id: "qnet-info", label: "Q-Net 종목정보 — 정밀측정기능사 시험정보", href: "https://www.q-net.or.kr/crf005.do?id=crf00503&gSite=Q&gId=&jmCd=6120" },
     ],
   },
+  ...(["무대음향", "무대조명", "무대기계"] as const).flatMap((field) => ([3, 2, 1] as const).map((grade) => stageGuide(field, grade))),
 ];
+
 
 /** 필답형 실기 종목 안내: Q-Net 종목정보 '취득방법'의 실기 과목·검정방법·합격기준 */
 function writtenGuide(input: { slug: string; jmCd: string; subject: string; time: string; seconds: number; introduction: string; notes?: string[]; combined?: { method: string; split?: string }; work?: { note: string; artlSeq: string; publishedAt: string } }): PracticalGuide[] {

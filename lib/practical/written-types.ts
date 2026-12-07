@@ -1,3 +1,5 @@
+import type { AudioClip } from "./stage-audio";
+
 /**
  * 필답형 실기 답안 연습(M1) 문항 형식.
  * 문항은 PASSMATE가 공식 출제기준 범위와 사실 검수를 마친 원고를 근거로 새로 만든 연습용이다.
@@ -16,12 +18,17 @@ export type WrittenBlank =
   | { kind: "self"; label: string; model: string }
   /** 장면 위 위치 찾기(동영상·작업형). 장면을 눌러 표시를 count개까지 놓고, 표시가 서로 다른 정답 영역(반지름 r 원) 안에 들어간 만큼 부분 점수.
    *  좌표는 장면 viewBox(0 0 640 400) 기준 */
-  | { kind: "spot"; label: string; count: number; spots: WrittenSpot[] };
+  | { kind: "spot"; label: string; count: number; spots: WrittenSpot[] }
+  /** 보기 고르기 (청음 문항 등). answer는 정답 보기 번호(0부터). multi면 여러 개를 고르고, 맞힌 수 − 잘못 고른 수 만큼 부분 점수 */
+  | { kind: "choice"; label: string; options: string[]; answer: number[]; multi?: boolean };
 
 export type WrittenSpot = { id: string; name: string; x: number; y: number; r: number };
 
 /** 동영상·작업형 장면: PASSMATE가 직접 그린 SVG (viewBox 0 0 640 400). 시험 영상을 옮기지 않는다 */
 export type WrittenScene = { svg: string; alt: string; caption?: string };
+
+/** 청음 문항: 브라우저가 합성하는 소리 (A·B 비교 등). 시험 음원을 옮기지 않는다 */
+export type WrittenAudio = { clips: AudioClip[]; caption?: string };
 
 /** 복합형 실기의 부분 (필답형 + 동영상/작업형). points가 모두 있으면 공식 배점으로 합산한다 */
 export type WrittenPart = { id: string; name: string; seconds: number; points?: number };
@@ -42,6 +49,8 @@ export type WrittenItem = {
   table?: WrittenTable;
   /** 동영상·작업형 문항의 장면 */
   scene?: WrittenScene;
+  /** 청음 문항의 소리 */
+  audio?: WrittenAudio;
   /** 복합형 종목에서 이 문항이 속한 부분 id (WrittenSet.parts) */
   part?: string;
   blanks: WrittenBlank[];

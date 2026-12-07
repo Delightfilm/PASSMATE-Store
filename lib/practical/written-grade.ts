@@ -4,7 +4,7 @@
  */
 import type { WrittenBlank, WrittenItem, WrittenSet, WrittenSpot } from "./written-types";
 
-/** 한 칸에 적은 답. list는 줄마다 하나, self는 스스로 채점한 결과, spot은 "x,y;x,y" 표시 좌표 */
+/** 한 칸에 적은 답. list는 줄마다 하나, self는 스스로 채점한 결과, spot은 "x,y;x,y" 표시 좌표, choice는 "0,2" 고른 보기 번호 */
 export type BlankAnswer = { value: string; self?: "full" | "half" | "none" };
 export type BlankResult = { score: number; max: number; correct: boolean; pending: boolean };
 export type ItemResult = { id: string; score: number; max: number; blanks: BlankResult[]; pending: boolean };
@@ -56,6 +56,11 @@ export function listMatches(blank: Extract<WrittenBlank, { kind: "list" }>, valu
   return Math.min(used.size, blank.count);
 }
 
+/** choice 칸 답 읽기 ("0,2": 고른 보기 번호, 중복·범위 밖 제외는 채점에서) */
+export function parseChoice(value: string): number[] {
+  return Array.from(new Set(value.split(",").map((v) => v.trim()).filter((v) => /^\d+$/.test(v)).map(Number)));
+}
+
 /** 장면 위 정답 영역 번호 (해설 목록과 같은 순서) */
 export const SPOT_MARKS = ["Ⓐ", "Ⓑ", "Ⓒ", "Ⓓ", "Ⓔ", "Ⓕ"];
 
@@ -94,6 +99,15 @@ export function gradeBlank(blank: WrittenBlank, answer: BlankAnswer | undefined,
       const hit = Math.min(matchSpots(blank.spots, marks).length, blank.count);
       return { score: round1((max * hit) / blank.count), max, correct: hit === blank.count, pending: false };
     }
+    case "choice": {
+      const picked = parseChoice(value);
+      const want = new Set(blank.answer);
+      const hit = picked.filter((i) => want.has(i)).length;
+      const wrong = picked.length - hit;
+      const exact = hit === want.size && wrong === 0;
+      if (!blank.multi) return { score: exact ? max : 0, max, correct: exact, pending: false };
+      return { score: round1((max * Math.max(0, hit - wrong)) / want.size), max, correct: exact, pending: false };
+    }
     case "self": {
       if (!answer?.self) return { score: 0, max, correct: false, pending: true };
       const score = answer.self === "full" ? max : answer.self === "half" ? round1(max / 2) : 0;
@@ -125,6 +139,7 @@ export function blankAnswerText(blank: WrittenBlank) {
     case "list": return blank.options.map((option) => option[0]).join(", ") + (blank.options.length > blank.count ? ` 중 ${blank.count}가지` : "");
     case "self": return blank.model;
     case "spot": return blank.spots.map((spot, i) => `${SPOT_MARKS[i] ?? i + 1} ${spot.name}`).join(" · ") + (blank.spots.length > blank.count ? ` 중 ${blank.count}곳` : "");
+    case "choice": return blank.answer.map((i) => blank.options[i]).join(", ");
   }
 }
 

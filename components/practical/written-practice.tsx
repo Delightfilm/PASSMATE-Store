@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
-import { blankAnswerText, formatMarks, SPOT_MARKS, gradeItem, gradeParts, gradeSet, matchSpots, parseMarks, PASS_PERCENT, type BlankAnswer, type ItemResult, type PartsResult } from "@/lib/practical/written-grade";
+import { blankAnswerText, formatMarks, parseChoice, SPOT_MARKS, gradeItem, gradeParts, gradeSet, matchSpots, parseMarks, PASS_PERCENT, type BlankAnswer, type ItemResult, type PartsResult } from "@/lib/practical/written-grade";
 import { writtenPracticeHref, writtenRunsKey, type WrittenRun } from "@/lib/practical/written-sets";
 import type { WrittenBlank, WrittenItem, WrittenPart, WrittenScene, WrittenSet } from "@/lib/practical/written-types";
+import { AudioClips, setVolume, stopAudio } from "./audio-clips";
 
 type Mode = "practice" | "exam";
-type Props = { set: WrittenSet; backHref: string; initialMode: Mode; part?: string; area?: string; retryWrong?: boolean };
+type Props = { set: WrittenSet; backHref: string; initialMode: Mode; part?: string; area?: string; retryWrong?: boolean; label?: string };
 type Answers = Record<string, BlankAnswer[]>;
 type SpotBlank = Extract<WrittenBlank, { kind: "spot" }>;
 
@@ -18,6 +19,8 @@ const clock = (sec: number) => {
 };
 const partOf = (item: WrittenItem) => item.part ?? "written";
 const answeredItem = (answers: BlankAnswer[] = []) => answers.some((a) => a?.value?.trim());
+/** 실전 모드에서 소리 하나를 들을 수 있는 횟수 (시험장에서는 감독관이 몇 번만 틀어 준다) */
+const EXAM_PLAYS = 3;
 
 function readRuns(slug: string): WrittenRun[] {
   try { const raw = window.localStorage.getItem(writtenRunsKey(slug)); const parsed: unknown = raw ? JSON.parse(raw) : []; return Array.isArray(parsed) ? (parsed as WrittenRun[]) : []; } catch { return []; }
@@ -27,7 +30,7 @@ function writeRun(slug: string, run: WrittenRun) {
 }
 
 /** 필답형·복합형 실기 답안 연습 화면: 연습(문항마다 바로 채점) · 실전(실제 시험 순서·시간, 부분별 제출 후 채점) */
-export function WrittenPractice({ set, backHref, initialMode, part, area, retryWrong }: Props) {
+export function WrittenPractice({ set, backHref, initialMode, part, area, retryWrong, label }: Props) {
   const mode = initialMode;
   const stages: WrittenPart[] = useMemo(() => set.parts ?? [{ id: "written", name: "필답형", seconds: set.timeLimitSeconds, points: 100 }], [set]);
   const partName = part ? stages.find((s) => s.id === part)?.name : undefined;
@@ -120,8 +123,10 @@ export function WrittenPractice({ set, backHref, initialMode, part, area, retryW
   };
   // 부분이 둘 이상인 복합형만 단계 표시·부분별 점수를 쓴다 (작업형 한 부분은 필답형처럼 한 번에)
   const multi = (set.parts?.length ?? 0) > 1;
+  const hasAudio = items.some((item) => item.audio);
+  useEffect(() => () => stopAudio(), []);
   const single = set.parts?.length === 1 ? set.parts[0] : undefined;
-  const eyebrow = multi ? (mode === "exam" ? "실전 세트" : "실기 연습") : single ? `${single.name} 연습` : "필답형 답안 연습";
+  const eyebrow = label ?? (multi ? (mode === "exam" ? "실전 세트" : "실기 연습") : single ? `${single.name} 연습` : "필답형 답안 연습");
   const disclaimer = mode === "exam"
     ? multi
       ? ` 실제 시험 순서대로 ${stages.map((s) => `${s.name} ${clock(s.seconds)}`).join(" → ")}로 진행해요. 부분마다 제출하면 다음 부분으로 넘어가요.`
@@ -148,6 +153,10 @@ export function WrittenPractice({ set, backHref, initialMode, part, area, retryW
     {mode === "exam" && multi && !finished && <ol className="wsim-stages" aria-label="실전 진행">{stages.map((s, i) => <li key={s.id} className={i === stage ? "is-current" : i < stage ? "is-done" : ""}><b>{i < stage ? "✓" : i + 1}</b> {s.name} <small>{clock(s.seconds)}{s.points ? ` · ${s.points}점` : ""}</small></li>)}</ol>}
     <p className="wsim-disclaimer">PASSMATE가 출제기준 범위에서 새로 만든 연습 문제예요. 실제 시험의 문항 수·배점·채점과 다를 수 있어요.{disclaimer}</p>
     {notice && <p className="wsim-notice">{notice}</p>}
+    {hasAudio && <div className="wsim-audiohead">
+      <p>🎧 소리 문항은 브라우저가 만든 합성음이에요. 헤드폰을 쓰고 <b>음량을 낮게 시작</b>하세요.{mode === "exam" ? ` 실전에서는 소리마다 ${EXAM_PLAYS}번까지 들을 수 있어요.` : ""}</p>
+      <label>음량 <input type="range" min={0.1} max={1} step={0.05} defaultValue={0.7} onChange={(e) => setVolume(Number(e.target.value))} /></label>
+    </div>}
 
     {mode === "exam" && finished && <ResultPanel graded={graded} items={items} />}
     {mode === "practice" && checked.size > 0 && <div className="wsim-score" aria-live="polite">채점한 {checked.size}문항 <b>{checkedSimple.score}/{checkedSimple.max}점</b>{multi
@@ -155,7 +164,7 @@ export function WrittenPractice({ set, backHref, initialMode, part, area, retryW
       : <> · 100점 환산 <b className={checkedSimple.pass ? "is-good" : "is-bad"}>{checkedSimple.percent}점</b></>}</div>}
 
     <ol className="wsim-items">
-      {visible.map((item, index) => <ItemCard key={item.id} no={index + 1} item={item} answers={answers[item.id] ?? []} work={work[item.id] ?? ""}
+      {visible.map((item, index) => <ItemCard key={item.id} no={index + 1} item={item} answers={answers[item.id] ?? []} work={work[item.id] ?? ""} playLimit={mode === "exam" && !finished ? EXAM_PLAYS : undefined}
         locked={mode === "exam" ? finished : checked.has(item.id)} revealed={reveal(item.id)} result={reveal(item.id) ? gradeItem(item, answers[item.id]) : null}
         onBlank={(i, patch) => setBlank(item.id, i, patch)} onWork={(value) => setWork((prev) => ({ ...prev, [item.id]: value }))}
         onCheck={mode === "practice" ? () => check(item.id) : undefined} onRetry={mode === "practice" ? () => retry(item.id) : undefined} />)}
@@ -191,11 +200,11 @@ function ResultPanel({ graded, items }: { graded: PartsResult; items: WrittenIte
 }
 
 type CardProps = {
-  no: number; item: WrittenItem; answers: BlankAnswer[]; work: string; locked: boolean; revealed: boolean; result: ItemResult | null;
+  no: number; item: WrittenItem; answers: BlankAnswer[]; work: string; locked: boolean; revealed: boolean; result: ItemResult | null; playLimit?: number;
   onBlank: (index: number, patch: Partial<BlankAnswer>) => void; onWork: (value: string) => void; onCheck?: () => void; onRetry?: () => void;
 };
 
-function ItemCard({ no, item, answers, work, locked, revealed, result, onBlank, onWork, onCheck, onRetry }: CardProps) {
+function ItemCard({ no, item, answers, work, locked, revealed, result, playLimit, onBlank, onWork, onCheck, onRetry }: CardProps) {
   const state = result ? (result.pending ? "is-pending" : result.score >= result.max ? "is-good" : result.score > 0 ? "is-part" : "is-bad") : "";
   const spotIndex = item.blanks.findIndex((blank) => blank.kind === "spot");
   const spotBlank = spotIndex >= 0 ? (item.blanks[spotIndex] as SpotBlank) : undefined;
@@ -206,6 +215,7 @@ function ItemCard({ no, item, answers, work, locked, revealed, result, onBlank, 
       <span className="wsim-item__pts">{result ? `${result.score}/${item.points}점` : `${item.points}점`}</span>
     </div>
     <p className="wsim-prompt">{item.prompt}</p>
+    {item.audio && <AudioClips id={item.id} clips={item.audio.clips} caption={item.audio.caption} limit={playLimit} />}
     {item.scene && <ScenePanel scene={item.scene} spot={spotBlank} value={spotIndex >= 0 ? answers[spotIndex]?.value ?? "" : ""} locked={locked} revealed={revealed}
       onChange={spotIndex >= 0 ? (value) => onBlank(spotIndex, { value }) : undefined} />}
     {item.table && <div className="wsim-tablewrap"><table className="wsim-table">{item.table.caption && <caption>{item.table.caption}</caption>}<thead><tr>{item.table.head.map((h, i) => <th key={i}>{h}</th>)}</tr></thead><tbody>{item.table.rows.map((row, r) => <tr key={r}>{row.map((cell, c) => <td key={c}>{cell}</td>)}</tr>)}</tbody></table></div>}
@@ -250,7 +260,7 @@ function BlankField({ blank, answer, locked, revealed, result, onChange, id }: {
   const mark = revealed && result && !result.pending ? (result.correct ? "✓" : result.score > 0 ? "△" : "✗") : null;
   const placed = blank.kind === "spot" ? parseMarks(value).length : 0;
   return <div className={`wsim-blank${mark ? ` is-${result!.correct ? "good" : result!.score > 0 ? "part" : "bad"}` : ""}`}>
-    <label htmlFor={blank.kind === "spot" ? undefined : id}>{blank.label}{blank.kind === "list" ? ` (${blank.count}가지, 줄마다 하나씩)` : ""}</label>
+    <label htmlFor={blank.kind === "spot" || blank.kind === "choice" ? undefined : id} id={`${id}-label`}>{blank.label}{blank.kind === "list" ? ` (${blank.count}가지, 줄마다 하나씩)` : blank.kind === "choice" && blank.multi ? ` (${blank.answer.length}개 고르기)` : ""}</label>
     <div className="wsim-blank__row">
       {blank.kind === "number" && <input id={id} inputMode="decimal" autoComplete="off" value={value} disabled={locked} onChange={(e) => onChange({ value: e.target.value })} placeholder="숫자" />}
       {blank.kind === "text" && <input id={id} autoComplete="off" autoCapitalize="off" spellCheck={false} value={value} disabled={locked} onChange={(e) => onChange({ value: e.target.value })} placeholder="답" />}
@@ -259,6 +269,7 @@ function BlankField({ blank, answer, locked, revealed, result, onChange, id }: {
         <span>위 장면에서 <b>{blank.count}곳</b>을 눌러 표시하세요 ({placed}/{blank.count}). 표시를 다시 누르면 지워져요</span>
         {placed > 0 && !locked && <button type="button" className="wsim-link" onClick={() => onChange({ value: "" })}>표시 모두 지우기</button>}
       </div>}
+      {blank.kind === "choice" && <ChoiceField blank={blank} value={value} locked={locked} revealed={revealed} labelId={`${id}-label`} onChange={(v) => onChange({ value: v })} />}
       {blank.kind === "number" && blank.unit && <span className="wsim-unit">{blank.unit}</span>}
       {mark && <span className="wsim-mark" aria-label={mark === "✓" ? "정답" : mark === "△" ? "부분 정답" : "오답"}>{mark}</span>}
     </div>
@@ -266,5 +277,27 @@ function BlankField({ blank, answer, locked, revealed, result, onChange, id }: {
     {revealed && blank.kind === "self" && <div className="wsim-self" role="group" aria-label="스스로 채점">
       {(["full", "half", "none"] as const).map((grade) => <button key={grade} type="button" className={answer?.self === grade ? "is-on" : ""} aria-pressed={answer?.self === grade} onClick={() => onChange({ self: grade })}>{grade === "full" ? "맞음" : grade === "half" ? "부분" : "틀림"}</button>)}
     </div>}
+  </div>;
+}
+
+/** 보기 고르기: 한 개면 라디오, 여러 개면 체크 상자처럼 동작하는 단추 목록 */
+function ChoiceField({ blank, value, locked, revealed, labelId, onChange }: { blank: Extract<WrittenBlank, { kind: "choice" }>; value: string; locked: boolean; revealed: boolean; labelId: string; onChange: (value: string) => void }) {
+  const picked = new Set(parseChoice(value));
+  const answer = new Set(blank.answer);
+  const toggle = (i: number) => {
+    if (locked) return;
+    if (!blank.multi) { onChange(String(i)); return; }
+    const next = new Set(picked); if (next.has(i)) next.delete(i); else next.add(i);
+    onChange(Array.from(next).sort((a, b) => a - b).join(","));
+  };
+  const compact = blank.options.length > 6 && blank.options.every((option) => option.length <= 7);
+  return <div className={`wsim-choices${compact ? " is-compact" : ""}`} role={blank.multi ? "group" : "radiogroup"} aria-labelledby={labelId}>
+    {blank.options.map((option, i) => {
+      const on = picked.has(i);
+      const state = revealed ? (answer.has(i) ? " is-answer" : on ? " is-wrong" : "") : "";
+      return <button key={i} type="button" role={blank.multi ? "checkbox" : "radio"} aria-checked={on} disabled={locked} className={`wsim-choice${on ? " is-on" : ""}${state}`} onClick={() => toggle(i)}>
+        <span className="wsim-choice__no" aria-hidden="true">{i + 1}</span>{option}
+      </button>;
+    })}
   </div>;
 }
