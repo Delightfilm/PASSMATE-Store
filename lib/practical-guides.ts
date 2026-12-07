@@ -32,6 +32,10 @@ export type PracticalGuide = {
   checkedAt?: string;
   /** 종목정보 '출제경향'에서 확인한 안내 (PASSMATE 문장) */
   notes?: string[];
+  /** 응시자 후기에서 알려진 시험 진행 형태 (비공식, PASSMATE 문장). 근거 링크는 외곽 reports에 기록 */
+  reported?: string[];
+  /** 연습 문제가 다루지 않는 범위 (원고 범위 제한 등) */
+  scopeNote?: string;
   /** 무대예술전문인(국립극장) 종목: 출제기준·공지 장비·응시 후기에서 알려진 형태 */
   stage?: StageInfo;
   /** 제과·제빵기능사: 공개과제 표와 배합 계산 연습을 보여 줄 분야 */
@@ -491,6 +495,28 @@ export const practicalGuides: PracticalGuide[] = [
     introduction: "건설안전산업기사 실기는 '건설안전실무'를 필답형(60점)과 작업형(40점)으로 치릅니다. 가설 구조물과 건설 기계 작업 장면의 위험 요인과 법령상 안전 조치를 써서 답해요.",
     notes: ["건설안전에 관한 이론 지식과 관련 법령을 바탕으로 일반·전문 지식과 응용·실무 능력을 평가해요"],
   }),
+  /* 화약취급기능사: 실기 과목·검정방법·작업형 장비·보호구는 Q-Net 종목정보(2026-12-08 확인).
+   * 후기 근거와 범위 제한 기록: 외곽 reports/practical-explosives-20261208/ */
+  ...writtenGuide({
+    slug: "화약취급기능사", jmCd: "7970", subject: "화약취급 및 발파 작업 실무", time: "필답형 1시간 + 작업형 1시간 정도", seconds: 7200, checkedAt: "2026-12-08",
+    combined: { method: "필답형 + 작업형", split: "필답형 50점 + 작업형 50점" },
+    introduction: "화약취급기능사 실기는 '화약취급 및 발파 작업 실무'를 필답형(1시간, 50점)과 작업형(1시간 정도, 50점)으로 치릅니다. 필답형은 용어 설명·법령·계산을 직접 쓰고, 작업형은 모형 기자재를 다루면서 감독관의 질문에 답해요.",
+    notes: [
+      "작업형은 화약류 취급과 발파작업의 실무경험·일반지식·전문지식·응용능력을 평가해요. 자세한 과제는 Q-Net 공개문제를 확인하세요",
+      "작업형 주요 장비는 모형 다이너마이트, 모형 전기뇌관, 전기 발파기, 발파작업용 파이프예요. 실내에서 치러요",
+      "보호구는 안전모·작업복·작업화예요. 보호구 착용, 정리정돈 상태, 안전사항도 채점될 수 있어요",
+    ],
+    reported: [
+      "필답형은 주관식 10문제 안팎이에요. 단답·빈칸 채우기와 함께 계산 문제가 여러 개 나오고, 계산은 식과 풀이 과정까지 써야 한다고 해요. 공식마다 단위가 달라 헷갈린다는 후기가 많아요",
+      "필답형에서는 화약·뇌관의 종류, 용어 설명(예: 노이만 효과), 천공 방식과 심빼기 종류, 벤치·터널 발파, 법규를 정리해 외웠다는 후기가 많아요",
+      "작업형은 대기실에서 기다리다 호출되면 한 명씩 들어가, 감독관 앞에서 기자재를 다루며 질문에 답하는 면접 형식이었다고 해요",
+      "모형 화약을 파이프 구멍에 넣고 모형 뇌관을 연결해 모의 발파하는 과제와, 파이프를 꽂아 천공·심빼기 방식을 보여 주고 설명하는 과제가 나왔다는 후기가 있어요",
+      "감독관은 진행 중에 이론, 화약·뇌관 종류, 운반할 때의 신고·표지, 현장에서 화약을 받아 쓰기까지의 관리 과정을 물었다고 해요",
+      "모의 발파가 되지 않으면 실격이고 실격이면 필답형까지 무효라는 정리가 있어요. 발파기 안전키를 빼지 않아 감점된 것 같다는 후기도 있어요",
+      "감독관마다 질문과 엄격함이 달라 작업형 점수 편차가 크다는 후기가 많아요. 학원 실습에서 기자재를 직접 만져 본 것이 가장 도움이 됐다는 수험자가 많아요",
+    ],
+    scopeNote: "PASSMATE 연습은 법령·안전 기준·용어와 진동·소음 계산까지 다뤄요. 장약량·최소저항선 설계 계산, 기폭약포 만들기, 결선·도통시험·점화 순서, 심빼기 배치는 다루지 않아요. 이 부분은 Q-Net 공개문제와 교육기관의 실습으로 준비하세요",
+  }),
   ...writtenGuide({
     slug: "방수산업기사", jmCd: "2630", subject: "방수시공 실무", time: "필답형 2시간 + 동영상 1시간", seconds: 10800,
     combined: { method: "필답형 + 작업형(동영상)", split: "필답형 60점 + 작업형 40점" },
@@ -657,7 +683,7 @@ export const practicalGuides: PracticalGuide[] = [
 
 
 /** 필답형 실기 종목 안내: Q-Net 종목정보 '취득방법'의 실기 과목·검정방법·합격기준 */
-function writtenGuide(input: { slug: string; jmCd: string; subject: string; time: string; seconds: number; introduction: string; checkedAt?: string; notes?: string[]; combined?: { method: string; split?: string }; work?: { note: string; artlSeq: string; publishedAt: string } }): PracticalGuide[] {
+function writtenGuide(input: { slug: string; jmCd: string; subject: string; time: string; seconds: number; introduction: string; checkedAt?: string; notes?: string[]; reported?: string[]; scopeNote?: string; combined?: { method: string; split?: string }; work?: { note: string; artlSeq: string; publishedAt: string } }): PracticalGuide[] {
   const examType = input.combined ? "복합형" : input.work ? "작업형" : "필답형";
   return [{
     slug: input.slug,
@@ -686,6 +712,8 @@ function writtenGuide(input: { slug: string; jmCd: string; subject: string; time
     simulator: "written-answer",
     checkedAt: input.checkedAt ?? "2026-12-04",
     notes: input.notes,
+    reported: input.reported,
+    scopeNote: input.scopeNote,
     sources: [
       { id: "qnet-info", label: `Q-Net 종목정보 — ${input.slug} 시험정보`, href: `https://www.q-net.or.kr/crf005.do?id=crf00503&gSite=Q&gId=&jmCd=${input.jmCd}` },
       ...(input.work ? [{ id: "qnet-open", label: `Q-Net 공개문제 자료실 — [공개문제] ${input.slug}`, href: `https://www.q-net.or.kr/cst006.do?artlSeq=${input.work.artlSeq}&brdId=Q006&gSite=Q&id=cst00602`, publishedAt: input.work.publishedAt }] : []),

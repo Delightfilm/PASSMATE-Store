@@ -36,6 +36,7 @@ import { hvacSet } from "./written/hvac";
 import { draftingMechSet } from "./written/drafting-mech";
 import { draftingCivilSet } from "./written/drafting-civil";
 import { autoMaintSet } from "./written/auto-maint";
+import { explosivesSet } from "./written/explosives";
 
 /** 필답형 답안 연습 문항 세트. 연습 화면과 실기 탭(동적 로딩)에서만 불러온다 (종목 slug 기준) */
 export const WRITTEN_SETS: WrittenSet[] = [electricEngineerSet, electricIndustrialSet, hazmatCraftsmanSet, infoProcessingSet, gasCraftsmanSet, industrialSafetySet,
@@ -44,7 +45,7 @@ export const WRITTEN_SETS: WrittenSet[] = [electricEngineerSet, electricIndustri
   stageAudio3Set, stageAudio2Set, stageAudio1Set, stageLighting3Set, stageLighting2Set, stageLighting1Set, stageMachinery3Set, stageMachinery2Set, stageMachinery1Set,
   bakeConfectionerySet, bakeBreadSet,
   fireMechSet, fireElecSet, architectureSet, civilSet, industrialHygieneSet, hvacSet,
-  draftingMechSet, draftingCivilSet, autoMaintSet];
+  draftingMechSet, draftingCivilSet, autoMaintSet, explosivesSet];
 
 export function findWrittenSet(slug: string) {
   return WRITTEN_SETS.find((set) => set.slug === slug);

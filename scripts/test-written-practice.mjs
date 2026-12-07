@@ -65,7 +65,7 @@ const data=loadAnalyticsTs('lib/practical/written-data.ts');
 const guides=loadAnalyticsTs('lib/practical-guides.ts',{URLSearchParams});
 const writtenGuides=guides.practicalGuides.filter(x=>guides.usesWrittenSet(x));
 const stageSlugs=['무대음향','무대조명','무대기계'].flatMap(f=>[1,2,3].map(n=>`${f}-${n}급`));
-assert.deepEqual(Array.from(writtenGuides,x=>x.slug).sort(),['가스기능사','가스산업기사','가스기사','가스기능장','산업안전기사','산업안전산업기사','건설안전기사','건설안전산업기사','방수산업기사','위험물기능사','전기기사','전기산업기사','정보처리기사','초음파비파괴검사기능사','방사선비파괴검사기능사','자기비파괴검사기능사','침투비파괴검사기능사','제과기능사','제빵기능사','소방설비기사(기계분야)','소방설비기사(전기분야)','건축기사','토목기사','산업위생관리기사','공조냉동기계기사','전산응용기계제도기능사','전산응용토목제도기능사','자동차정비기능사',...stageSlugs].sort());
+assert.deepEqual(Array.from(writtenGuides,x=>x.slug).sort(),['가스기능사','화약취급기능사','가스산업기사','가스기사','가스기능장','산업안전기사','산업안전산업기사','건설안전기사','건설안전산업기사','방수산업기사','위험물기능사','전기기사','전기산업기사','정보처리기사','초음파비파괴검사기능사','방사선비파괴검사기능사','자기비파괴검사기능사','침투비파괴검사기능사','제과기능사','제빵기능사','소방설비기사(기계분야)','소방설비기사(전기분야)','건축기사','토목기사','산업위생관리기사','공조냉동기계기사','전산응용기계제도기능사','전산응용토목제도기능사','자동차정비기능사',...stageSlugs].sort());
 const FX=new Set(['peak','hpf','lpf','reverb','delay','pingpong','chorus','flanger','phaser','tremolo','vibrato','autopan','wah','haas','doppler','clip','hum','buzz','hiss','dropout','pop','feedback','comb','polarity','gate','woofer','driver']);
 const SOURCES=new Set(['sine','pink','music','drums','pluck']);
 const allIds=new Set();

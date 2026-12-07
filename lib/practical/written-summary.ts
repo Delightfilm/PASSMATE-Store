@@ -518,6 +518,49 @@ export const WRITTEN_SUMMARY: Record<string, WrittenSummary> = {
       }
     ]
   },
+  "화약취급기능사": {
+    "count": 34,
+    "calc": 3,
+    "areas": [
+      "분류·용어",
+      "법령",
+      "진동·소음 계산",
+      "시험장 준비",
+      "기자재 문답",
+      "안전 문답",
+      "법령·관리 문답"
+    ],
+    "timeLimitSeconds": 7200,
+    "parts": [
+      {
+        "id": "written",
+        "name": "필답형",
+        "seconds": 3600,
+        "count": 20,
+        "scenes": 0,
+        "areas": [
+          "분류·용어",
+          "법령",
+          "진동·소음 계산"
+        ],
+        "points": 50
+      },
+      {
+        "id": "oral",
+        "name": "작업형 문답",
+        "seconds": 3600,
+        "count": 14,
+        "scenes": 0,
+        "areas": [
+          "시험장 준비",
+          "기자재 문답",
+          "안전 문답",
+          "법령·관리 문답"
+        ],
+        "points": 50
+      }
+    ]
+  },
   "방수산업기사": {
     "count": 18,
     "calc": 8,

@@ -22,6 +22,12 @@
 - Not done from the plan: 손작업 49종목 checklists, 생물·수목 식별, 공압·PLC 결선 (M4 extension),
   more 동영상 (M2) subjects. 전산응용건축제도기능사 has no fact-checked manuscript yet.
 - Sources: reports/practical-bake-sources-20261208 (outside the repo).
+- 화약취급기능사 (복합형, Q-Net jmCd 7970 checked 2026-12-08: 필답형 1시간 50점 + 작업형 1시간 정도
+  50점): 필답형 20 items + '작업형 문답' 14 items (감독관 질문에 말로 답하는 면접형 연습, from
+  응시 후기 on the 작업형 format). Tab shows a 응시자 후기 section (`guide.reported`) and a scope note
+  (`guide.scopeNote`). The q3 manuscript is restricted (법령·안전·비작동적 기초이론), so 장약량 설계,
+  기폭약포 제작, 결선·도통·점화 순서 and 심빼기 배치 are intentionally not practised.
+  Sources: reports/practical-explosives-20261208.
 
 ### Practical tab / stage equipment practice (M9) — 2026-12-07 (released, PR #77·#78)
 

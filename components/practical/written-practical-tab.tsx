@@ -30,6 +30,7 @@ export function WrittenPracticalTab({ guide }: { guide: PracticalGuide }) {
   const parts = set?.parts && set.parts.length > 1 ? set.parts : undefined;
   const single = set?.parts?.length === 1 ? set.parts[0] : undefined;
   const scenePart = parts?.find((p) => p.scenes > 0);
+  const oralPart = parts?.find((p) => p.id === "oral");
   const weighted = parts?.every((p) => p.points !== undefined);
 
   return <div className="ptab">
@@ -39,6 +40,12 @@ export function WrittenPracticalTab({ guide }: { guide: PracticalGuide }) {
       <dl className="ptab-facts wtab-facts">{guide.facts.map((fact) => <div key={fact.label}><dt>{fact.label}</dt><dd>{fact.value}</dd>{fact.note && <dd className="etab-note">{fact.note}</dd>}</div>)}</dl>
       {guide.notes && guide.notes.length > 0 && <ul className="wtab-notes">{guide.notes.map((note) => <li key={note}>{note}</li>)}</ul>}
     </section>
+
+    {guide.reported && guide.reported.length > 0 && <section className="ptab-card" aria-labelledby="wtab-reported-title">
+      <h2 id="wtab-reported-title">응시자 후기에서 알려진 형태</h2>
+      <p>공식 자료가 아니라 응시자들이 남긴 합격 후기를 모은 내용이에요. 감독관과 회차마다 다르니 참고만 하세요.</p>
+      <ul className="wtab-notes">{guide.reported.map((line) => <li key={line}>{line}</li>)}</ul>
+    </section>}
 
     {set && !parts && <section className="ptab-card ptab-sim" aria-labelledby="ptab-sim-title">
       <div>
@@ -65,8 +72,9 @@ export function WrittenPracticalTab({ guide }: { guide: PracticalGuide }) {
         <span className="eyebrow">연습하기</span>
         <h2 id="ptab-sim-title">{parts.map((p) => p.name).join(" + ")} 연습</h2>
         <ul>
-          <li>PASSMATE가 출제기준 범위에서 새로 만든 연습 문제 {parts.map((p) => `${p.name} ${p.count}문항`).join(", ")}이에요. 기출문제·시험 영상을 옮긴 것이 아니에요</li>
+          <li>PASSMATE가 출제기준 범위에서 새로 만든 연습 문제 {parts.map((p) => `${p.name} ${p.count}문항`).join(", ")}이에요. {scenePart ? "기출문제·시험 영상을" : "기출문제를"} 옮긴 것이 아니에요</li>
           {scenePart && <li>{scenePart.name}은 PASSMATE가 직접 그린 작업 장면 {scenePart.scenes}개를 보고 풀어요. 장면을 눌러 위험 요인 위치를 표시하고, 묻는 내용을 글로 답해요</li>}
+          {oralPart && <li>{oralPart.name}은 감독관 질문에 소리 내어 답해 본 뒤, 답을 적고 모범 답안과 비교해 채점해요. 기자재를 다루는 동작은 연습하지 않아요</li>}
           <li>실전 세트는 실제 순서와 시간({parts.map((p) => `${p.name} ${fmtTime(p.seconds)}`).join(" → ")})대로 치르고, {weighted ? `공식 배점(${parts.map((p) => `${p.name} ${p.points}점`).join(" + ")})으로 합산해요` : "부분별 점수를 보여 줘요. 공식 배점 비율이 공개되지 않아 합산하지 않아요"}</li>
         </ul>
         <div className="ptab-segments" aria-label="부분별 연습">{parts.map((p) => <Link key={p.id} href={writtenPracticeHref(guide.slug, { mode: "practice", part: p.id })} prefetch={false}>{p.name} 연습 ({p.count}문항)</Link>)}</div>
@@ -86,6 +94,7 @@ export function WrittenPracticalTab({ guide }: { guide: PracticalGuide }) {
         <li>서술형 문항은 모범 답안을 보고 맞음·부분·틀림을 직접 골라요</li>
         {scenePart && <li>{scenePart.name} 장면은 실제 시험 영상이 아니라 PASSMATE가 그린 연습용 그림이에요. 실제 시험은 현장 영상을 보고 답해요</li>}
         <li>문항 수와 배점은 실제 시험과 달라요. 실전 점수는 이 연습 문항으로 환산한 참고 점수예요</li>
+        {guide.scopeNote && <li>{guide.scopeNote}</li>}
       </ul>
     </section>
 
