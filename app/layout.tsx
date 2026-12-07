@@ -16,6 +16,7 @@ import "./practical.css";
 import "./practical-electric.css";
 import "./practical-written.css";
 import "./practical-sheet.css";
+import "./practical-cnc.css";
 import "./practical-journal.css";
 import "./practical-phonetic.css";
 import "./analytics.css";
