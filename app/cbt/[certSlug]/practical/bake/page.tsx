@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { BakePractice } from "@/components/practical/bake-practice";
-import { findPracticalGuide, practicalTabHref } from "@/lib/practical-guides";
+import { findPracticalGuide, practicalGuideHref } from "@/lib/practical-guides";
 import { BAKE_KINDS, type BakeKind } from "@/lib/practical/bake-meta";
 
 type Props = { params: Promise<{ certSlug: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> };
@@ -16,5 +16,5 @@ export default async function PracticalBakePage({ params, searchParams }: Props)
   const query = await searchParams;
   const fallback: BakeKind = guide.bake?.field === "제빵" ? "water" : "weigh";
   const kind = BAKE_KINDS.find((k) => k.kind === query.kind)?.kind ?? fallback;
-  return <div className="esim-page wsim-page"><BakePractice key={kind} slug={guide.slug} backHref={practicalTabHref(guide.slug)} initialKind={kind} /></div>;
+  return <div className="esim-page wsim-page"><BakePractice key={kind} slug={guide.slug} backHref={practicalGuideHref(guide.slug)} initialKind={kind} /></div>;
 }

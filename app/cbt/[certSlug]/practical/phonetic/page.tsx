@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PhoneticPractice } from "@/components/practical/phonetic-practice";
-import { findPracticalGuide, practicalTabHref } from "@/lib/practical-guides";
+import { findPracticalGuide, practicalGuideHref } from "@/lib/practical-guides";
 
 type Props = { params: Promise<{ certSlug: string }> };
 
@@ -12,5 +12,5 @@ export const dynamic = "force-dynamic";
 export default async function PracticalPhoneticPage({ params }: Props) {
   const guide = findPracticalGuide((await params).certSlug);
   if (!guide || guide.tool?.route !== "phonetic") notFound();
-  return <div className="esim-page wsim-page"><PhoneticPractice slug={guide.slug} backHref={practicalTabHref(guide.slug)} /></div>;
+  return <div className="esim-page wsim-page"><PhoneticPractice slug={guide.slug} backHref={practicalGuideHref(guide.slug)} /></div>;
 }

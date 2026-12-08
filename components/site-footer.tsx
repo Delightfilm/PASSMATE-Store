@@ -2,12 +2,13 @@
 
 import { usePathname } from "next/navigation";
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { businessInfo } from "@/lib/business-info";
 import { BusinessInformation } from "./business-information";
 import { analyticsAvailable } from "@/lib/analytics";
 import { firstPartyAnalyticsAvailable } from "@/lib/traffic-aggregate";
 
-export function SiteFooter() {
+export function SiteFooter({ links }: { links?: ReactNode } = {}) {
   const pathname = usePathname();
   if (/^\/cbt\/[^/]+\/(exam\/|practical\/[^/]+\/)/.test(pathname)) return null;
   return (
@@ -17,6 +18,7 @@ export function SiteFooter() {
           <p className="footer-copyright">© 2026 PASSMATE</p>
           <nav className="footer-navigation" aria-label="하단 메뉴">
             <Link href="/cbt/" prefetch={false}>문제은행</Link>
+            <Link href="/practical/" prefetch={false}>실기</Link>
             <Link href="/store/" prefetch={false}>스토어</Link>
             <Link href="/library/" prefetch={false}>내 자료</Link>
             <Link href="/terms/" prefetch={false}>이용약관</Link>
@@ -25,6 +27,7 @@ export function SiteFooter() {
             {businessInfo.email && <a href={`mailto:${businessInfo.email}`}>문의</a>}
           </nav>
         </div>
+        {links}
         <div className="footer-business-block">
           <BusinessInformation />
         </div>

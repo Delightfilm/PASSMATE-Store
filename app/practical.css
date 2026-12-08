@@ -431,3 +431,25 @@
 .hw-timer__clock { margin: 18px 0; color: var(--success); font-size: 48px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
 .hw-timer__clock.is-low, .hw-timer__clock.is-over { color: var(--error); }
 @media (max-width: 767px) { .hw-timer__clock { font-size: 40px; } }
+
+/* 실기 종목 찾기 (/practical/) */
+.practical-hub__group { margin-top: 44px; }
+.practical-hub h2 span { margin-left: 4px; color: var(--muted); font-size: 16px; font-weight: 500; }
+.practical-hub__desc { margin: -6px 0 16px; color: var(--muted); font-size: 15px; line-height: 1.6; word-break: keep-all; }
+.practical-hub__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.practical-hub__grid a { display: flex; flex-direction: column; justify-content: center; gap: 6px; min-width: 0; min-height: 84px; padding: 16px; border: 1px solid var(--line); border-radius: var(--radius-control); background: var(--white); color: var(--ink); }
+.practical-hub__grid a:hover { border-color: var(--blue); background: var(--blue-soft); }
+.practical-hub__grid strong { display: flex; justify-content: space-between; gap: 8px; font-size: 16px; font-weight: 600; line-height: 1.4; word-break: keep-all; overflow-wrap: anywhere; }
+.practical-hub__grid span { color: var(--muted); font-size: 14px; line-height: 1.5; }
+.practical-hub__grid strong .qualification-arrow { color: var(--blue); }
+.practical-hub__empty { margin: 24px 0; color: var(--muted); font-size: 15px; }
+@media (max-width: 767px) { .practical-hub__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .practical-hub__grid a { min-height: 74px; padding: 12px; } .practical-hub__group { margin-top: 32px; } }
+
+/* 종목별 실기 화면 (/cbt/<종목>/practical/) */
+.practical-subject { padding-top: 28px; padding-bottom: 56px; }
+.practical-subject__head { max-width: 860px; margin-bottom: 28px; }
+.practical-subject__head h1 { margin: 14px 0 12px; font-size: clamp(28px, 3.6vw, 38px); line-height: 1.35; letter-spacing: -0.02em; word-break: keep-all; }
+.practical-subject__head p { margin: 0; color: var(--muted); font-size: 16px; line-height: 1.7; word-break: keep-all; }
+.practical-subject__links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.practical-subject__links a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border: 1px solid var(--line); border-radius: var(--radius-pill); color: var(--ink); font-size: var(--text-small); font-weight: 700; }
+.practical-subject__links a:hover { border-color: var(--blue); color: var(--blue); }

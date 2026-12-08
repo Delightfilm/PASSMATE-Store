@@ -25,6 +25,7 @@ import "./admin-members.css";
 import "@/lib/cbt-home-catalog";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
+import { FooterSeoLinks } from "@/components/cbt-public-content";
 import { PageTransition } from "@/components/page-transition";
 import { storeFontGuard } from "@/lib/store-font-guard";
 import { SITE_URL, HOME_TITLE, HOME_DESCRIPTION } from "@/lib/seo";
@@ -58,7 +59,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body>
         <Suspense><SiteHeader /></Suspense>
         <main><PageTransition>{children}</PageTransition></main>
-        <SiteFooter />
+        <SiteFooter links={<FooterSeoLinks />} />
         <Suspense><AnalyticsProvider /></Suspense>
       </body>
     </html>

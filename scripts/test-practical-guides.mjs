@@ -6,8 +6,12 @@ const read=file=>fs.readFileSync(new URL(`../${file}`,import.meta.url),'utf8');
 const exists=file=>fs.existsSync(new URL(`../${file}`,import.meta.url));
 for(const file of ['app/cbt/[certSlug]/practical/course/page.tsx','components/practical/practical-tab.tsx','components/practical/forklift-simulator.tsx','components/practical/forklift-draw.ts','lib/practical/forklift-course.ts','lib/practical/forklift-sim.ts','app/practical.css'])
   assert.ok(exists(file),`실기 파일 누락: ${file}`);
-assert.ok(!exists('app/practical'),'실기는 맨 위 서비스 탭이 아니라 CBT 종목 페이지의 탭입니다');
-assert.doesNotMatch(read('components/service-switcher.tsx'),/practical\//,'서비스 전환은 스토어·문제은행 두 개만 유지합니다');
+// 2026-12-08 사용자 요청: 우상단 서비스 전환은 스토어·문제은행·실기 세 개. 실기 첫 화면은 /practical/ (종목 찾기)
+assert.ok(exists('app/practical/page.tsx'),'실기 서비스 첫 화면');
+const switcher=read('components/service-switcher.tsx');
+for(const [label,href] of [['스토어','/store/'],['문제은행','/cbt/'],['실기','/practical/']]) assert.ok(switcher.includes(`label: "${label}", href: "${href}"`),`서비스 전환: ${label}`);
+const {serviceOf}=loadAnalyticsTs('components/service-switcher.tsx',{},{'next/link':{},'next/navigation':{usePathname:()=>'/'}});
+for(const [p,want] of [['/','cbt'],['/cbt/','cbt'],['/cbt/a/','cbt'],['/cbt/a/practical/','practical'],['/practical/','practical'],['/store/','passmate'],['/library/','passmate']]) assert.equal(serviceOf(p),want,`서비스 판정 ${p}`);
 assert.match(read('app/layout.tsx'),/import "\.\/practical\.css";/);
 
 // CBT 종목 페이지 탭: fragment(#practical)로만 상태를 보관하고, 실기 자료가 있는 종목에서만 보인다
@@ -24,12 +28,12 @@ assert.ok(!sitemap.some(item=>/\/practical\/[^/]+\//.test(item.url)),'연습 화
 
 const {practicalGuides,practicalTabHref,practicalSimulatorHref,findPracticalGuide,countRules,practicalGuideCheckedAt,practicalGuideHref}=loadAnalyticsTs('lib/practical-guides.ts',{URLSearchParams});
 // 종목별 실기 안내 공개 페이지: 사이트맵에 넣고, 머리말·꼬리말이 보이며, 연습 화면은 계속 noindex
-assert.equal(sitemap.filter(item=>/\/practical\/$/.test(item.url)).length,practicalGuides.length,'종목별 실기 안내 페이지는 사이트맵에 넣습니다');
+assert.equal(sitemap.filter(item=>/\/practical\/$/.test(item.url)).length,practicalGuides.length+1,'종목별 실기 화면과 실기 첫 화면은 사이트맵에 넣습니다');
 assert.equal(practicalGuideHref('화약취급기능사'),'/cbt/%ED%99%94%EC%95%BD%EC%B7%A8%EA%B8%89%EA%B8%B0%EB%8A%A5%EC%82%AC/practical/');
 const guidePage=read('app/cbt/[certSlug]/practical/page.tsx');
 assert.match(guidePage,/publicMetadata\(`\$\{guide\.title\} \| PASSMATE`, guide\.description, practicalGuideHref\(guide\.slug\)\)/,'정식 주소(canonical)는 실기 안내 페이지');
 assert.match(guidePage,/BreadcrumbList/);
-assert.match(guidePage,/practicalTabHref\(guide\.slug\)/,'연습은 실기 탭으로 보낸다');
+assert.ok(guidePage.includes('<PracticalTab guide={guide} />'),'종목별 실기 화면에서 바로 연습한다');
 assert.doesNotMatch(guidePage,/"use client"/,'검색엔진이 읽도록 서버에서 그린다');
 const hide=/^\/cbt\/[^/]+\/(exam\/|practical\/[^/]+\/)/;
 assert.ok(!hide.test('/cbt/a/practical/')&&hide.test('/cbt/a/practical/written/')&&hide.test('/cbt/a/exam/x/'),'머리말 숨김 규칙');
