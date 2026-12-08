@@ -408,3 +408,26 @@
 .ptab-check__progress button { margin-left: auto; min-height: 36px; padding: 0 14px; border: 1px solid var(--line); border-radius: var(--radius-pill); background: var(--white); color: var(--ink); font: inherit; font-size: var(--text-small); font-weight: 700; cursor: pointer; }
 .ptab-facts--safety { margin-top: 12px; }
 .ptab-loading { margin: 24px 0; color: var(--muted); font-size: var(--text-small); }
+
+/* 순서 맞추기 · 과제 시간 재기 (손작업·공정 종목) */
+.hw-drill__lead { margin: 14px 0 12px; font-size: 15px; line-height: 1.6; word-break: keep-all; }
+.hw-drill__answer { display: grid; gap: 8px; margin: 0 0 14px; padding: 0; list-style: none; }
+.hw-drill__answer button, .hw-drill__slot { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 10px 14px; border: 1px solid var(--line); border-radius: var(--radius-control); background: var(--white); color: var(--ink); font: inherit; font-size: 15px; line-height: 1.5; text-align: left; cursor: pointer; word-break: keep-all; }
+.hw-drill__answer button:disabled { cursor: default; }
+.hw-drill__slot { border-style: dashed; color: var(--muted); cursor: default; }
+.hw-drill__answer li.is-good button { border-color: var(--success); background: var(--success-soft); }
+.hw-drill__answer li.is-bad button { border-color: var(--error); background: var(--error-soft); }
+.hw-drill__no { display: inline-grid; place-items: center; flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--soft); color: var(--muted); font-size: var(--text-small); font-weight: 800; }
+.hw-drill__pool { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
+.hw-drill__pool button { min-height: 44px; padding: 8px 14px; border: 1px solid var(--line); border-radius: var(--radius-pill); background: var(--soft); color: var(--ink); font: inherit; font-size: 15px; cursor: pointer; }
+.hw-drill__pool button:hover { border-color: var(--blue); }
+.hw-drill__actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.hw-drill__actions .button { min-height: 48px; }
+.hw-drill__result { margin-top: 16px; padding: 16px 18px; border: 1px solid var(--line); border-radius: var(--radius-control); background: var(--soft); font-size: 15px; line-height: 1.6; }
+.hw-drill__result p { margin: 0 0 6px; }
+.hw-drill__result b { font-size: 21px; }
+.hw-drill__result ol { margin: 0; padding-left: 22px; }
+.hw-drill__label { color: var(--muted); font-size: var(--text-small); font-weight: 700; }
+.hw-timer__clock { margin: 18px 0; color: var(--success); font-size: 48px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.hw-timer__clock.is-low, .hw-timer__clock.is-over { color: var(--error); }
+@media (max-width: 767px) { .hw-timer__clock { font-size: 40px; } }

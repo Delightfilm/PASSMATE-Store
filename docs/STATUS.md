@@ -46,6 +46,13 @@
   특수용접기능사·도자기공예기능사·신발류제조기능사와 실기 안내가 없는 의류기사는 뺐다. 염색기능사는 날염(7302) 기준.
   실기 탭과 안내 자료는 `next/dynamic`으로 탭을 열 때만 불러오고 CBT 페이지는 `lib/practical-slugs.ts`만 쓴다
   (CBT 종목 페이지 첫 화면 JS 294 kB → 242 kB).
+- 공정·식별형 21종목 추가 (branch `claude/practical-process`, 2026-12-08): 미용사(일반·피부·네일)·미용장·이용사·이용장,
+  한식조리기능사·조리산업기사(공통, 한식조리산업기사 기준)·조리기능장·조주기능사·식품가공기능사·식품산업기사·세탁기능사,
+  버섯종균·산림·임업종묘·축산·수산양식·화훼장식기능사·생물분류기사(동물·식물). 근거는 Q-Net 종목정보와 공개문제 40개
+  파일(외곽 reports/practical-process-sources-20261208/, 조주기능사는 스캔 PDF를 쪽 이미지로 읽음). `HandworkInfo`에
+  `drills`(공개문제에 정해진 절차만, 순서 맞추기)와 `timings`(과제별 분, 거꾸로 세는 타이머) 추가, 손작업 종목은 작업 흐름
+  단계로 순서 맞추기를 자동 제공(`components/practical/handwork-drills.tsx`). 실기 안내 113종목.
+  바리스타-2급은 공식 시행기관 자료를 확인하지 못해(협회 사이트 접속 거부) 넣지 않았다.
 - Practical records sync to the account (branch `claude/practical-account-sync`, 2026-12-08): new table
   `practical_records` (migration `20261208120000_practical_records.sql`, own-row RLS, key pattern,
   ≤64 KB value, ≤200 rows per user, cascade on account delete). Browser localStorage stays the working

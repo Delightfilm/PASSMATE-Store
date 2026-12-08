@@ -46,7 +46,7 @@ export type PracticalGuide = {
   /** CAD 제도 종목: 도면 읽기 연습 (실제 시험은 CAD 작업형) */
   drawing?: { field: "기계" | "토목"; task: string };
   /** 손작업(작업형) 종목: 시험 방식·준비물·작업 흐름·실격 기준 점검표 */
-  handwork?: { tasks?: string[]; safety?: HandworkInfo["safety"]; openFiles?: string[] };
+  handwork?: { tasks?: string[]; safety?: HandworkInfo["safety"]; openFiles?: string[]; drills?: HandworkInfo["drills"]; timings?: HandworkInfo["timings"] };
   /** 연습 도구 하나를 쓰는 종목: 엑셀 함수(sheet)·분개(journal)·CNC 프로그램(cnc) */
   tool?: PracticalTool;
 };
@@ -931,7 +931,7 @@ function handworkGuide(h: HandworkInfo): PracticalGuide {
     examDay: h.prepare,
     notes: h.notes,
     simulator: "handwork-checklist",
-    handwork: { tasks: h.tasks, safety: h.safety, openFiles: h.openFiles },
+    handwork: { tasks: h.tasks, safety: h.safety, openFiles: h.openFiles, drills: h.drills, timings: h.timings },
     checkedAt: "2026-12-08",
     scopeNote: "실제 작업은 화면으로 연습할 수 없어요. 공구 다루기와 작품 완성은 Q-Net 공개문제와 교육기관 실습으로 준비하세요",
     sources: [
