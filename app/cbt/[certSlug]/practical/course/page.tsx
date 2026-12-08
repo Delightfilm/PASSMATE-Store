@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ForkliftSimulatorSwitch } from "@/components/practical/forklift-simulator-switch";
-import { findPracticalGuide, practicalTabHref } from "@/lib/practical-guides";
+import { findPracticalGuide, practicalGuideHref } from "@/lib/practical-guides";
 import { SEGMENTS, type Segment } from "@/lib/practical/forklift-sim";
 
 type Props = { params: Promise<{ certSlug: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> };
@@ -16,5 +16,5 @@ export default async function PracticalCoursePage({ params, searchParams }: Prop
   const query = await searchParams;
   const mode = query.mode === "exam" ? "exam" : "practice";
   const segment = SEGMENTS.some((item) => item.id === query.segment) ? (query.segment as Segment) : "full";
-  return <div className="fsim-page"><ForkliftSimulatorSwitch backHref={practicalTabHref(guide.slug)} initialMode={mode} initialSegment={segment} /></div>;
+  return <div className="fsim-page"><ForkliftSimulatorSwitch backHref={practicalGuideHref(guide.slug)} initialMode={mode} initialSegment={segment} /></div>;
 }

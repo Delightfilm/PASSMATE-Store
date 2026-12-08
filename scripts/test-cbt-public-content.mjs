@@ -55,10 +55,16 @@ for (const field of ["무대음향", "무대기계", "무대조명"]) {
 }
 const { AppRouterContext } = createRequire(import.meta.url)("next/dist/shared/lib/app-router-context.shared-runtime");
 const home = renderToStaticMarkup(React.createElement(AppRouterContext.Provider, { value: {} }, load(path.join(root, "app/page.tsx")).default()));
+// 주요 종목 링크는 화면 본문이 아니라 모든 공개 화면의 바닥글(서버 HTML)에 둔다 (2026-12-08 사용자 요청: 첫 화면 정리)
+const footerLinks = renderToStaticMarkup(load(path.join(root, "components/cbt-public-content.tsx")).FooterSeoLinks());
+assert.match(fs.readFileSync(path.join(root, "app/layout.tsx"), "utf8"), /<SiteFooter links=\{<FooterSeoLinks \/>\} \/>/,"footer links must be server-rendered on every public page");
 for (const slug of ["전기기능사", "지게차운전기능사", ...["무대음향", "무대기계", "무대조명"].flatMap(field => [1,2,3].map(grade => `${field}-${grade}급`))]) {
-  assert.ok(hub.includes(`/cbt/${encodeURIComponent(slug)}/`), `cold hub link missing: ${slug}`);
-  assert.ok(home.includes(`/cbt/${encodeURIComponent(slug)}/`), `cold home link missing: ${slug}`);
+  assert.ok(footerLinks.includes(`/cbt/${encodeURIComponent(slug)}/`), `cold footer link missing: ${slug}`);
 }
+for (const field of ["무대음향", "무대기계", "무대조명"]) for (const grade of [1,2,3]) assert.ok(footerLinks.includes(`aria-label="${field} ${grade}급 문제풀이"`));
+assert.ok(footerLinks.includes('href="/practical/"'), "footer must lead crawlers to the practical hub");
+assert.ok(!home.includes("종목별 문제은행") && !home.includes("개념부터 복습하기"), "home stays focused on search and quick picks");
+assert.ok(!hub.includes("종목별 문제은행") && !hub.includes("개념부터 복습하기"), "CBT hub stays focused on the subject picker");
 assert.match(hub, /문제은행/); assert.match(hub, /CBT/);
 for (const slug of ["missing-qualification", "%E0%A4%A"]) {
   const meta = await route.generateMetadata({ params: Promise.resolve({ certSlug: slug }) });

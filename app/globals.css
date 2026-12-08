@@ -1308,3 +1308,19 @@ body{word-break:keep-all}
 .learning-home-container>.cbt-topics{width:100%;padding-left:0;padding-right:0}
 @media(max-width:767px){.cbt-public-intro{padding-top:28px}.cbt-public-guide h2{font-size:20px}.cbt-tool-title{font-size:24px}}
 @media(max-width:767px){.cbt-topics{padding-top:28px}.cbt-topic-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.cbt-topic-card{grid-column:span 1;padding:14px;min-height:96px}.cbt-topic-stage{grid-column:span 2;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px}.cbt-topic-stage h3{margin:0;flex-shrink:0}.cbt-topic-grades{flex:0 1 192px;width:100%;min-width:152px}}
+
+/* 서비스 전환 3개 (스토어·문제은행·실기) */
+.service-switcher{width:auto}
+.service-switcher .service-switcher__tab{flex:0 0 auto;min-width:64px;padding:0 14px}
+@media (max-width:767px){.service-switcher{width:auto}.service-switcher .service-switcher__tab{min-width:50px;padding:0 9px}}
+
+/* 바닥글 바로가기 (검색엔진용 주요 종목·공부 방법·실기) */
+.footer-seo-links{display:grid;gap:8px;padding:18px 0;border-bottom:1px solid rgba(255,255,255,.12);font-size:13px;line-height:1.6}
+.footer-seo-links nav{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}
+.footer-seo-links strong{min-width:64px;color:rgba(255,255,255,.9);font-weight:700}
+.footer-seo-links a{color:rgba(255,255,255,.62)}
+.footer-seo-links a:hover{color:#fff;text-decoration:underline}
+.site-footer .footer-seo-links{padding:8px 0 4px;border-bottom:0;gap:0}
+.site-footer .footer-seo-links a{display:inline-flex;align-items:center;min-height:36px;color:rgba(255,255,255,.58);font-size:13px;font-weight:400}
+.site-footer .footer-seo-links a:hover{color:#fff}
+.site-footer .footer-seo-links strong{font-size:13px;color:rgba(255,255,255,.82)}

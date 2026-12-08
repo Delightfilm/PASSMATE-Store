@@ -30,10 +30,11 @@ const {AppRouterContext}=await import('next/dist/shared/lib/app-router-context.s
 const homeModule=loadAnalyticsTs('app/page.tsx');
 const home=renderToStaticMarkup(React.createElement(AppRouterContext.Provider,{value:{}},homeModule.default()));
 const hub=renderToStaticMarkup(loadAnalyticsTs('app/cbt/page.tsx',{}, {'@/components/question-bank-client':{QuestionBankClient:()=>null}}).default());
-for(const html of [home,hub]){
- assert.ok(html.includes('aria-label="종목별 학습 안내"'),'Public home and hub must expose authored guides before client hydration');
- for(const guide of learningGuides)assert.ok(html.includes(`href="${learningGuideHref(guide.slug)}"`),'Public guide discovery must not require NAS or login');
-}
+// 공부 방법 링크는 첫 화면·문제은행 목록 본문에서 빼고(2026-12-08 사용자 요청) 모든 공개 화면의 바닥글(서버 HTML)에 둔다
+const footerLinks=renderToStaticMarkup(loadAnalyticsTs('components/cbt-public-content.tsx').FooterSeoLinks());
+assert.ok(footerLinks.includes('aria-label="종목별 학습 안내"'),'Public pages must expose authored guides before client hydration');
+for(const guide of learningGuides)assert.ok(footerLinks.includes(`href="${learningGuideHref(guide.slug)}"`),'Public guide discovery must not require NAS or login');
+for(const html of [home,hub]) assert.ok(!html.includes('개념부터 복습하기'),'Guide links live in the footer, not in the home or hub body');
 for(const guide of learningGuides){
  const params=Promise.resolve({certSlug:encodeURIComponent(guide.slug)});
  const html=renderToStaticMarkup(await route.default({params}));

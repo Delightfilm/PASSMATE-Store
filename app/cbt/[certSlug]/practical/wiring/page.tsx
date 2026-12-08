@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ElectricWiring } from "@/components/practical/electric-wiring";
-import { findPracticalGuide, practicalTabHref } from "@/lib/practical-guides";
+import { findPracticalGuide, practicalGuideHref } from "@/lib/practical-guides";
 import { findElectricTask } from "@/lib/practical/electric-tasks";
 
 type Props = { params: Promise<{ certSlug: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> };
@@ -16,5 +16,5 @@ export default async function PracticalWiringPage({ params, searchParams }: Prop
   const query = await searchParams;
   const mode = query.mode === "exam" ? "exam" : "practice";
   const task = findElectricTask(typeof query.task === "string" ? query.task : undefined).id;
-  return <div className="esim-page"><ElectricWiring backHref={practicalTabHref(guide.slug)} initialTask={task} initialMode={mode} /></div>;
+  return <div className="esim-page"><ElectricWiring backHref={practicalGuideHref(guide.slug)} initialTask={task} initialMode={mode} /></div>;
 }

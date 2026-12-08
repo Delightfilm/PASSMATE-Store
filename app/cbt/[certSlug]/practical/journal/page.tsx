@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { JournalPractice } from "@/components/practical/journal-practice";
-import { findPracticalGuide, practicalTabHref } from "@/lib/practical-guides";
+import { findPracticalGuide, practicalGuideHref } from "@/lib/practical-guides";
 
 type Props = { params: Promise<{ certSlug: string }> };
 
@@ -12,5 +12,5 @@ export const dynamic = "force-dynamic";
 export default async function PracticalJournalPage({ params }: Props) {
   const guide = findPracticalGuide((await params).certSlug);
   if (!guide || guide.tool?.route !== "journal" || !guide.tool.grade) notFound();
-  return <div className="esim-page wsim-page"><JournalPractice slug={guide.slug} backHref={practicalTabHref(guide.slug)} grade={guide.tool.grade} /></div>;
+  return <div className="esim-page wsim-page"><JournalPractice slug={guide.slug} backHref={practicalGuideHref(guide.slug)} grade={guide.tool.grade} /></div>;
 }

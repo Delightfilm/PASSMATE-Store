@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { MeasurePractice } from "@/components/practical/measure-practice";
-import { findPracticalGuide, practicalTabHref } from "@/lib/practical-guides";
+import { findPracticalGuide, practicalGuideHref } from "@/lib/practical-guides";
 import { MEASURE_KINDS, type MeasureKind } from "@/lib/practical/measure";
 
 type Props = { params: Promise<{ certSlug: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> };
@@ -17,5 +17,5 @@ export default async function PracticalMeasurePage({ params, searchParams }: Pro
   const mode = query.mode === "exam" ? "exam" : "practice";
   const kindParam = typeof query.kind === "string" ? query.kind : undefined;
   const kind = MEASURE_KINDS.some((k) => k.kind === kindParam) ? (kindParam as MeasureKind) : undefined;
-  return <div className="esim-page wsim-page"><MeasurePractice key={`${mode}-${kind ?? ""}`} backHref={practicalTabHref(guide.slug)} initialMode={mode} initialKind={kind} /></div>;
+  return <div className="esim-page wsim-page"><MeasurePractice key={`${mode}-${kind ?? ""}`} backHref={practicalGuideHref(guide.slug)} initialMode={mode} initialKind={kind} /></div>;
 }

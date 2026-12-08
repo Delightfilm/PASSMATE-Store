@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { WrittenPractice } from "@/components/practical/written-practice";
-import { findPracticalGuide, practicalTabHref, usesWrittenSet } from "@/lib/practical-guides";
+import { findPracticalGuide, practicalGuideHref, usesWrittenSet } from "@/lib/practical-guides";
 import { findWrittenSet } from "@/lib/practical/written-data";
 
 type Props = { params: Promise<{ certSlug: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> };
@@ -24,5 +24,5 @@ export default async function PracticalWrittenPage({ params, searchParams }: Pro
   const retryWrong = mode === "practice" && query.retry === "wrong";
   // 내부 근거 기록(basis)은 화면 데이터로 보내지 않는다
   const publicSet = { ...set, items: set.items.map((item) => ({ ...item, basis: "" })) };
-  return <div className="esim-page wsim-page"><WrittenPractice key={`${mode}-${part ?? ""}-${area ?? ""}-${retryWrong}`} set={publicSet}backHref={practicalTabHref(guide.slug)} initialMode={mode} part={part} area={area} retryWrong={retryWrong} label={guide.simulator === "stage-practice" ? (mode === "exam" ? "실전 연습" : "실기 연습") : guide.simulator === "bake-process" ? "공정 확인 문제" : guide.simulator === "drawing-read" ? "도면 읽기 문제" : guide.tool?.route === "written" ? guide.tool.title : undefined} /></div>;
+  return <div className="esim-page wsim-page"><WrittenPractice key={`${mode}-${part ?? ""}-${area ?? ""}-${retryWrong}`} set={publicSet}backHref={practicalGuideHref(guide.slug)} initialMode={mode} part={part} area={area} retryWrong={retryWrong} label={guide.simulator === "stage-practice" ? (mode === "exam" ? "실전 연습" : "실기 연습") : guide.simulator === "bake-process" ? "공정 확인 문제" : guide.simulator === "drawing-read" ? "도면 읽기 문제" : guide.tool?.route === "written" ? guide.tool.title : undefined} /></div>;
 }

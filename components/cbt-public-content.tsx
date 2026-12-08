@@ -96,3 +96,23 @@ export function LearningGuideLinks({ embedded = false }: { embedded?: boolean } 
 function DisclosureArrow() {
   return <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="m6 9 6 6 6-6" /></svg>;
 }
+
+/**
+ * 바닥글 바로가기 (모든 공개 화면 서버 HTML에 들어간다).
+ * 첫 화면·문제은행 목록은 종목 검색이 브라우저에서 그려지므로, 검색엔진이 주요 종목·공부 방법·실기 화면을 찾도록
+ * 화면 본문 대신 바닥글에 작은 링크로 둔다.
+ */
+export function FooterSeoLinks() {
+  const skills = priorityQualifications.filter(item => !item.title.startsWith("무대")).sort((a, b) => a.title.localeCompare(b.title, "ko"));
+  const stages = ["무대음향", "무대기계", "무대조명"].flatMap(field => [1, 2, 3].map(grade => priorityQualifications.find(item => item.slug === `${field}-${grade}급`)).filter((item): item is (typeof priorityQualifications)[number] => Boolean(item)));
+  return <div className="footer-seo-links">
+    <nav aria-label="자격증 바로가기"><strong>문제은행</strong>
+      {skills.map(item => <Link key={item.slug} href={qualificationHref(item.slug)} prefetch={false}>{item.title}</Link>)}
+      {stages.map(item => <Link key={item.slug} href={qualificationHref(item.slug)} prefetch={false} aria-label={`${item.title} 문제풀이`}>{item.title}</Link>)}
+    </nav>
+    <nav aria-label="종목별 학습 안내"><strong>공부 방법</strong>
+      {learningGuides.map(guide => <Link key={guide.slug} href={learningGuideHref(guide.slug)} prefetch={false}>{publicQualifications.find(item => item.slug === guide.slug)?.title ?? guide.slug}</Link>)}
+    </nav>
+    <nav aria-label="실기"><strong>실기</strong><Link href="/practical/" prefetch={false}>실기 종목 전체</Link></nav>
+  </div>;
+}

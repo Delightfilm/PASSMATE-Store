@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ProjectionPractice } from "@/components/practical/projection-practice";
-import { findPracticalGuide, practicalTabHref } from "@/lib/practical-guides";
+import { findPracticalGuide, practicalGuideHref } from "@/lib/practical-guides";
 import { PROJECTION_KINDS } from "@/lib/practical/drawing-meta";
 import type { ViewKind } from "@/lib/practical/projection";
 
@@ -16,5 +16,5 @@ export default async function PracticalProjectionPage({ params, searchParams }: 
   if (!guide || guide.simulator !== "drawing-read") notFound();
   const query = await searchParams;
   const kind = PROJECTION_KINDS.find((k) => k.kind === query.kind)?.kind ?? ("front" as ViewKind);
-  return <div className="esim-page wsim-page"><ProjectionPractice key={kind} slug={guide.slug} backHref={practicalTabHref(guide.slug)} initialKind={kind} /></div>;
+  return <div className="esim-page wsim-page"><ProjectionPractice key={kind} slug={guide.slug} backHref={practicalGuideHref(guide.slug)} initialKind={kind} /></div>;
 }
