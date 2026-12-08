@@ -1,6 +1,7 @@
 "use client";
 
-import { PracticeBack } from "./practical-ui";
+import { notePracticalWrite } from "@/lib/practical/record-events";
+import { PracticeBack, usePracticalSynced } from "./practical-ui";
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
@@ -11,7 +12,7 @@ function readStats(): CncStats {
   try { const raw = window.localStorage.getItem(CNC_STATS_KEY); const parsed: unknown = raw ? JSON.parse(raw) : {}; return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? (parsed as CncStats) : {}; } catch { return {}; }
 }
 function writeStats(stats: CncStats) {
-  try { window.localStorage.setItem(CNC_STATS_KEY, JSON.stringify(stats)); } catch { /* 저장이 막혀도 화면 기록은 남는다 */ }
+  try { window.localStorage.setItem(CNC_STATS_KEY, JSON.stringify(stats)); notePracticalWrite(); } catch { /* 저장이 막혀도 화면 기록은 남는다 */ }
 }
 
 const MACHINE_INFO: Record<CncMachine, { label: string; note: string }> = {
@@ -169,6 +170,7 @@ export function CncPractice({ slug, backHref, machine }: { slug: string; backHre
   const [value, setValue] = useState("");
   const [calcOk, setCalcOk] = useState<boolean | null>(null);
   const [stats, setStats] = useState<CncStats>({});
+  usePracticalSynced(() => setStats(readStats()));
   const section = useRef<HTMLElement>(null);
   useEffect(() => { setStats(readStats()); }, []);
 

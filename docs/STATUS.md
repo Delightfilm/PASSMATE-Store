@@ -38,6 +38,17 @@
   2026-12-08 law.go.kr 대조)에만 근거하고 `basis`에 단원·조문을 적었다. 기존 문항 문장은 그대로 두고 배점만
   다시 나눠 종목(부분)별 합 100. 원고에 수치가 없거나 범위 밖인 단원(KS 판정값, 별표 미확보 수치 등)은 만들지 않았다.
   채점기가 하이픈·괄호를 지우므로 음수·좌표 답은 숫자 칸으로 나눴다. 계산 답은 다시 계산해 확인.
+- Practical records sync to the account (branch `claude/practical-account-sync`, 2026-12-08): new table
+  `practical_records` (migration `20261208120000_practical_records.sql`, own-row RLS, key pattern,
+  ≤64 KB value, ≤200 rows per user, cascade on account delete). Browser localStorage stays the working
+  copy; `lib/practical/record-merge.ts` merges run lists by `at` (newest first, 20/30 cap) and stats by
+  max/OR/union (no double counting). Practice screens only fire `notePracticalWrite()`; the Supabase
+  code is loaded lazily by `PracticalAccountSync` (tab chooser + `app/cbt/[certSlug]/practical/layout.tsx`).
+  If the table is missing or the request fails, nothing is claimed as saved. The migration was applied by hand to Supabase
+  `fmecqeadghrdisirucqm` on 2026-12-08 (CLI `db query --file` in one transaction + `schema_migrations` row
+  `20261208120000`; checked RLS on, 4 policies, limit trigger, anon no select). Merging alone does not apply it.
+  Verified: PGlite in-memory run of the migration (own-row access, anon denied, key/size/count limits,
+  cascade); logged-out UI on the dev server. Not verified: logged-in sync across two real devices.
   Sources: reports/practical-explosives-20261208.
 
 ### Practical tab / stage equipment practice (M9) — 2026-12-07 (released, PR #77·#78)

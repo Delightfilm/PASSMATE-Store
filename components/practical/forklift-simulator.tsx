@@ -1,5 +1,6 @@
 "use client";
 
+import { notePracticalWrite } from "@/lib/practical/record-events";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ASSUMED, DRUM, PALLET, STD_PALLET, VEHICLE as V } from "@/lib/practical/forklift-course";
@@ -16,7 +17,7 @@ export function readRuns(): RunRecord[] {
   try { const raw = window.localStorage.getItem(RUNS_KEY); const parsed: unknown = raw ? JSON.parse(raw) : []; return Array.isArray(parsed) ? (parsed as RunRecord[]).slice(0, 30) : []; } catch { return []; }
 }
 export function saveRun(run: RunRecord) {
-  try { window.localStorage.setItem(RUNS_KEY, JSON.stringify([run, ...readRuns()].slice(0, 30))); } catch { /* 저장이 막혀도 결과 화면은 보인다 */ }
+  try { window.localStorage.setItem(RUNS_KEY, JSON.stringify([run, ...readRuns()].slice(0, 30))); notePracticalWrite(); } catch { /* 저장이 막혀도 결과 화면은 보인다 */ }
 }
 
 export const fmt = (sec: number) => `${Math.floor(Math.max(0, sec) / 60)}:${String(Math.floor(Math.max(0, sec) % 60)).padStart(2, "0")}`;

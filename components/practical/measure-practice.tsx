@@ -1,5 +1,6 @@
 "use client";
 
+import { notePracticalWrite } from "@/lib/practical/record-events";
 import { PracticeBack } from "./practical-ui";
 
 import Link from "next/link";
@@ -15,7 +16,7 @@ const clock = (sec: number) => { const s = Math.max(0, Math.floor(sec)); return 
 const newSeed = () => Math.floor(Math.random() * 1_000_000_000);
 
 function saveRun(run: MeasureRun) {
-  try { const raw = window.localStorage.getItem(MEASURE_RUNS_KEY); const list: unknown = raw ? JSON.parse(raw) : []; const prev = Array.isArray(list) ? (list as MeasureRun[]).filter((r) => r.at !== run.at) : []; window.localStorage.setItem(MEASURE_RUNS_KEY, JSON.stringify([run, ...prev].slice(0, 20))); } catch { /* 저장이 막혀도 결과는 화면에 남는다 */ }
+  try { const raw = window.localStorage.getItem(MEASURE_RUNS_KEY); const list: unknown = raw ? JSON.parse(raw) : []; const prev = Array.isArray(list) ? (list as MeasureRun[]).filter((r) => r.at !== run.at) : []; window.localStorage.setItem(MEASURE_RUNS_KEY, JSON.stringify([run, ...prev].slice(0, 20))); notePracticalWrite(); } catch { /* 저장이 막혀도 결과는 화면에 남는다 */ }
 }
 
 /** 정밀측정기능사 측정 연습: 측정기 눈금 읽기·측정값 계산 (무작위 값) */

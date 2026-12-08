@@ -18,11 +18,22 @@ assert.match(client,/next === "practical" && !practical \? "exams"/,'실기 자�
 
 // 시뮬레이션 화면: 검색 제외, 헤더·푸터 숨김(시험 화면과 같은 몰입 화면)
 assert.match(read('app/cbt/[certSlug]/practical/course/page.tsx'),/robots: \{ index: false, follow: false \}/);
-for(const file of ['components/site-header.tsx','components/site-footer.tsx','components/service-switcher.tsx']) assert.match(read(file),/\(exam\|practical\)/,file);
+for(const file of ['components/site-header.tsx','components/site-footer.tsx','components/service-switcher.tsx']) assert.ok(read(file).includes(String.raw`\/cbt\/[^/]+\/(exam\/|practical\/[^/]+\/)`),`${file}: 시험·연습 화면에서만 숨기고 실기 안내 페이지(/practical/)에는 보인다`);
 const sitemap=loadAnalyticsTs('app/sitemap.ts').default();
-assert.ok(!sitemap.some(item=>item.url.includes('/practical/')),'연습 화면은 사이트맵에 넣지 않습니다');
+assert.ok(!sitemap.some(item=>/\/practical\/[^/]+\//.test(item.url)),'연습 화면은 사이트맵에 넣지 않습니다');
 
-const {practicalGuides,practicalTabHref,practicalSimulatorHref,findPracticalGuide,countRules,practicalGuideCheckedAt}=loadAnalyticsTs('lib/practical-guides.ts',{URLSearchParams});
+const {practicalGuides,practicalTabHref,practicalSimulatorHref,findPracticalGuide,countRules,practicalGuideCheckedAt,practicalGuideHref}=loadAnalyticsTs('lib/practical-guides.ts',{URLSearchParams});
+// 종목별 실기 안내 공개 페이지: 사이트맵에 넣고, 머리말·꼬리말이 보이며, 연습 화면은 계속 noindex
+assert.equal(sitemap.filter(item=>/\/practical\/$/.test(item.url)).length,practicalGuides.length,'종목별 실기 안내 페이지는 사이트맵에 넣습니다');
+assert.equal(practicalGuideHref('화약취급기능사'),'/cbt/%ED%99%94%EC%95%BD%EC%B7%A8%EA%B8%89%EA%B8%B0%EB%8A%A5%EC%82%AC/practical/');
+const guidePage=read('app/cbt/[certSlug]/practical/page.tsx');
+assert.match(guidePage,/publicMetadata\(`\$\{guide\.title\} \| PASSMATE`, guide\.description, practicalGuideHref\(guide\.slug\)\)/,'정식 주소(canonical)는 실기 안내 페이지');
+assert.match(guidePage,/BreadcrumbList/);
+assert.match(guidePage,/practicalTabHref\(guide\.slug\)/,'연습은 실기 탭으로 보낸다');
+assert.doesNotMatch(guidePage,/"use client"/,'검색엔진이 읽도록 서버에서 그린다');
+const hide=/^\/cbt\/[^/]+\/(exam\/|practical\/[^/]+\/)/;
+assert.ok(!hide.test('/cbt/a/practical/')&&hide.test('/cbt/a/practical/written/')&&hide.test('/cbt/a/exam/x/'),'머리말 숨김 규칙');
+assert.match(read('components/cbt-public-content.tsx'),/practicalGuideHref\(qualification\.slug\)/,'CBT 종목 페이지에서 실기 안내로 연결');
 assert.match(practicalGuideCheckedAt,/^\d{4}-\d{2}-\d{2}$/);
 assert.equal(new Set(Array.from(practicalGuides,g=>g.slug)).size,practicalGuides.length);
 for(const guide of practicalGuides){

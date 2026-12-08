@@ -1,6 +1,7 @@
 "use client";
 
-import { PracticeBack } from "./practical-ui";
+import { notePracticalWrite } from "@/lib/practical/record-events";
+import { PracticeBack, usePracticalSynced } from "./practical-ui";
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -11,7 +12,7 @@ function readStats(): BakeStats {
   try { const raw = window.localStorage.getItem(BAKE_STATS_KEY); const parsed: unknown = raw ? JSON.parse(raw) : {}; return parsed && typeof parsed === "object" ? (parsed as BakeStats) : {}; } catch { return {}; }
 }
 function writeStats(stats: BakeStats) {
-  try { window.localStorage.setItem(BAKE_STATS_KEY, JSON.stringify(stats)); } catch { /* 저장이 막혀도 화면 기록은 남는다 */ }
+  try { window.localStorage.setItem(BAKE_STATS_KEY, JSON.stringify(stats)); notePracticalWrite(); } catch { /* 저장이 막혀도 화면 기록은 남는다 */ }
 }
 const show = (q: BakeQuestion) => `${q.answer.toLocaleString("ko-KR", { maximumFractionDigits: q.digits === 0 ? 0 : q.digits })}${q.unit ? ` ${q.unit}` : ""}`;
 
@@ -25,6 +26,7 @@ export function BakePractice({ slug, backHref, initialKind }: { slug: string; ba
   const [streak, setStreak] = useState(0);
   const [session, setSession] = useState({ tried: 0, correct: 0 });
   const [stats, setStats] = useState<BakeStats>({});
+  usePracticalSynced(() => setStats(readStats()));
   const input = useRef<HTMLInputElement>(null);
   // 무작위 문제는 화면이 붙은 뒤에 만든다 (서버 화면과 어긋나지 않도록)
   useEffect(() => { setQuestion(makeBakeQuestion(kind)); setValue(""); setResult(null); }, [kind, round]);
