@@ -159,7 +159,7 @@ export const stageMachinery1Set: WrittenSet = {
   timeLimitSeconds: 7200,
   items: [
     {
-      id: "sm1-01", area: "하중 계획", points: 7, showWork: true,
+      id: "sm1-01", area: "하중 계획", points: 3, showWork: true,
       prompt: "질량 300 kg 리프트 플랫폼에 450 kg을 실었습니다(g = 9.81 m/s², 위 방향 +, 강체 단일 지지 모델). ① 정지 상태의 지지력, ② 위로 0.6 m/s²로 가속하며 올라갈 때의 지지력을 kN으로 구하세요. ③ 아래 네 상태 가운데 지지력이 ②와 같은 것을 모두 고르세요.",
       blanks: [
         { kind: "number", label: "① 정지 지지력", answer: 7.3575, tolerance: 0.005, unit: "kN" },
@@ -174,7 +174,7 @@ export const stageMachinery1Set: WrittenSet = {
       basis: "official-stage-machinery-1 CORE 1-53 예제(200+300 kg, 4.905 kN, a 0.5→5.155 kN, 상승 감속 4.655 / 하강 감속 5.155 kN), 가속도 방향이 부호 결정",
     },
     {
-      id: "sm1-02", area: "하중 계획", points: 7, showWork: true,
+      id: "sm1-02", area: "하중 계획", points: 3, showWork: true,
       prompt: "길이 8 m 배튼을 양 끝 두 점으로 지지하는 모델로 걸기 계획을 세웁니다. 배튼과 막의 무게가 100 N/m로 고르게 걸리고, 왼쪽 끝에서 2 m에 900 N 조명 장치를 답니다. 600 N 장치를 하나 더 달아 두 반력을 같게 하려면 왼쪽 끝에서 몇 m에 달아야 하나요? 그때 반력은 각각 얼마인가요?",
       blanks: [
         { kind: "number", label: "600 N 위치", answer: 7, abs: 0.01, unit: "m" },
@@ -184,7 +184,7 @@ export const stageMachinery1Set: WrittenSet = {
       basis: "official-stage-machinery-1 CORE 1-31 두 수직지지 단순보, ΣF=0·ΣM=0 예제(4 m, q 100, P 600@1 m→650/350 N), 다중 지지 등분 금지 / 1-5 분포하중 합력·중앙",
     },
     {
-      id: "sm1-03", area: "하중 계획", points: 8, showWork: true,
+      id: "sm1-03", area: "하중 계획", points: 4, showWork: true,
       prompt: "무게중심이 한쪽으로 치우친 W = 3000 N 장치를 두 다리 슬링으로 듭니다. 왼쪽 다리는 수평과 60°, 오른쪽 다리는 45°이고 훅은 고리보다 1.5 m 높습니다. 왼쪽·오른쪽 다리 장력과, 왼쪽 고리에서 무게중심까지의 수평 거리를 구하세요. (정적 모델, 슬링 자중 제외)",
       scene: {
         svg: SCENE_SLING,
@@ -200,7 +200,7 @@ export const stageMachinery1Set: WrittenSet = {
       basis: "official-stage-machinery-1 CORE 1-27 '편심과 다리별 분담: 각 다리의 자체 각도와 수직 분담으로 계산', 수평 성분 T cosθ / 1-2 벡터 합성과 분해 / 1-3 평형",
     },
     {
-      id: "sm1-04", area: "하중 계획", points: 7, showWork: true,
+      id: "sm1-04", area: "하중 계획", points: 3, showWork: true,
       prompt: "① 아버에 이동 도르래가 있는 복식(2:1) 계통에서 공연 중 배튼 쪽 장치가 60 kg 늘어납니다. 정적 균형을 위해 아버 쪽 총질량은 얼마나 늘려야 하나요? ② 별도의 단식(1:1) 계통에서 배튼 쪽 260 kg, 아버 쪽 240 kg일 때 배튼을 0.25 m/s²로 가속하며 올리는 데 필요한 배튼 쪽 환산 힘(마찰 저항 40 N, g = 9.81)과 ③ 같은 계통을 일정 속도로 올릴 때의 환산 힘을 구하세요.",
       blanks: [
         { kind: "number", label: "① 아버 증가", answer: 120, abs: 0, unit: "kg" },
@@ -211,7 +211,7 @@ export const stageMachinery1Set: WrittenSet = {
       basis: "official-stage-machinery-1 CORE 1-30 A=2B, 배튼측 40 kg 증가→80 kg 예제 / 1-32 F=(mB−mA)g+(mB+mA)a+f, 예제(220/200 kg, a 0.2, f 30→310.2 N)",
     },
     {
-      id: "sm1-05", area: "하중 계획", points: 8, showWork: true,
+      id: "sm1-05", area: "하중 계획", points: 4, showWork: true,
       prompt: "드럼식 윈치를 검토합니다. 로프 한 가닥의 장력 5000 N, 현재 층의 유효 감김지름 0.25 m, 목표 로프 속력 0.5 m/s, 감속기 효율 0.85, 모터 정격 회전수 1740 rpm입니다. 드럼 회전수, 드럼 토크, 필요한 모터 축 출력, 필요한 감속비를 구하세요. (정속·미끄럼 없는 모델)",
       blanks: [
         { kind: "number", label: "드럼 회전수", answer: 38.197, tolerance: 0.005, unit: "rpm" },
@@ -223,7 +223,7 @@ export const stageMachinery1Set: WrittenSet = {
       basis: "official-stage-machinery-1 CORE 1-29 v=πDeff n/60, T=F Deff/2, Pout=Fv, Pin=Pout/η, 모터rpm과 드럼rpm 구별 / 1-22 감속비",
     },
     {
-      id: "sm1-06", area: "하중 계획", points: 6, showWork: true,
+      id: "sm1-06", area: "하중 계획", points: 3, showWork: true,
       prompt: "총질량 3000 kg(g = 9.81)인 플랫폼을 피스톤 지름 160 mm 유압 실린더 하나로 밀어 올립니다(로드 쪽 배압·마찰 제외). ① 필요한 게이지 압력(MPa), ② 0.05 m/s로 올리는 데 필요한 유량(L/min), ③ 그때의 유압 동력(W)을 구하세요.",
       blanks: [
         { kind: "number", label: "① 압력", answer: 1.4637, tolerance: 0.005, unit: "MPa" },
@@ -234,7 +234,7 @@ export const stageMachinery1Set: WrittenSet = {
       basis: "official-stage-machinery-1 CORE 1-34 A₁=πD²/4, v=Q/A, P=ΔpQ, 기계 출력 Fv, L/min 환산 예제 / 1-33 p=F/A",
     },
     {
-      id: "sm1-07", area: "전환 장치·제어", points: 7, showWork: true,
+      id: "sm1-07", area: "전환 장치·제어", points: 4, showWork: true,
       prompt: "반지름 7.0 m 회전무대 위 세트의 바깥 모서리가 회전 중심에서 7.8 m 떨어져 원판 밖으로 나와 있습니다. 옆에 세워 둔 왜건의 가장 가까운 면은 회전 중심에서 8.0 m입니다. ① 회전 중 세트와 왜건의 최소 간격, ② 1.5 rpm일 때 세트 모서리의 선속도, ③ 1.5 rpm으로 120° 회전하는 시간(가감속 제외)을 구하고, ④ 간섭 검토에 쓸 반지름을 고르세요.",
       scene: {
         svg: SCENE_REVOLVE,
@@ -251,7 +251,7 @@ export const stageMachinery1Set: WrittenSet = {
       basis: "official-stage-machinery-1 CORE 1-52 목표점과 이동 영역, '회전무대의 돌출 세트는 원판 가장자리보다 넓은 영역을 훑음', 간격 예제 / 3급 CORE 1-27 원주 속력",
     },
     {
-      id: "sm1-08", area: "전환 장치·제어", points: 6, showWork: true,
+      id: "sm1-08", area: "전환 장치·제어", points: 3, showWork: true,
       prompt: "두 점 호이스트 A·B(간격 4.000 m)로 플랫폼을 동기 운전합니다. 같은 좌표 기준에서 A는 2.000 m, B는 1.992 m입니다. ① 높이 차(mm), ② 기울기 각도(°)를 구하세요. ③ 12 kN 하중이 A에서 1.5 m 위치에 있을 때 두 지점 단순 지지 모델의 A 반력은? ④ 두 축 위치가 완전히 같아지면 두 호이스트의 하중도 같아지나요?",
       scene: {
         svg: SCENE_SYNC,
@@ -268,7 +268,7 @@ export const stageMachinery1Set: WrittenSet = {
       basis: "official-stage-machinery-1 CORE 1-51 위치 차·기울기 예제(2.000/1.995 m, 간격 2 m→5 mm, 0.143°), 반력 예제(4 m, 10 kN@1 m→7.5/2.5 kN), 위치 동기≠하중 분담",
     },
     {
-      id: "sm1-09", area: "전환 장치·제어", points: 6,
+      id: "sm1-09", area: "전환 장치·제어", points: 3,
       prompt: "무대기계 운전 허용 논리와 PLC 처리에 관한 설명입니다. 옳은 것을 모두 고르세요.",
       blanks: [{
         kind: "choice", label: "옳은 것", multi: true,
@@ -285,7 +285,7 @@ export const stageMachinery1Set: WrittenSet = {
       basis: "official-stage-machinery-1 CORE 1-42 PLC·시퀀스·인터록 / official-stage-machinery-3 CORE 1-35 AND·OR, 20 ms 표본·5 ms 펄스 누락 예제 / official-stage-machinery-2 CORE 1-42 명령≠완료",
     },
     {
-      id: "sm1-10", area: "전환 장치·제어", points: 6, showWork: true,
+      id: "sm1-10", area: "전환 장치·제어", points: 3, showWork: true,
       prompt: "평형 3상 무대기계 전원에서 선간전압 380 V, 선전류 15 A, 역률 0.85로 측정했습니다. ① 유효전력, ② 피상전력, ③ 모터 효율이 0.9일 때 축 출력을 구하고, ④ 분전반 배선에서 중성선과 보호도체의 색(한국전기설비규정)을 고르세요.",
       blanks: [
         { kind: "number", label: "① 유효전력", answer: 8391.79, tolerance: 0.005, unit: "W" },
@@ -298,14 +298,14 @@ export const stageMachinery1Set: WrittenSet = {
       basis: "official-stage-machinery-1 CORE 1-38 P=√3VLILcosφ, S=√3VLIL, 역률과 효율 구별, 예제(400 V·10 A·0.8→5.543 kW, η 0.9→4.988 kW) / 한국전기설비규정 121.2 전선 식별",
     },
     {
-      id: "sm1-11", area: "전환 장치·제어", points: 6,
+      id: "sm1-11", area: "전환 장치·제어", points: 3,
       prompt: "무대기계 컨트롤 판넬을 정기 점검합니다. 아래 작업을 올바른 순서대로 기호로 쓰세요. (예: ABCDE)\nA. 복구 후 무부하로 기동·정지·비상정지·리미트 동작을 확인한다\nB. 주 전원을 차단하고 잠금장치와 표지를 단다\nC. 검전기로 충전 여부를 확인하고 잔류 에너지를 처리한다\nD. 단자 조임, 배선 손상, 접촉기·EOCR 상태와 설정값을 점검한다\nE. 점검 결과·이상·조치를 기록하고 관계자에게 알린다",
       blanks: [{ kind: "text", label: "순서", accept: ["BCDAE", "B→C→D→A→E", "B⇒C⇒D⇒A⇒E", "B➝C➝D➝A➝E", "B➔C➔D➔A➔E"] }],
       explanation: "먼저 전원을 차단하고 다른 사람이 다시 넣지 못하게 잠금·표지를 해요(B). 차단만 믿지 말고 검전으로 충전 여부를 확인하고 잔류 에너지를 처리해요(C). 그다음 단자·배선·부품을 점검하고(D), 복구 뒤 무부하로 기능을 확인한 다음(A) 결과와 조치를 기록·공유해요(E). 무부하 동작 확인이 하중 조건·제동 적합성까지 확인한 것은 아니에요. 버튼 OFF나 STO는 물리적 격리를 대신하지 않아요.",
       basis: "official-stage-machinery-1 CORE 1-63 정전 작업의 전로 차단·오조작 방지·충전 여부·잔류 에너지 확인, 버튼 OFF·STO≠격리 / 1-54 무부하 기능 확인·시험 기록 / 3급 CORE 1-43 잠금·표지 / 2026 공지 장비(컨트롤 판넬 점검)",
     },
     {
-      id: "sm1-12", area: "안전·전환 계획", points: 12,
+      id: "sm1-12", area: "안전·전환 계획", points: 6,
       prompt: "전환 리허설 중인 무대 단면입니다. A~D 상황을 보고 위험성평가서를 작성합니다. ① 위험 감소 대책의 우선순위를 고르고, ② 주요 위험요인 3가지 이상에 대해 위험요인 → 가능성×중대성 판단(설명용 1~4점 척도) → 대책 → 잔여 위험 확인을 서술하세요.",
       scene: {
         svg: SCENE_RISK,
@@ -327,7 +327,7 @@ export const stageMachinery1Set: WrittenSet = {
       basis: "2026 공지 장비(위험성 평가서, 1급) / official-stage-machinery-1 CORE 1-62 위험요인·참여·대책 우선순위·잔여 위험·급박한 위험, 가상 3×4=12→1×4=4 예제(법정 기준 아님), 상부 매달기와 하부 작업 / 1-63 개구부·낙하 구역",
     },
     {
-      id: "sm1-13", area: "안전·전환 계획", points: 10,
+      id: "sm1-13", area: "안전·전환 계획", points: 5,
       prompt: "아래 전환 큐를 실행하려 합니다. 장치 이동 순서와 각 단계에서 확인할 사항(완료 확인·사람·간섭·신호·이상 시 대응)을 포함해 전환 운전 계획을 서술하세요.",
       table: DEVICES_ORDER_TABLE,
       blanks: [{
@@ -338,7 +338,7 @@ export const stageMachinery1Set: WrittenSet = {
       basis: "official-stage-machinery-1 CORE 1-56 큐의 준비·실행·완료, 공동 작업·신호, 여러 축 동시 실행의 간섭 / 1-52 이동 영역·승강과 수평 이동의 새 간섭 / 1-46 복귀와 재시작 / 출제기준 6·7 상부·하부무대 전환",
     },
     {
-      id: "sm1-14", area: "안전·전환 계획", points: 4, showWork: true,
+      id: "sm1-14", area: "안전·전환 계획", points: 3, showWork: true,
       prompt: "1:100으로 그린 평면도를 80% 크기로 줄여 출력했습니다. ① 출력물의 실제 축척은 1:몇인가요? ② 그 출력물에서 64 mm로 잰 길이의 실제 길이는? ③ 지정한 위치를 잘라 높이와 내부 관계를 보여 주는 도면의 이름을 고르세요.",
       blanks: [
         { kind: "number", label: "① 축척 1:", answer: 125, abs: 0, unit: "" },
@@ -347,6 +347,223 @@ export const stageMachinery1Set: WrittenSet = {
       ],
       explanation: "80%로 줄이면 1:100 ÷ 0.8 = 1:125가 돼요. 64 mm × 125 = 8000 mm = 8 m예요. 축소 출력이나 이미지 크기를 바꾼 뒤에는 원래 축척을 그대로 쓰지 않고, 가능하면 표기 치수를 우선해요. 단면도는 절단선과 보는 방향을 함께 읽어요.",
       basis: "official-stage-machinery-3 CORE 1-47 축소 출력 유효축척 예제(1:100을 80%→1:125), 평면·입면·단면 / official-stage-machinery-1 CORE 1-67 도면·축척",
+    },
+    {
+      id: "sm1-15", area: "하중 계획", points: 4, showWork: true,
+      prompt: "폭 50 mm·높이 100 mm 직사각형 단면 부재(높이가 굽힘축에 수직, E = 200 000 N/mm², 선형탄성·자중 제외)를 검토합니다. ① 단면계수 Z, ② 굽힘모멘트 1.5 kN·m일 때 최대 굽힘응력, ③ 길이 3000 mm 단순보 중앙에 2000 N이 걸릴 때 중앙 처짐, ④ 같은 P·L·EI를 자유단 하중 외팔보로 바꿨을 때 자유단 처짐을 구하세요.",
+      blanks: [
+        { kind: "number", label: "① Z", answer: 83333.3, tolerance: 0.005, unit: "mm³" },
+        { kind: "number", label: "② 최대 응력", answer: 18, abs: 0.05, unit: "MPa" },
+        { kind: "number", label: "③ 단순보 중앙 처짐", answer: 1.35, abs: 0.01, unit: "mm" },
+        { kind: "number", label: "④ 외팔보 자유단 처짐", answer: 21.6, abs: 0.05, unit: "mm" },
+      ],
+      explanation: "I = bh³ ÷ 12 ≈ 4 166 666.7 mm⁴, Z = bh² ÷ 6 ≈ 83 333.3 mm³예요. σ = M ÷ Z = 1 500 000 ÷ 83 333.3 = 18 MPa예요. 단순보 δ = PL³ ÷ (48EI) = 2000 × 3000³ ÷ (48 × 200 000 × 4 166 666.7) = 1.35 mm, 외팔보 δ = PL³ ÷ (3EI)로 16배인 21.6 mm예요. 지지·하중 배치가 바뀌면 식이 바뀌고, 응력과 처짐을 각각 검토해야 하며 단면을 90° 돌리면 I·Z도 달라져요. 이 값은 학습 모델이라 허용치가 아니에요.",
+      basis: "official-stage-machinery-1 CORE 1-9 I=bh³/12, Z=bh²/6, σ=M/Z, δ=PL³/48EI·PL³/3EI, 예제(40×80 단면, 0.8 kN·m→18.75 MPa, 단순보 0.488 mm·외팔보 7.813 mm)",
+    },
+    {
+      id: "sm1-16", area: "하중 계획", points: 3, showWork: true,
+      prompt: "곧고 균일한 탄성 장주(E = 200 GPa, 약축 I = 2 × 10⁻⁷ m⁴, A = 8 × 10⁻⁴ m², 길이 3 m, 중심 압축)를 이상 모델로 검토합니다. ① 단면2차반경(mm), ② 한끝 고정·다른 끝 자유일 때 오일러 임계하중, ③ 양끝 핀일 때 오일러 임계하중을 구하세요.",
+      blanks: [
+        { kind: "number", label: "① 단면2차반경", answer: 15.81, abs: 0.02, unit: "mm" },
+        { kind: "number", label: "② 고정-자유 Pcr", answer: 10.97, tolerance: 0.005, unit: "kN" },
+        { kind: "number", label: "③ 양끝 핀 Pcr", answer: 43.86, tolerance: 0.005, unit: "kN" },
+      ],
+      explanation: "i = √(I/A) = √(2.5 × 10⁻⁴) ≈ 0.01581 m = 15.81 mm예요. 고정-자유는 K = 2라 Le = 6 m, Pcr = π²EI ÷ Le² = π² × 200×10⁹ × 2×10⁻⁷ ÷ 36 ≈ 10.97 kN이에요. 양끝 핀은 K = 1, Le = 3 m라 유효길이가 절반이 되어 4배인 43.86 kN이에요. 같은 부재도 끝단 구속과 약축에 따라 좌굴 특성이 달라요. 오일러 값은 이상 모델의 임계값이며 초기 휨·편심·항복을 반영한 허용하중이 아니에요.",
+      basis: "official-stage-machinery-1 CORE 1-11 i=√(I/A), Le=KL(핀-핀 1, 고정-자유 2), Pcr=π²EI/Le², 예제(I 10⁻⁷·Le 2 m→49.348 kN, Le 2배→1/4), 허용하중 아님",
+    },
+    {
+      id: "sm1-17", area: "하중 계획", points: 4, showWork: true,
+      prompt: "반복 하중을 받는 부재의 응력 이력입니다. ① σmax = 90 MPa, σmin = 30 MPa일 때 평균응력, ② 응력진폭, ③ 응력비 R을 구하세요. ④ 공칭응력 35 MPa, 주어진 응력집중계수 Kt = 2.4일 때 국부 탄성 최대응력, ⑤ 마이너 모델에서 n1/N1 = 0.25, n2/N2 = 0.35일 때 손상합 D를 구하세요.",
+      blanks: [
+        { kind: "number", label: "① 평균응력", answer: 60, abs: 0.05, unit: "MPa" },
+        { kind: "number", label: "② 응력진폭", answer: 30, abs: 0.05, unit: "MPa" },
+        { kind: "number", label: "③ R", answer: 0.333, abs: 0.002, unit: "" },
+        { kind: "number", label: "④ 국부 최대응력", answer: 84, abs: 0.1, unit: "MPa" },
+        { kind: "number", label: "⑤ 손상합 D", answer: 0.6, abs: 0.005, unit: "" },
+      ],
+      explanation: "σm = (90 + 30) ÷ 2 = 60 MPa, σa = (90 − 30) ÷ 2 = 30 MPa로 진폭은 범위의 절반이에요. R = 30 ÷ 90 ≈ 0.333이고 완전 교번이면 −1이에요. 국부 최대응력 = Kt × 공칭 = 2.4 × 35 = 84 MPa예요. D = 0.25 + 0.35 = 0.6이지만 남은 사용시간이 40%라는 뜻은 아니에요. 피로 수명은 산포가 있고 재료·표면·환경에 따라 달라서 이 계산을 잔여 수명 보증으로 쓰지 않아요.",
+      basis: "official-stage-machinery-1 CORE 1-13 σm·σa·R, Kt=국부/공칭, Miner D=Σni/Ni, 예제(80/20→50·30·0.25, ±60→R −1, 40×2→80, 0.2+0.3=0.5 잔여시간 아님)",
+    },
+    {
+      id: "sm1-18", area: "하중 계획", points: 3, showWork: true,
+      prompt: "선형·1자유도·감쇠 없는 질량-스프링 모델에서 m = 10 kg, k = 3610 N/m입니다. ① 고유각진동수, ② 고유진동수, ③ 주기, ④ 진폭 0.01 m일 때 가속도 진폭을 구하고, ⑤ 강성은 그대로 두고 질량을 4배로 하면 고유진동수가 어떻게 되는지 고르세요.",
+      blanks: [
+        { kind: "number", label: "① ωn", answer: 19, abs: 0.02, unit: "rad/s" },
+        { kind: "number", label: "② fn", answer: 3.024, tolerance: 0.005, unit: "Hz" },
+        { kind: "number", label: "③ 주기", answer: 0.3307, tolerance: 0.005, unit: "s" },
+        { kind: "number", label: "④ 가속도 진폭", answer: 3.61, abs: 0.01, unit: "m/s²" },
+        { kind: "choice", label: "⑤ 질량 4배", options: ["2배", "1/2", "1/4", "변하지 않음"], answer: [1] },
+      ],
+      explanation: "ωn = √(k/m) = √361 = 19 rad/s, fn = ωn ÷ 2π ≈ 3.024 Hz, T = 1 ÷ fn ≈ 0.331 s예요. 가속도 진폭 = Aωn² = 0.01 × 361 = 3.61 m/s²예요. fn은 √(1/m)에 비례하므로 질량 4배면 1/2이에요. 실제 구조는 여러 모드·감쇠를 가지므로 이 값을 장치의 운전 허용 영역으로 정하지 않아요. 공진은 감쇠와 가진 크기까지 함께 봐요.",
+      basis: "official-stage-machinery-1 CORE 1-16 ωn=√(k/m), fn=ωn/2π, a=Aω², 질량 4배→1/2, 예제(4 kg·400 N/m→10 rad/s·1.592 Hz, 0.020 m→2 m/s²)",
+    },
+    {
+      id: "sm1-19", area: "하중 계획", points: 3, showWork: true,
+      prompt: "피치 2 mm인 세줄 나사입니다. ① 리드, ② 상대적으로 15회전할 때 축방향 이동량, ③ 90 rpm일 때 축방향 속력을 구하세요. ④ 단순 모델 T ≈ KdF에서 체결 토크 30 N·m, 공칭지름 0.016 m, 가정 계수 K = 0.20일 때 축력을 구하세요.",
+      blanks: [
+        { kind: "number", label: "① 리드", answer: 6, abs: 0.01, unit: "mm" },
+        { kind: "number", label: "② 이동량", answer: 90, abs: 0.1, unit: "mm" },
+        { kind: "number", label: "③ 축방향 속력", answer: 9, abs: 0.01, unit: "mm/s" },
+        { kind: "number", label: "④ 축력", answer: 9375, abs: 5, unit: "N" },
+      ],
+      explanation: "리드 = 줄 수 × 피치 = 3 × 2 = 6 mm/rev예요. 이동량 = 6 × 15 = 90 mm, 속력 = Ln ÷ 60 = 6 × 90 ÷ 60 = 9 mm/s예요. 축력 F = T ÷ (Kd) = 30 ÷ (0.2 × 0.016) = 9375 N이에요. K는 나사면·좌면 마찰과 윤활에 따라 달라지는 가정 계수라 같은 토크라도 마찰 조건이 바뀌면 축력이 달라지고, 예제값은 현장 체결 기준이 아니에요. 너트가 돌지 않아도 침하·이완으로 축력이 줄 수 있어요.",
+      basis: "official-stage-machinery-1 CORE 1-17 L=s p, 이동=L×회전수, 속력=Ln/60, T≈KdF, 예제(1.5 mm 두줄→3 mm, 20회전→60 mm, 120 rpm→6 mm/s, 20 N·m·0.012·0.20→8333.3 N)",
+    },
+    {
+      id: "sm1-20", area: "하중 계획", points: 3,
+      prompt: "와이어로프 교체 후보를 검토합니다. 옳은 설명을 모두 고르세요.",
+      blanks: [{
+        kind: "choice", label: "옳은 것", multi: true,
+        options: [
+          "같은 지름이면 6×19 계열과 6×36 계열을 대체품으로 그대로 승인할 수 있다",
+          "같은 로프 크기에서 가는 소선이 많으면 일반적으로 굽힘피로에 유리하지만 굵은 소선의 마모 특성과 함께 비교한다",
+          "오른 보통꼬임과 오른 랭꼬임은 로프 전체 꼬임 방향은 같고 소선 꼬임 관계가 다르다",
+          "윤활과 외관 정리로 손상된 로프의 원래 강도가 복원된다",
+          "사용 후 지름 감소는 초기 실측 기록과 지정 측정 조건으로 비교한다",
+        ],
+        answer: [1, 2, 4],
+      }],
+      explanation: "소선 구성은 굽힘피로와 마모 특성이 서로 다르므로 같은 지름이라는 이유만으로 대체를 승인하지 않아요. 보통꼬임은 소선과 스트랜드 꼬임이 반대, 랭꼬임은 같은 방향이고 오른·왼꼬임은 별도 방향 정보예요. 공칭 지름과 실측 지름은 늘 같지 않아 초기 실측 기록과 비교해요. 단선·마모·부식·변형은 각각 확인하고 교체 기준은 적용 규격·제품 조건으로 정해요.",
+      basis: "official-stage-machinery-1 CORE 1-25 소선 크기와 굽힘·마모, 보통/랭꼬임과 오른/왼꼬임 분리, 공칭·실측 지름(초기 실측 비교), 6×19·6×36 대체 승인 금지, 윤활로 강도 복원 아님",
+    },
+    {
+      id: "sm1-21", area: "전환 장치·제어", points: 3, showWork: true,
+      prompt: "제동을 검토합니다(가정값의 학습 모델). ① 마찰계수 0.35, 법선력 1200 N, 유효반지름 0.12 m인 단일 마찰면 토크, ② 질량관성 0.08 kg·m²가 25 rad/s로 도는 회전 운동에너지, ③ 그 에너지를 정지각 10 rad 동안 모두 소산할 때 평균 저항 토크, ④ 같은 에너지를 0.5 s에 처리할 때 평균 일률을 구하세요.",
+      blanks: [
+        { kind: "number", label: "① 마찰 토크", answer: 50.4, abs: 0.05, unit: "N·m" },
+        { kind: "number", label: "② 운동에너지", answer: 25, abs: 0.05, unit: "J" },
+        { kind: "number", label: "③ 평균 토크", answer: 2.5, abs: 0.01, unit: "N·m" },
+        { kind: "number", label: "④ 평균 일률", answer: 50, abs: 0.1, unit: "W" },
+      ],
+      explanation: "T = μNr = 0.35 × 1200 × 0.12 = 50.4 N·m예요. Ek = Iω² ÷ 2 = 0.08 × 625 ÷ 2 = 25 J, 평균 토크 = 일 ÷ 회전각(rad) = 2.5 N·m, 일률 = 25 ÷ 0.5 = 50 W예요. 회전각은 rad로 넣고 반지름 자리에 지름을 넣지 않아요. 정지 유지 능력과 반복 운동에너지 처리 능력은 다르며, 회생·전기 감속을 정지 유지 브레이크와 같게 보지 않아요. 실제 제동 일·정격은 제품 조건으로 확인해요.",
+      basis: "official-stage-machinery-1 CORE 1-23 T=μNr_eff, Ek=Iω²/2, 평균 토크=일/각, 예제(0.3·1000·0.1→30 N·m, 0.05·20→10 J, 5 rad→2 N·m, 0.5 s→20 W)",
+    },
+    {
+      id: "sm1-22", area: "전환 장치·제어", points: 3, showWork: true,
+      prompt: "유압 회로입니다. ① 1회전당 배제용적 16 cm³, 1500 rpm, 체적효율 0.90인 용적식 펌프의 실제 토출량, ② 스로틀 전후 압력차 2 MPa, 통과 유량 12 L/min일 때 손실 동력을 구하고, ③ 각 밸브의 기능을 고르세요.",
+      blanks: [
+        { kind: "number", label: "① 토출량", answer: 21.6, abs: 0.05, unit: "L/min" },
+        { kind: "number", label: "② 손실 동력", answer: 400, abs: 1, unit: "W" },
+        { kind: "choice", label: "③ 릴리프 밸브", options: ["지정 방향으로만 통과", "설정 압력 부근에서 유체를 우회해 압력 제한", "유체 에너지 저장", "연결 유로 전환"], answer: [1] },
+        { kind: "choice", label: "③ 체크 밸브", options: ["지정 방향으로만 통과", "설정 압력 부근에서 유체를 우회해 압력 제한", "유체 에너지 저장", "연결 유로 전환"], answer: [0] },
+        { kind: "choice", label: "③ 축압기", options: ["지정 방향으로만 통과", "설정 압력 부근에서 유체를 우회해 압력 제한", "유체 에너지 저장", "연결 유로 전환"], answer: [2] },
+      ],
+      explanation: "Q ≈ ηv Vg n = 0.9 × 16 × 1500 = 21 600 cm³/min = 21.6 L/min이에요. 손실 = Δp × Q = 2 × 10⁶ × (12 ÷ 60 000) = 400 W이고 대체로 열이 돼요. 체크는 한 방향 통과, 릴리프는 압력 제한, 축압기는 에너지 저장, 방향 밸브는 유로 전환이에요. 릴리프·축압기를 위치 유지 장치로 보지 않고, 전원을 꺼도 축압기와 갇힌 유체에 에너지가 남을 수 있어요.",
+      basis: "official-stage-machinery-1 CORE 1-35 Q≈ηvVg n, 손실 ΔpQ, 체크·릴리프·축압기 기능, 예제(20 cm³×1000×0.9→18 L/min, 1 MPa·10 L/min→166.7 W), 4/3 중립은 기호로 확인",
+    },
+    {
+      id: "sm1-23", area: "전환 장치·제어", points: 3, showWork: true,
+      prompt: "인버터로 4극 유도전동기를 구동합니다. ① 기본파 60 Hz일 때 동기속도, ② 30 Hz일 때 동기속도, ③ 학습용 일정 V/f 비가 380 V/60 Hz일 때 30 Hz의 이상 모델 전압을 구하고, ④ 기준 속도의 2배에서 같은 축 출력을 유지한다면 토크가 어떻게 되는지 고르세요.",
+      blanks: [
+        { kind: "number", label: "① 60 Hz 동기속도", answer: 1800, abs: 0.5, unit: "rpm" },
+        { kind: "number", label: "② 30 Hz 동기속도", answer: 900, abs: 0.5, unit: "rpm" },
+        { kind: "number", label: "③ 30 Hz 전압", answer: 190, abs: 0.5, unit: "V" },
+        { kind: "choice", label: "④ 2배 속도·같은 출력", options: ["2배", "1/2", "같음"], answer: [1] },
+      ],
+      explanation: "ns = 120f ÷ 극수 = 120 × 60 ÷ 4 = 1800 rpm, 30 Hz면 900 rpm이에요. 실제 회전수는 부하와 슬립 때문에 동기속도보다 낮을 수 있어요. 380 ÷ 60 ≈ 6.33 V/Hz라 30 Hz에서 이상 전압 190 V예요. 같은 출력에서 T = P ÷ ω라 속도 2배면 토크 1/2이에요. 저속에서는 자기 냉각이 약해져 연속 토크가 제한될 수 있고, 드라이브 감속 기능과 기계 브레이크의 위치 유지는 다른 기능이에요.",
+      basis: "official-stage-machinery-1 CORE 1-40 4극 50 Hz→1500·25 Hz→750 rpm, 400 V/50 Hz=8 V/Hz→25 Hz 200 V, 2배 속도 같은 출력→토크 1/2, 저속 냉각·감속≠유지 / 1-39 동기속도·슬립",
+    },
+    {
+      id: "sm1-24", area: "전환 장치·제어", points: 3, showWork: true,
+      prompt: "증분형 엔코더의 A·B상 원신호가 1회전당 2500주기입니다. ① 4체배 계수 값(count/rev), ② 1 count당 각도, ③ 리드 10 mm/rev 볼스크루에 직접 연결했을 때 1 count당 환산 이동량을 구하고, ④ 옳은 설명을 고르세요.",
+      blanks: [
+        { kind: "number", label: "① count/rev", answer: 10000, abs: 0, unit: "count" },
+        { kind: "number", label: "② 각도", answer: 0.036, abs: 0.0005, unit: "°" },
+        { kind: "number", label: "③ 환산 이동량", answer: 0.001, abs: 0.00005, unit: "mm" },
+        {
+          kind: "choice", label: "④ 옳은 것",
+          options: ["표시 간격이 0.001 mm이면 실제 위치 오차도 0.001 mm 이하다", "분해능은 표시 간격이고 기준점·체결·전달 오차까지 확인해야 정확도를 말할 수 있다", "이미 4체배로 표시된 CPR에도 다시 4를 곱한다"],
+          answer: [1],
+        },
+      ],
+      explanation: "4체배는 A·B 두 상의 상승·하강 에지를 모두 세서 2500 × 4 = 10 000 count/rev, 360 ÷ 10 000 = 0.036°/count예요. 직접 연결이면 10 ÷ 10 000 = 0.001 mm/count예요. 이는 감속비·백래시·미끄럼·오차가 없는 환산 분해능이라 실제 위치 정확도의 보증이 아니에요. 증분형은 기준점 설정이 필요하고, 일반 리미트·감속 구간·최종 한계 보호는 기능이 서로 달라요.",
+      basis: "official-stage-machinery-1 CORE 1-41 4체배(1000주기→4000 count→0.09°), 리드 20 mm·4000 count→0.005 mm, 분해능≠정확도, 이미 4체배 CPR에 다시 곱하지 않음",
+    },
+    {
+      id: "sm1-25", area: "전환 장치·제어", points: 3, showWork: true,
+      prompt: "위치 제어의 학습용 이상 병렬 PID입니다(적분 초기값 0, 비포화). 목표 50 mm, 측정 47 mm, 누적 오차 10 mm·s, 오차 변화율 −0.5 mm/s, Kp = 2 %/mm, Ki = 0.4 %/(mm·s), Kd = 2 %·s/mm입니다. ① 현재 오차, ② P·I·D 합을 구하고, ③ 0 → 200 mm 계단 목표에 응답 최고값이 212 mm일 때 오버슈트를 구하세요.",
+      blanks: [
+        { kind: "number", label: "① 오차", answer: 3, abs: 0.01, unit: "mm" },
+        { kind: "number", label: "② PID 합", answer: 9, abs: 0.05, unit: "%" },
+        { kind: "number", label: "③ 오버슈트", answer: 6, abs: 0.05, unit: "%" },
+      ],
+      explanation: "e = r − y = 3 mm예요. P = 2 × 3 = 6%, I = 0.4 × 10 = 4%, D = 2 × (−0.5) = −1%, 합 9%예요. 오버슈트 = (212 − 200) ÷ 200 = 6%예요. 출력이 포화된 동안 적분이 계속 누적되면 복귀가 느려지거나 오버슈트가 커질 수 있어 안티윈드업으로 관리해요. 폐루프라고 늘 정확·안정한 것은 아니며, 학습 계수는 실제 장치 게인 설정값이 아니에요.",
+      basis: "official-stage-machinery-1 CORE 1-43 e=r−y, 이상 병렬 PID 예제(e 2·Kp 3→6%, 8 mm·s·0.5→4%, 0.5·1→0.5%, 합 10.5%), 0→100·105 mm→5%, 포화·안티윈드업",
+    },
+    {
+      id: "sm1-26", area: "전환 장치·제어", points: 3, showWork: true,
+      prompt: "전기 보호를 점검합니다. ① 단상 회로에서 나가는 전류 16.00 A, 돌아오는 전류 15.97 A일 때 잔류전류(mA)를 구하고, ② 설치점 예상 단락전류 12 kA에 차단 능력 10 kA인 차단기의 수치 비교 결과, ③ 옳은 설명을 고르세요.",
+      blanks: [
+        { kind: "number", label: "① 잔류전류", answer: 30, abs: 0.5, unit: "mA" },
+        { kind: "choice", label: "② 차단 능력 비교", options: ["수치 비교 조건을 충족한다", "차단 능력이 예상 단락전류보다 작아 수치 비교부터 충족하지 못한다"], answer: [1] },
+        {
+          kind: "choice", label: "③ 옳은 것",
+          options: ["모든 누전차단기(RCD)는 과부하·단락도 보호한다", "PE는 정상 부하 전류를 돌려보내는 중성선 역할을 한다", "A로 표시된 정격전류와 kA로 표시된 차단 능력은 다른 정보다"],
+          answer: [2],
+        },
+      ],
+      explanation: "잔류전류 = 16.00 − 15.97 = 0.03 A = 30 mA로, 검출 원리의 예제일 뿐 동작 감도·시간의 지정값이 아니에요. 차단 능력 10 kA는 예상 12 kA보다 작아요. 수치를 충족해도 정격전압·보호 협조·전체 적합성은 따로 확인해요. 잔류전류 보호와 과전류 보호는 원리가 달라 겸용 여부를 확인하고, PE는 노출 도전부의 보호 연결과 고장전류 경로, N은 정상 회로의 중성선이에요.",
+      basis: "official-stage-machinery-1 CORE 1-45 잔류전류 예제(10.00/9.98 A→20 mA), 정격전류 A·차단 능력 kA(10 kA vs 15 kA), RCD≠과전류 보호, PE와 N 역할",
+    },
+    {
+      id: "sm1-27", area: "안전·전환 계획", points: 3, showWork: true,
+      prompt: "구동 고장 기록을 분석합니다. ① 축 출력 11 kW, 효율 0.88인 모터의 전기 입력과 ② 손실 동력, ③ 모터 온도가 35℃에서 59℃로 8분 동안 오를 때 평균 상승률을 구하고, ④ '위치 편차 과대' 경보가 떴을 때 원인을 좁히는 방법을 서술하세요.",
+      blanks: [
+        { kind: "number", label: "① 전기 입력", answer: 12.5, abs: 0.01, unit: "kW" },
+        { kind: "number", label: "② 손실 동력", answer: 1.5, abs: 0.01, unit: "kW" },
+        { kind: "number", label: "③ 평균 상승률", answer: 3, abs: 0.01, unit: "℃/min" },
+        {
+          kind: "self", label: "④ 원인 좁히기",
+          model: "운전 명령 전달 → 실행 허용 → 드라이브 출력 → 기계의 실제 움직임 → 센서·통신의 유효성을 서로 다른 사실로 나눠 확인한다. 부하 증가·기계 구속·센서나 통신 이상·출력 한계를 각각 후보로 두고 기록된 경보와 이전 정상 조건(같은 경계)을 대조한다. 경보 한계를 임의로 높이거나 반복 복귀로 넘기지 않고, 정지 중에도 하중·압력·전기 에너지가 남을 수 있음을 고려해 원인을 확인한 뒤 정해진 복귀 조건을 따른다",
+        },
+      ],
+      explanation: "입력 = 11 ÷ 0.88 = 12.5 kW, 손실 = 1.5 kW예요. (59 − 35) ÷ 8 = 3℃/min은 관측 변화율이지 경보 한계·허용 온도가 아니에요. 손실이 같아도 실제 온도는 열 방출·주위 조건·운전 시간에 따라 달라요. 움직이지 않는다고 곧바로 모터 고장으로 단정하지 않고 명령·허용·출력·실제값·센서를 분리해서 봐요.",
+      basis: "official-stage-machinery-1 CORE 1-47 명령·허용·출력·실제값 분리, 손실 동력 예제(7.5 kW·0.90→8.333/0.833 kW), 온도 예제(40→55℃ 5 min→3℃/min), 경보 한계 임의 상향·반복 복귀 금지",
+    },
+    {
+      id: "sm1-28", area: "안전·전환 계획", points: 3, showWork: true,
+      prompt: "시운전 기능 시험을 기록합니다. ① 기준 거리 2.000 m에서 표시 2.006 m일 때 표시 오차(mm)와 ② 상대오차(%), ③ 반복 측정 2.003·2.006·2.004 m의 범위(mm)를 구하고, ④ 시험 기록에 남겨야 할 항목을 4가지 쓰세요.",
+      blanks: [
+        { kind: "number", label: "① 표시 오차", answer: 6, abs: 0.05, unit: "mm" },
+        { kind: "number", label: "② 상대오차", answer: 0.3, abs: 0.005, unit: "%" },
+        { kind: "number", label: "③ 반복 범위", answer: 3, abs: 0.05, unit: "mm" },
+        {
+          kind: "list", label: "④ 기록 항목", count: 4,
+          options: [["대상 식별", "장치 식별", "대상"], ["시험 조건", "조건", "측정 조건"], ["계측", "계측기", "계측값", "측정값"], ["판정 기준", "기준"], ["결과", "시험 결과"], ["이상", "이상 사항"], ["조치", "조치 내용"], ["재확인", "재확인 결과"]],
+        },
+      ],
+      explanation: "2.006 − 2.000 = +6 mm, 6 ÷ 2000 = +0.3%예요. 범위 = 2.006 − 2.003 = 3 mm예요. 반복성(범위)과 정확도(기준과의 차)는 다른 성능이고, 예제 오차를 합격값으로 쓰지 않아요. 합격 표시만 남기면 어떤 조건을 확인했는지 알 수 없으므로 대상·조건·계측·기준·결과·이상·조치·재확인을 연결해요. 무부하 기능 확인은 적재 조건·제동 적합성을 대신하지 않고, 법정 검사·안전진단도 시운전 기록으로 대신할 수 없어요.",
+      basis: "official-stage-machinery-1 CORE 1-54 시험 기록(대상 식별·조건·계측·기준·결과·이상·조치·재확인), 예제(1.000/1.004 m→+4 mm·+0.4%, 1.002·1.004·1.003→2 mm), 무부하≠하중 시험",
+    },
+    {
+      id: "sm1-29", area: "안전·전환 계획", points: 3,
+      prompt: "무대기계의 공통 목표 위치(원점 기준)를 바꾸고 엔코더를 같은 이름의 부품으로 교체했습니다. 유지관리·변경 관리 관점에서 확인하고 기록할 내용을 서술하세요.",
+      blanks: [{
+        kind: "self", label: "변경 관리",
+        model: "1) 영향 범위: 공통 목표 위치를 참조하는 모든 큐·관련 동작 범위·도면·기록에 영향이 가는지 확인한다. 2) 교체 부품: 같은 이름이라도 장착·정격·검출 특성이 같은지 확인하고 원점·전달비·방향 설정을 다시 확인한다. 3) 동작 복구와 적합성 확인은 별개이므로 변경 후 기능을 다시 시험하고 결과를 남긴다. 4) 변경 이유·대상·검토 결과·재확인 사항을 연결해 기록하고 관계자에게 전달한다. 5) 작업 중에는 전기·중력·압력 에너지를 함께 관리하고 토크 차단(STO)을 물리적 격리나 하중 지지로 보지 않는다. 6) 이후 같은 조건의 관측값 추세를 기록해 성능 저하를 판단한다(세 값만으로 허용치·원인 판정 금지)",
+      }],
+      explanation: "변경 관리의 핵심은 부품을 바꿨다는 사실이 아니라 그 변경이 닿는 범위를 찾아 다시 확인하고 기록하는 것이에요. 공통 목표 위치는 여러 큐가 참조하므로 하나만 고쳐도 다른 동작이 달라질 수 있어요. 증상과 원인, 교체와 적합성 확인을 분리하고 다른 제품의 교체 주기·폐기 기준을 옮겨 쓰지 않아요.",
+      basis: "official-stage-machinery-1 CORE 1-55 변경 관리(공통 목표→참조 큐 영향, 같은 이름 부품≠같은 특성, 동작 복구≠적합성 확인, 변경 이유·대상·재확인 기록), STO≠격리, 추세 예제(2→3→5 mm)",
+    },
+    {
+      id: "sm1-30", area: "전환 장치·제어", points: 3, showWork: true,
+      prompt: "승강 무대를 검토합니다(일정 속도 구간, g = 9.81, 마찰·효율·가속 제외). ① 2.4 m를 0.12 m/s로 이동하는 시간, ② 총 이동 질량 800 kg을 0.12 m/s로 올리는 이상 승강 동력을 구하고, ③ 옳은 설명을 모두 고르세요.",
+      blanks: [
+        { kind: "number", label: "① 이동 시간", answer: 20, abs: 0.05, unit: "s" },
+        { kind: "number", label: "② 이상 동력", answer: 941.76, tolerance: 0.005, unit: "W" },
+        {
+          kind: "choice", label: "③ 옳은 것", multi: true,
+          options: [
+            "리지드 체인은 전개 구간의 링크가 맞물려 압축력을 전달할 수 있다",
+            "라인샤프트 공통 구동이면 모든 줄의 이동량과 장력이 항상 같다",
+            "주행 한계 검출·과부하 검출·브레이크 하중 유지는 서로 다른 기능이다",
+            "모터 정격만으로 전체 하중·제동·스트로크 적합성이 결정된다",
+          ],
+          answer: [0, 2],
+        },
+      ],
+      explanation: "t = 2.4 ÷ 0.12 = 20 s(가감속 제외), P = mgv = 800 × 9.81 × 0.12 ≈ 941.8 W예요. 이 정적 동력은 실제 모터 선정값이 아니에요. 리지드 체인은 맞물린 링크로 압축력을 전달하지만 안내·길이·좌굴 조건은 제품별로 확인해요. 공통 구동이어도 드럼 유효 반경·줄 경로·하중 분담에 따라 줄마다 달라질 수 있고, 한계·검출·유지 기능은 각각 따로예요.",
+      basis: "official-stage-machinery-1 CORE 1-48 일정 속도 예제(1.5 m·0.1 m/s→15 s), mgv(500 kg·0.1 m/s→490.5 W), 리지드 체인, 라인샤프트, 한계·검출·유지 구별",
     },
   ],
 };
