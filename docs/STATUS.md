@@ -27,6 +27,11 @@
   응시 후기 on the 작업형 format). Tab shows a 응시자 후기 section (`guide.reported`) and a scope note
   (`guide.scopeNote`). The q3 manuscript is restricted (법령·안전·비작동적 기초이론), so 장약량 설계,
   기폭약포 제작, 결선·도통·점화 순서 and 심빼기 배치 are intentionally not practised.
+- Practical UI follows the existing site (PR #80, 2026-12-08): tabs use the 회차별 기출 layout
+  (`components/practical/practical-ui.tsx`: PracticeChooser, InfoCard), practice screens use the
+  exam-style top bar (`PracticeBack` logo/arrow, green 남은 시간 pill) and `app/practical-ui.css`
+  (loaded last). Type scale matches the exam screen: question 21px (18px ≤767px), labels and
+  answers/explanations 15px, nothing under 13px; all answer inputs share 52px height and 13·16px padding.
   Sources: reports/practical-explosives-20261208.
 
 ### Practical tab / stage equipment practice (M9) — 2026-12-07 (released, PR #77·#78)
