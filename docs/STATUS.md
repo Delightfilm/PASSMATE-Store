@@ -38,6 +38,14 @@
   2026-12-08 law.go.kr 대조)에만 근거하고 `basis`에 단원·조문을 적었다. 기존 문항 문장은 그대로 두고 배점만
   다시 나눠 종목(부분)별 합 100. 원고에 수치가 없거나 범위 밖인 단원(KS 판정값, 별표 미확보 수치 등)은 만들지 않았다.
   채점기가 하이픈·괄호를 지우므로 음수·좌표 답은 숫자 칸으로 나눴다. 계산 답은 다시 계산해 확인.
+- 손작업(작업형) 44종목 시험 전 점검표 (branch `claude/practical-handwork`, 2026-12-08): `simulator: "handwork-checklist"`,
+  자료 `lib/practical/handwork/*.ts`(`HandworkInfo`), 탭 `components/practical/handwork-practical-tab.tsx`(준비·실격 기준
+  체크, 이 브라우저에만 저장). 근거는 Q-Net 종목정보 글자와 Q-Net 공개문제 26개 파일(24종목, 사용자 승인 후 내려받음,
+  외곽 reports/practical-handwork-sources-20261208/). 공개문제가 없는 20종목은 작업 흐름·실격 기준·과제를 만들지 않는다
+  (test-handwork가 검사). 공개문제 문장은 옮기지 않았다(30자 이상 같은 구간 0). Q-Net 현행 종목이 아닌 용접기능사·
+  특수용접기능사·도자기공예기능사·신발류제조기능사와 실기 안내가 없는 의류기사는 뺐다. 염색기능사는 날염(7302) 기준.
+  실기 탭과 안내 자료는 `next/dynamic`으로 탭을 열 때만 불러오고 CBT 페이지는 `lib/practical-slugs.ts`만 쓴다
+  (CBT 종목 페이지 첫 화면 JS 294 kB → 242 kB).
 - Practical records sync to the account (branch `claude/practical-account-sync`, 2026-12-08): new table
   `practical_records` (migration `20261208120000_practical_records.sql`, own-row RLS, key pattern,
   ≤64 KB value, ≤200 rows per user, cascade on account delete). Browser localStorage stays the working

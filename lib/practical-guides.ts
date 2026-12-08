@@ -3,6 +3,9 @@
  * 공개문제 원문·도면은 한국산업인력공단 저작물이므로 복제하지 않고 원문 링크로 안내한다.
  * 출처 사본과 대조 기록: 외곽 reports/practical-forklift-sources-20261201/
  */
+import type { HandworkInfo } from "./practical/handwork-types";
+import { HANDWORK } from "./practical/handwork-data";
+
 export type PracticalSource = { id: string; label: string; href: string; publishedAt?: string };
 export type PracticalFact = { label: string; value: string; note?: string; sourceIds: string[] };
 export type PracticalStep = { title: string; actions: string[] };
@@ -27,7 +30,7 @@ export type PracticalGuide = {
   examDay: string[];
   sources: PracticalSource[];
   /** 화면 연습 도구: 지게차 코스 시뮬레이션, 전기기능사 결선 연습, 필답형 답안 연습 */
-  simulator?: "forklift-course" | "electric-wiring" | "written-answer" | "precision-measure" | "stage-practice" | "bake-process" | "drawing-read" | "tool-practice";
+  simulator?: "forklift-course" | "electric-wiring" | "written-answer" | "precision-measure" | "stage-practice" | "bake-process" | "drawing-read" | "tool-practice" | "handwork-checklist";
   /** 이 종목 안내를 공식 자료와 대조한 날 (없으면 practicalGuideCheckedAt) */
   checkedAt?: string;
   /** 종목정보 '출제경향'에서 확인한 안내 (PASSMATE 문장) */
@@ -42,6 +45,8 @@ export type PracticalGuide = {
   bake?: { field: "제과" | "제빵" };
   /** CAD 제도 종목: 도면 읽기 연습 (실제 시험은 CAD 작업형) */
   drawing?: { field: "기계" | "토목"; task: string };
+  /** 손작업(작업형) 종목: 시험 방식·준비물·작업 흐름·실격 기준 점검표 */
+  handwork?: { tasks?: string[]; safety?: HandworkInfo["safety"]; openFiles?: string[] };
   /** 연습 도구 하나를 쓰는 종목: 엑셀 함수(sheet)·분개(journal)·CNC 프로그램(cnc) */
   tool?: PracticalTool;
 };
@@ -681,6 +686,7 @@ export const practicalGuides: PracticalGuide[] = [
   korchamSheetGuide("1급"),
   korchamSheetGuide("2급"),
   ...(["무대음향", "무대조명", "무대기계"] as const).flatMap((field) => ([3, 2, 1] as const).map((grade) => stageGuide(field, grade))),
+  ...HANDWORK.map(handworkGuide),
 ];
 
 
@@ -893,6 +899,46 @@ function kactaJournalGuide(grade: "1급" | "2급"): PracticalGuide {
     tool: { route: "journal", grade, title: "분개 연습", start: "분개 연습 시작", bullets: ["거래를 읽고 차변·대변 계정과목과 금액을 직접 입력해 채점해요. 거래와 금액은 매번 새로 나와요", first ? "매입매출전표의 하단 분개(부가세예수금·부가세대급금)와 유가증권·자본 거래도 들어 있어요" : "상품 매매, 채권·채무, 급여·경비, 예금·차입, 유형자산, 결산정리를 연습해요", "KcLep 화면 조작(거래처·적요·전표 유형 입력)은 연습할 수 없어요"] },
     sources: [{ id: "kacta", label: "한국세무사회 국가공인자격시험 — 시험개요", href: "https://license.kacta.or.kr/web/info/info_outline.aspx" }],
   });
+}
+
+/* ---------- 손작업(작업형) 종목 점검표 ----------
+ * 근거 사본과 대조 기록: 외곽 reports/practical-handwork-sources-20261208/ (Q-Net 종목정보 글자, 공개문제 추출 글자)
+ * 공개문제 문장·도면은 옮기지 않고 사실만 정리한다. 실제 작업은 화면으로 연습할 수 없다. */
+function handworkGuide(h: HandworkInfo): PracticalGuide {
+  const qnet = `https://www.q-net.or.kr/crf005.do?id=crf00503&gSite=Q&gId=&jmCd=${h.jmCd}`;
+  const open = (h.openFiles?.length ?? 0) > 0;
+  // 필답형이 함께 있으면 복합형 (작업 부분만 점검표로 다룬다)
+  const examType = /필답형/.test(h.method) ? "복합형" : "작업형";
+  return {
+    slug: h.slug,
+    title: `${h.slug} 실기 ${examType} 점검표`,
+    shortTitle: h.slug,
+    description: `${h.slug} 실기(${h.method}) '${h.subject}'의 시험 방식${open ? ", 작업 흐름, 실격 기준" : ""}과 준비물을 Q-Net 종목정보${open ? "·공개문제" : ""} 기준으로 정리한 점검표입니다.`,
+    introduction: h.introduction,
+    examType,
+    taskName: h.subject,
+    timeLimitSeconds: h.seconds,
+    facts: [
+      { label: "실기 과목", value: h.subject, sourceIds: ["qnet-info"] },
+      { label: "시험 방식", value: h.method, sourceIds: ["qnet-info"] },
+      { label: "시험 시간", value: h.time, sourceIds: open ? ["qnet-info", "qnet-open"] : ["qnet-info"] },
+      { label: "합격 기준", value: h.pass, sourceIds: ["qnet-info"] },
+    ],
+    zones: [],
+    steps: h.steps,
+    numbers: [],
+    disqualifications: h.rules.map((group, gi) => ({ id: `r${gi + 1}`, title: group.title, rules: group.items.map((text, ri) => ({ id: `r${gi + 1}-${ri + 1}`, text })) })),
+    examDay: h.prepare,
+    notes: h.notes,
+    simulator: "handwork-checklist",
+    handwork: { tasks: h.tasks, safety: h.safety, openFiles: h.openFiles },
+    checkedAt: "2026-12-08",
+    scopeNote: "실제 작업은 화면으로 연습할 수 없어요. 공구 다루기와 작품 완성은 Q-Net 공개문제와 교육기관 실습으로 준비하세요",
+    sources: [
+      { id: "qnet-info", label: `Q-Net 종목정보 — ${h.slug} 시험정보`, href: qnet },
+      ...(open ? [{ id: "qnet-open", label: `Q-Net 종목정보 — ${h.slug} 공개문제`, href: qnet }] : []),
+    ],
+  };
 }
 
 export function findPracticalGuide(value: string) {

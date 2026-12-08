@@ -396,3 +396,15 @@
 /* 계정 저장 안내 (선택한 연습 패널 아래) */
 .ptab-account { margin: 16px 0 0; color: var(--muted); font-size: var(--text-small); line-height: var(--leading-small); word-break: keep-all; }
 .ptab-account a { color: var(--blue); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+
+/* 손작업 종목 시험 전 점검표 */
+.ptab-check { display: grid; gap: 8px; margin: 0 0 18px; padding: 0; list-style: none; }
+.ptab-check label { display: flex; align-items: flex-start; gap: 12px; min-height: 48px; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius-control); background: var(--white); font-size: 15px; line-height: 1.6; cursor: pointer; word-break: keep-all; overflow-wrap: anywhere; }
+.ptab-check label.is-on { border-color: var(--success); background: var(--success-soft); }
+.ptab-check label.is-on span { color: var(--muted); }
+.ptab-check input { flex: none; width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--success); }
+.ptab-check__progress { display: flex; align-items: center; gap: 10px; margin: 0 0 16px; color: var(--muted); font-size: var(--text-small); }
+.ptab-check__progress b { color: var(--ink); font-size: 21px; }
+.ptab-check__progress button { margin-left: auto; min-height: 36px; padding: 0 14px; border: 1px solid var(--line); border-radius: var(--radius-pill); background: var(--white); color: var(--ink); font: inherit; font-size: var(--text-small); font-weight: 700; cursor: pointer; }
+.ptab-facts--safety { margin-top: 12px; }
+.ptab-loading { margin: 24px 0; color: var(--muted); font-size: var(--text-small); }
