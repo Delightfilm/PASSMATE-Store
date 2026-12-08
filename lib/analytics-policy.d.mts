@@ -1,4 +1,5 @@
 export const CONSENT_KEY: string;
+export const PRACTICAL_TOOLS: string[];
 export type PublicQualification = {slug:string;title:string};
 export type SafePage = {location:string;title:string;qualificationSlug?:string};
 export function sanitizePage(rawUrl:string, publicQualifications:PublicQualification[]):SafePage|null;
