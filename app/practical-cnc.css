@@ -6,7 +6,7 @@
 .csim-filter button.is-on { border-color: var(--blue); background: var(--blue); color: var(--white); }
 
 .csim-tasks { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 6px; margin: 0 0 14px; padding: 0; list-style: none; }
-.csim-tasks button { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; gap: 0 8px; width: 100%; min-height: 44px; padding: 7px 10px; border: 1px solid #dbe3ec; border-radius: var(--radius-control); background: var(--white); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.csim-tasks button { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; gap: 0 8px; width: 100%; min-height: 44px; padding: 7px 10px; border: 1px solid var(--line); border-radius: var(--radius-control); background: var(--white); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
 .csim-tasks button b { grid-row: span 2; color: var(--blue); font-size: 15px; font-variant-numeric: tabular-nums; }
 .csim-tasks button span { overflow: hidden; font-size: 14px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
 .csim-tasks button small { color: var(--muted); font-size: 12px; }
@@ -17,8 +17,8 @@
 .csim-req { margin: 0 0 12px; padding-left: 18px; font-size: 14px; line-height: 1.65; word-break: keep-all; overflow-wrap: anywhere; }
 
 .csim-figure { margin: 0 0 12px; }
-.csim-svg { display: block; width: 100%; max-width: 560px; height: auto; margin: 0 auto; border: 1px solid #dbe3ec; border-radius: var(--radius-control); background: var(--white); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
-.csim-stock { fill: #f1f5f9; stroke: #94a3b8; stroke-width: 1; stroke-dasharray: 4 3; }
+.csim-svg { display: block; width: 100%; max-width: 560px; height: auto; margin: 0 auto; border: 1px solid var(--line); border-radius: var(--radius-control); background: var(--white); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.csim-stock { fill: var(--soft); stroke: #94a3b8; stroke-width: 1; stroke-dasharray: 4 3; }
 .csim-part { fill: #dbeafe; stroke: none; }
 .csim-cleared { fill: var(--white); stroke: none; }
 .csim-hole { fill: var(--white); stroke: #1e3a8a; stroke-width: 1.2; }

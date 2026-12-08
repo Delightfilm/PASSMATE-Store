@@ -1,5 +1,7 @@
 "use client";
 
+import { PracticeBack } from "./practical-ui";
+
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { gradeBake, makeBakeQuestion, type BakeQuestion } from "@/lib/practical/bake-drill";
@@ -45,7 +47,7 @@ export function BakePractice({ slug, backHref, initialKind }: { slug: string; ba
 
   return <div className="wsim lsim">
     <header className="esim-bar wsim-bar">
-      <Link className="esim-back" href={backHref} prefetch={false} aria-label="실기 탭으로 돌아가기">←</Link>
+      <PracticeBack href={backHref} />
       <div className="esim-bar__title">
         <span className="esim-bar__eyebrow">{slug} 실기 · 배합·온도 계산</span>
         <strong>{info.label}</strong>

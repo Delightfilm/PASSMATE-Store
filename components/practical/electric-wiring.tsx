@@ -1,12 +1,13 @@
 "use client";
 
+import { PracticeBack } from "./practical-ui";
+
 /**
  * 전기기능사 결선 연습 화면. 실제 시험 진행(수험 후기 대조)에 맞춘 순서:
  * ① 제도(단자대 번호 매기기 · 작업판 단자대 이름 · 시퀀스도 핀 번호) → ② 제어판 결선 → ③ 회로시험기 점검 → ④ 제출과 감독위원 동작 검사.
  * 연습 모드: 힌트, 예시 채우기, 정답 미리보기, 전원을 넣는 동작 시험
  * 실전 모드: 전원 없이 회로시험기로만 점검하고 제출하면 감독위원 동작 검사처럼 결과를 보여 줌
  */
-import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { DEVICE_TYPES, WIRE_KINDS, wireKind, type WireKind } from "@/lib/practical/electric-parts";
 import { ELECTRIC_TASKS, findElectricTask, type Action, type ElectricTask, type Ref } from "@/lib/practical/electric-tasks";
@@ -313,7 +314,7 @@ export function ElectricWiring({ backHref, initialTask, initialMode }: { backHre
 
   return <div className="esim">
     <header className="esim-bar">
-      <Link className="esim-back" href={backHref} prefetch={false} aria-label="실기 탭으로 돌아가기">←</Link>
+      <PracticeBack href={backHref} />
       <div className="esim-bar__title">
         <span className="esim-bar__eyebrow">전기기능사 실기 · 결선 연습</span>
         <label className="esim-task">

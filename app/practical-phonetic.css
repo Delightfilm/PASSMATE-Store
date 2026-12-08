@@ -10,7 +10,7 @@
 .phx-seg button:disabled { cursor: default; opacity: 0.55; }
 .phx-seg button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 
-.phx-settings { display: grid; gap: 10px; margin: 0 0 14px; padding: 0 0 14px; border-bottom: 1px solid #e2e8f0; }
+.phx-settings { display: grid; gap: 10px; margin: 0 0 14px; padding: 0 0 14px; border-bottom: 1px solid var(--line); }
 .phx-field { display: grid; grid-template-columns: 88px minmax(0, 1fr); align-items: center; gap: 8px; }
 .phx-field__label { color: var(--muted); font-size: 13px; font-weight: 700; }
 .phx-field .ptab-segments { margin-top: 0; }
@@ -22,7 +22,7 @@
 .phx-label { display: block; margin: 0 0 6px; font-size: 13px; font-weight: 700; }
 .phx-input { display: block; box-sizing: border-box; width: 100%; max-width: 100%; min-height: 88px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--white); color: var(--ink); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 16px; line-height: 1.6; text-transform: uppercase; resize: vertical; }
 .phx-input:focus { outline: 2px solid var(--blue); outline-offset: 1px; }
-.phx-input:disabled { background: #f8fafc; color: var(--muted); }
+.phx-input:disabled { background: var(--soft); color: var(--muted); }
 .phx-actions { flex-wrap: wrap; gap: 8px; }
 
 .phx-player { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0 0 14px; }
@@ -33,7 +33,7 @@ p.phx-progress { margin: 0 0 8px; }
 /* 채점 결과 */
 .phx-result > b { font-size: 16px; font-variant-numeric: tabular-nums; }
 .phx-marks { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 6px; margin: 10px 0 4px; padding: 0; list-style: none; }
-.phx-marks li { display: grid; gap: 2px; min-width: 0; padding: 6px 8px; border: 1px solid #e2e8f0; border-left: 3px solid var(--success); border-radius: 8px; background: var(--white); font-size: 12px; line-height: 1.4; }
+.phx-marks li { display: grid; gap: 2px; min-width: 0; padding: 6px 8px; border: 1px solid var(--line); border-left: 3px solid var(--success); border-radius: 8px; background: var(--white); font-size: 12px; line-height: 1.4; }
 .phx-marks li.is-no { border-left-color: var(--error); background: #fdeceb; }
 .phx-marks__char { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 16px; font-weight: 800; }
 .phx-marks__word { font-weight: 700; overflow-wrap: anywhere; }

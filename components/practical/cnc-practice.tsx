@@ -1,5 +1,7 @@
 "use client";
 
+import { PracticeBack } from "./practical-ui";
+
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { fmtNum, gradeCncPath, primPoint, readNumberAnswer, samplePrim, simulateCnc, type CncGrade, type CncMachine, type CncSim, type PlanePt } from "@/lib/practical/cnc";
@@ -200,7 +202,7 @@ export function CncPractice({ slug, backHref, machine }: { slug: string; backHre
 
   return <div className="wsim lsim csim">
     <header className="esim-bar wsim-bar">
-      <Link className="esim-back" href={backHref} prefetch={false} aria-label="실기 탭으로 돌아가기">←</Link>
+      <PracticeBack href={backHref} />
       <div className="esim-bar__title">
         <span className="esim-bar__eyebrow">{slug} 실기 · CNC 프로그램 연습</span>
         <strong>{info.label}</strong>

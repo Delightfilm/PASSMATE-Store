@@ -1,5 +1,7 @@
 "use client";
 
+import { PracticeBack } from "./practical-ui";
+
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -88,7 +90,7 @@ export function JournalPractice({ slug, backHref, grade }: { slug: string; backH
 
   return <div className="wsim lsim jsim">
     <header className="esim-bar wsim-bar">
-      <Link className="esim-back" href={backHref} prefetch={false} aria-label="실기 탭으로 돌아가기">←</Link>
+      <PracticeBack href={backHref} />
       <div className="esim-bar__title">
         <span className="esim-bar__eyebrow">{slug} 실기 · 일반전표 분개</span>
         <strong>분개 연습</strong>

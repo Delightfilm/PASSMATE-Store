@@ -1,5 +1,7 @@
 "use client";
 
+import { PracticeBack } from "./practical-ui";
+
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
 import { blankAnswerText, formatMarks, parseChoice, SPOT_MARKS, gradeItem, gradeParts, gradeSet, matchSpots, parseMarks, PASS_PERCENT, type BlankAnswer, type ItemResult, type PartsResult } from "@/lib/practical/written-grade";
@@ -135,13 +137,13 @@ export function WrittenPractice({ set, backHref, initialMode, part, area, retryW
 
   return <div className="wsim">
     <header className="esim-bar wsim-bar">
-      <Link className="esim-back" href={backHref} prefetch={false} aria-label="실기 탭으로 돌아가기">←</Link>
+      <PracticeBack href={backHref} />
       <div className="esim-bar__title">
         <span className="esim-bar__eyebrow">{set.slug} 실기 · {eyebrow}</span>
         <strong>{set.subject}{mode === "exam" && multi && !finished ? ` · ${current.name}` : partName ? ` · ${partName}` : ""}{area ? ` · ${area}` : ""}</strong>
       </div>
       <div className="wsim-status" aria-live="polite">
-        {mode === "exam" && !finished && <span className={`wsim-timer${remaining <= 300 ? " is-low" : ""}`} aria-label="남은 시간">⏱ {clock(remaining)}</span>}
+        {mode === "exam" && !finished && <span className={`wsim-timer${remaining <= 300 ? " is-low" : ""}`} aria-label="남은 시간">남은 시간 {clock(remaining)}</span>}
         {!(mode === "exam" && finished) && <span>{answered}/{visible.length}문항 작성</span>}
       </div>
       <div className="esim-seg" role="group" aria-label="모드">
@@ -154,7 +156,7 @@ export function WrittenPractice({ set, backHref, initialMode, part, area, retryW
     <p className="wsim-disclaimer">PASSMATE가 출제기준 범위에서 새로 만든 연습 문제예요. 실제 시험의 문항 수·배점·채점과 다를 수 있어요.{disclaimer}</p>
     {notice && <p className="wsim-notice">{notice}</p>}
     {hasAudio && <div className="wsim-audiohead">
-      <p>🎧 소리 문항은 브라우저가 만든 합성음이에요. 헤드폰을 쓰고 <b>음량을 낮게 시작</b>하세요.{mode === "exam" ? ` 실전에서는 소리마다 ${EXAM_PLAYS}번까지 들을 수 있어요.` : ""}</p>
+      <p>소리 문항은 브라우저가 만든 합성음이에요. 헤드폰을 쓰고 <b>음량을 낮게 시작</b>하세요.{mode === "exam" ? ` 실전에서는 소리마다 ${EXAM_PLAYS}번까지 들을 수 있어요.` : ""}</p>
       <label>음량 <input type="range" min={0.1} max={1} step={0.05} defaultValue={0.7} onChange={(e) => setVolume(Number(e.target.value))} /></label>
     </div>}
 

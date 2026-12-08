@@ -19,6 +19,7 @@ import "./practical-sheet.css";
 import "./practical-cnc.css";
 import "./practical-journal.css";
 import "./practical-phonetic.css";
+import "./practical-ui.css";
 import "./analytics.css";
 import "./admin-members.css";
 import "@/lib/cbt-home-catalog";

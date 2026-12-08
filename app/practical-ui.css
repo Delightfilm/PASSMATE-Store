@@ -1,0 +1,127 @@
+/* 실기 연습 화면 공통 모양 — 문제 풀이 화면과 맞춘다.
+   상단 바: CBT MATE 로고 · 종목/연습 이름 · 상태 · 모드 (exam-topbar와 같은 높이·선·여백)
+   카드: 문제 카드와 같은 흰 바탕·회색 선·카드 반경, 과목 칩(cbt-subject-chip)과 같은 영역 표시
+   이 파일은 다른 실기 CSS 뒤에 불러와 공통 부분을 덮어쓴다. */
+
+.esim-page { min-height: 100svh; overflow-x: clip; background: var(--white); }
+.esim, .wsim { padding-top: 0; }
+
+/* ---------- 상단 바 ---------- */
+.esim-bar, .wsim-bar {
+  position: sticky; top: 0; z-index: 20;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px;
+  min-height: 68px; margin: 0 calc(50% - 50vw) 20px; padding: 8px max(20px, calc(50vw - 50%));
+  border: 0; border-bottom: 1px solid var(--line); border-radius: 0;
+  background: var(--white); box-shadow: none;
+}
+.esim-back { display: inline-flex; align-items: center; width: auto; height: 44px; padding: 0; border-radius: 0; color: var(--ink); }
+.esim-back:hover { background: none; }
+.esim-back__logo .cbt-brand-logo strong { font-size: 20px; }
+.esim-back__arrow { display: none; }
+.esim-bar__title { display: grid; gap: 1px; flex: 1 1 220px; min-width: 0; line-height: var(--leading-title); }
+.esim-bar__title > strong, .esim-bar__title > .esim-task { order: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-choice); font-weight: 700; }
+.esim-bar__eyebrow { order: 2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-size: var(--text-small); font-weight: 400; letter-spacing: 0; }
+
+/* 상태: 기본은 회색 알약, 남은 시간은 문제 풀이 화면의 시간 표시와 같은 초록 알약 */
+.wsim-status { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: var(--text-small); font-variant-numeric: tabular-nums; }
+.wsim-status > span { display: inline-flex; align-items: center; min-height: 36px; padding: 0 12px; border: 1px solid var(--line); border-radius: var(--radius-pill); background: var(--white); color: var(--muted); font-weight: 600; white-space: nowrap; }
+.wsim-timer, .esim-clock { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border: 0; border-radius: var(--radius-pill); background: var(--success-soft); color: var(--success); font-size: 15px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.wsim-status > .wsim-timer { min-height: 44px; border: 0; background: var(--success-soft); color: var(--success); font-weight: 800; }
+.wsim-timer.is-low, .wsim-status > .wsim-timer.is-low, .esim-clock.is-over { background: var(--error-soft); color: var(--error); }
+.esim-clock small { color: inherit; font-size: var(--text-small); font-weight: 600; opacity: 0.8; }
+
+/* 모드 전환: 사이트 상단의 스토어·문제은행 전환과 같은 모양 */
+.esim-seg { display: inline-flex; gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: var(--radius-pill); background: var(--white); }
+.esim-seg a, .esim-seg button { display: inline-flex; align-items: center; justify-content: center; min-height: 38px; min-width: 56px; padding: 0 14px; border: 0; border-radius: var(--radius-pill); background: none; color: var(--muted); font: inherit; font-size: var(--text-button); font-weight: 700; box-shadow: none; cursor: pointer; }
+.esim-seg a.is-on, .esim-seg a[aria-current="page"], .esim-seg button[aria-pressed="true"] { background: var(--blue-soft); color: var(--blue-dark); box-shadow: none; }
+
+/* ---------- 안내 문구 ---------- */
+.wsim-disclaimer { margin: 0 0 16px; color: var(--muted); font-size: var(--text-small); line-height: var(--leading-small); }
+.wsim-notice { margin: 0 0 16px; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius-control); background: var(--soft); color: var(--ink); font-size: var(--text-small); line-height: var(--leading-small); }
+
+/* ---------- 문제 카드 ---------- */
+.wsim-items { gap: 16px; }
+.wsim-item, .lsim-card { padding: 28px; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--white); box-shadow: var(--shadow); }
+.wsim-item.is-good, .wsim-item.is-part, .wsim-item.is-pending, .wsim-item.is-bad { border-left-width: 1px; }
+.wsim-item.is-good { border-color: var(--success); }
+.wsim-item.is-bad { border-color: var(--error); }
+.wsim-item.is-part, .wsim-item.is-pending { border-color: var(--warning); }
+.wsim-item__head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-bottom: 14px; font-size: var(--text-small); }
+.wsim-item__no { order: 2; flex-basis: 100%; margin-top: 8px; color: var(--ink); font-size: 21px; font-weight: 900; letter-spacing: 0; }
+.wsim-item__area { order: 1; display: inline-flex; align-items: center; min-height: 28px; padding: 3px 11px; border-radius: var(--radius-pill); background: var(--blue-soft); color: var(--blue-dark); font-weight: 800; }
+.wsim-item__pts { order: 1; margin-left: auto; color: var(--muted); font-weight: 600; }
+
+/* ---------- 글자 크기: 문제 풀이 화면과 같은 단계 ----------
+   문제 21px · 답 칸/보기 16px · 칸 이름 15px · 정답/해설 15px · 보조 13px (11~12px 본문 글자는 쓰지 않는다) */
+.wsim-prompt { margin: 0 0 24px; font-size: 21px; font-weight: 600; line-height: var(--leading-question); letter-spacing: var(--tracking-question); }
+.wsim-blanks { gap: 18px; }
+.wsim-blank { gap: 8px; }
+.wsim-blank > label, .bsim-answer label, .phx-label, .phx-field__label, .csim-editor label, .ssim-form label { font-size: 15px; font-weight: 700; line-height: var(--leading-small); }
+.wsim-answer { margin-top: 2px; font-size: var(--text-explanation); line-height: var(--leading-body); }
+.wsim-table { font-size: var(--text-explanation); }
+.wsim-table th, .wsim-table td { padding: 9px 12px; }
+.wsim-choice { gap: 10px; min-height: 48px; padding: 8px 16px 8px 10px; font-size: var(--text-choice); }
+.wsim-choice__no { min-width: 26px; height: 26px; font-size: var(--text-small); }
+.msim-msg, .msim-review, .csim-req, .csim-step, .csim-hints, .csim-notes, .jsim-model, .jsim-totals, .ssim-help { font-size: var(--text-explanation); line-height: var(--leading-body); }
+.jsim-cats button, .csim-filter button, .ssim-tools button, .phx-seg button, .msim-kinds button, .msim-zoom button { font-size: var(--text-button); }
+.wsim-work, .wsim-work small, .wsim-audio__btn small, .wsim-parts li small, .bsim-given dt, .psim-option small, .psim-third figcaption, .msim-cap, .msim-kinds button small, .jsim-warn, .ssim-list__title small, .csim-tasks button small, .phx-table dd small, .phx-marks li { font-size: var(--text-small); }
+
+/* ---------- 답 칸: 모든 연습 화면에서 같은 높이·여백·모서리 ---------- */
+.wsim textarea, .wsim-blank input, .bsim-answer input, .jsim-account, .jsim-amount, .phx-input {
+  min-height: 52px; padding: 13px 16px; border: 1px solid var(--line); border-radius: 12px;
+  background: var(--white); color: var(--ink); font: inherit; font-size: var(--text-choice); line-height: var(--leading-body);
+}
+.wsim textarea, .phx-input { min-height: 116px; }
+.wsim-blank input { max-width: 360px; }
+.bsim-answer input { width: 160px; }
+.wsim textarea::placeholder, .wsim-blank input::placeholder, .bsim-answer input::placeholder, .jsim-account::placeholder, .jsim-amount::placeholder, .phx-input::placeholder { color: #9ca3af; opacity: 1; }
+.wsim textarea:focus, .wsim-blank input:focus, .bsim-answer input:focus, .jsim-account:focus, .jsim-amount:focus, .phx-input:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14); }
+.wsim textarea:disabled, .wsim-blank input:disabled, .jsim-account:disabled, .jsim-amount:disabled, .phx-input:disabled { background: var(--soft); color: var(--ink); }
+.wsim textarea.csim-code { padding: 14px 16px; }
+
+.wsim-check { min-height: 48px; margin-top: 20px; padding: 0 22px; }
+.wsim-explain { margin-top: 20px; padding: 18px 20px; border: 1px solid var(--line); border-radius: var(--radius-control); background: var(--soft); font-size: var(--text-explanation); line-height: 1.7; }
+.wsim-self button { border-color: var(--line); }
+.wsim-self button.is-on { border-color: var(--ink); background: var(--ink); color: var(--white); }
+
+/* 점수·결과 */
+.wsim-score { padding: 12px 16px; border: 1px solid var(--line); border-radius: var(--radius-control); background: var(--soft); font-size: var(--text-small); }
+.wsim-result { padding: 24px 28px; border: 1px solid var(--line); border-radius: var(--radius-card); box-shadow: var(--shadow); }
+.wsim-parts li { border: 1px solid var(--line); background: var(--white); }
+.wsim-areas li { border: 1px solid var(--line); background: var(--white); }
+
+/* 진행 단계 (복합형 실전) */
+.wsim-stages li { border-color: var(--line); }
+.wsim-stages li b { background: var(--soft); }
+.wsim-stages li.is-current { border-color: var(--ink); }
+.wsim-stages li.is-current b { background: var(--ink); }
+
+/* 아래 버튼 */
+.wsim-foot { margin-top: 28px; }
+
+@media (max-width: 767px) {
+  .esim-bar, .wsim-bar { gap: 6px 10px; min-height: 56px; margin-bottom: 14px; padding: 6px 12px; }
+  .esim-back { justify-content: center; width: 40px; }
+  .esim-back__logo { display: none; }
+  .esim-back__arrow { display: inline; font-size: 20px; }
+  .esim-bar__title { flex: 1 1 calc(100% - 56px); }
+  .esim-bar .wsim-status { margin-left: 50px; }
+  .esim-bar .esim-seg { margin-left: auto; }
+  .esim-bar__title > strong, .esim-bar__title > .esim-task, .esim-bar__eyebrow { white-space: normal; }
+  .esim-bar__title > strong, .esim-bar__title > .esim-task { font-size: var(--text-button); }
+  .wsim-status > span { min-height: 32px; padding: 0 10px; }
+  .wsim-timer, .wsim-status > .wsim-timer, .esim-clock { min-height: 36px; padding: 0 10px; font-size: var(--text-button); }
+  .wsim-item, .lsim-card { padding: 20px 16px; }
+  .wsim-item__no { font-size: 19px; }
+  .wsim-prompt { margin-bottom: 20px; font-size: 18px; }
+  .wsim-blank input, .bsim-answer input { max-width: none; }
+  .wsim-explain { padding: 16px; }
+  .wsim-result { padding: 20px 16px; }
+}
+
+/* 처음 안내·단계 안내: 파란 배경 대신 회색 바탕 + 선 */
+.esim-tip, .csim-step { border: 1px solid var(--line); background: var(--soft); color: var(--ink); }
+
+/* 지게차 시뮬레이션 상단: 모드 표시는 회색 알약, 시간은 문제 풀이 화면의 시간 표시와 같은 초록 알약 */
+.f3d-tag { border: 1px solid var(--line); background: var(--white); color: var(--muted); font-weight: 600; }
+.fsim-steps li.is-done { background: var(--soft); color: var(--muted); }

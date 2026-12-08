@@ -4,21 +4,21 @@
 
 .jsim-title { color: var(--muted); font-weight: 700; }
 .jsim-lines { display: grid; gap: 8px; margin: 4px 0 0; }
-.jsim-line { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 160px) 40px; grid-template-areas: "side account amount remove" "warn warn warn warn"; align-items: center; gap: 6px 8px; padding: 8px; border: 1px solid #e2e8f0; border-left: 4px solid var(--blue); border-radius: var(--radius-control); background: var(--white); }
+.jsim-line { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 160px) 40px; grid-template-areas: "side account amount remove" "warn warn warn warn"; align-items: center; gap: 6px 8px; padding: 8px; border: 1px solid var(--line); border-left: 4px solid var(--blue); border-radius: var(--radius-control); background: var(--white); }
 .jsim-line.is-cr { border-left-color: var(--warning); }
-.jsim-side { grid-area: side; display: inline-flex; border: 1px solid #cbd5e1; border-radius: var(--radius-control); overflow: hidden; }
+.jsim-side { grid-area: side; display: inline-flex; border: 1px solid var(--line); border-radius: var(--radius-control); overflow: hidden; }
 .jsim-side button { min-width: 48px; min-height: 44px; padding: 0 10px; border: 0; background: var(--white); color: var(--muted); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
-.jsim-side button + button { border-left: 1px solid #cbd5e1; }
+.jsim-side button + button { border-left: 1px solid var(--line); }
 .jsim-side button.is-on { background: var(--blue); color: var(--white); }
 .jsim-line.is-cr .jsim-side button.is-on { background: var(--warning); }
 .jsim-side button:disabled { cursor: default; }
-.jsim-account, .jsim-amount { width: 100%; min-width: 0; min-height: 44px; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: var(--radius-control); background: var(--white); color: var(--ink); font: inherit; font-size: 16px; }
+.jsim-account, .jsim-amount { width: 100%; min-width: 0; min-height: 44px; padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--radius-control); background: var(--white); color: var(--ink); font: inherit; font-size: 16px; }
 .jsim-account { grid-area: account; }
 .jsim-amount { grid-area: amount; text-align: right; font-variant-numeric: tabular-nums; }
 .jsim-account:focus, .jsim-amount:focus { outline: 2px solid var(--blue); outline-offset: 1px; border-color: var(--blue); }
 .jsim-account[aria-invalid="true"] { border-color: var(--warning); }
-.jsim-account:disabled, .jsim-amount:disabled { background: #f8fafc; color: var(--ink); }
-.jsim-remove { grid-area: remove; width: 40px; height: 40px; border: 1px solid #e2e8f0; border-radius: 50%; background: var(--white); color: var(--muted); font-size: 18px; line-height: 1; cursor: pointer; }
+.jsim-account:disabled, .jsim-amount:disabled { background: var(--soft); color: var(--ink); }
+.jsim-remove { grid-area: remove; width: 40px; height: 40px; border: 1px solid var(--line); border-radius: 50%; background: var(--white); color: var(--muted); font-size: 18px; line-height: 1; cursor: pointer; }
 .jsim-remove:hover:not(:disabled) { border-color: var(--error); color: var(--error); }
 .jsim-remove:disabled { opacity: 0.4; cursor: default; }
 .jsim-warn { grid-area: warn; color: var(--warning); font-size: 12px; }
@@ -39,7 +39,7 @@
 .jsim-feedback li.is-bad::before { content: "✕"; color: var(--error); }
 .jsim-subhead { margin: 14px 0 0 !important; font-weight: 800; }
 .jsim-model { width: 100%; margin-top: 6px; border-collapse: collapse; table-layout: fixed; background: var(--white); font-size: 14px; }
-.jsim-model th, .jsim-model td { padding: 7px 10px; border: 1px solid #dbe3ec; vertical-align: top; }
+.jsim-model th, .jsim-model td { padding: 7px 10px; border: 1px solid var(--line); vertical-align: top; }
 .jsim-model th { background: var(--blue-soft); text-align: center; }
 .jsim-model td { overflow-wrap: anywhere; }
 .jsim-model td > span { display: block; font-weight: 700; word-break: keep-all; }
