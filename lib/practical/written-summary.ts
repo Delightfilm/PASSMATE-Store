@@ -3,8 +3,8 @@ import type { WrittenSummary } from "./written-data";
 
 export const WRITTEN_SUMMARY: Record<string, WrittenSummary> = {
   "전기기사": {
-    "count": 12,
-    "calc": 10,
+    "count": 34,
+    "calc": 28,
     "areas": [
       "수변전설비",
       "단락전류·차단용량",
@@ -13,13 +13,17 @@ export const WRITTEN_SUMMARY: Record<string, WrittenSummary> = {
       "조명 설계",
       "예비전원·축전지",
       "시퀀스·논리회로",
-      "접지·보호도체(KEC)"
+      "접지·보호도체(KEC)",
+      "동력설비",
+      "전기설비 검사·시험",
+      "분산전원 연계",
+      "공사·설계 감리"
     ],
     "timeLimitSeconds": 9000
   },
   "전기산업기사": {
-    "count": 12,
-    "calc": 10,
+    "count": 37,
+    "calc": 24,
     "areas": [
       "수변전설비",
       "단락전류·차단용량",
@@ -34,8 +38,8 @@ export const WRITTEN_SUMMARY: Record<string, WrittenSummary> = {
     "timeLimitSeconds": 7200
   },
   "위험물기능사": {
-    "count": 12,
-    "calc": 5,
+    "count": 36,
+    "calc": 14,
     "areas": [
       "지정수량과 배수",
       "화학반응과 생성 가스",
@@ -44,26 +48,33 @@ export const WRITTEN_SUMMARY: Record<string, WrittenSummary> = {
       "운반 기준",
       "표지·게시판·주의사항",
       "유별 성질과 품명",
-      "소화 방법"
+      "소화 방법",
+      "제조소등 시설 기준",
+      "소화·경보설비"
     ],
     "timeLimitSeconds": 5400
   },
   "정보처리기사": {
-    "count": 12,
-    "calc": 0,
+    "count": 36,
+    "calc": 5,
     "areas": [
       "프로그래밍 언어 활용",
       "SQL 응용",
       "데이터 입출력 구현",
       "서버프로그램 구현",
       "애플리케이션 테스트 관리",
-      "소프트웨어 개발 보안 구축"
+      "소프트웨어 개발 보안 구축",
+      "응용 SW 기초 기술 활용",
+      "요구사항 확인",
+      "화면 설계",
+      "인터페이스 구현",
+      "제품소프트웨어 패키징"
     ],
     "timeLimitSeconds": 9000
   },
   "가스기능사": {
-    "count": 18,
-    "calc": 7,
+    "count": 32,
+    "calc": 16,
     "areas": [
       "압력과 단위",
       "연소와 폭발",
@@ -72,6 +83,12 @@ export const WRITTEN_SUMMARY: Record<string, WrittenSummary> = {
       "검사와 시험",
       "법령 정의",
       "설비와 안전장치",
+      "압축기와 펌프",
+      "냉동과 저온",
+      "계측",
+      "재료와 용접",
+      "안전관리",
+      "가스 제조와 분석",
       "용기 저장·취급",
       "누출 점검",
       "밀폐공간",
@@ -87,7 +104,7 @@ export const WRITTEN_SUMMARY: Record<string, WrittenSummary> = {
         "id": "written",
         "name": "필답형",
         "seconds": 3600,
-        "count": 10,
+        "count": 24,
         "scenes": 0,
         "areas": [
           "압력과 단위",
@@ -96,7 +113,13 @@ export const WRITTEN_SUMMARY: Record<string, WrittenSummary> = {
           "기체 계산과 가스 성질",
           "검사와 시험",
           "법령 정의",
-          "설비와 안전장치"
+          "설비와 안전장치",
+          "압축기와 펌프",
+          "냉동과 저온",
+          "계측",
+          "재료와 용접",
+          "안전관리",
+          "가스 제조와 분석"
         ]
       },
       {
@@ -119,8 +142,8 @@ export const WRITTEN_SUMMARY: Record<string, WrittenSummary> = {
     ]
   },
   "산업안전기사": {
-    "count": 18,
-    "calc": 3,
+    "count": 30,
+    "calc": 4,
     "areas": [
       "추락 재해 예방",
       "통로",
@@ -130,7 +153,11 @@ export const WRITTEN_SUMMARY: Record<string, WrittenSummary> = {
       "양중기",
       "재해 통계",
       "차량계 하역운반기계",
-      "기계 방호"
+      "작업장 시설",
+      "기계 방호",
+      "화재·폭발 예방",
+      "화학설비",
+      "보건 관리"
     ],
     "timeLimitSeconds": 9000,
     "parts": [
@@ -138,7 +165,7 @@ export const WRITTEN_SUMMARY: Record<string, WrittenSummary> = {
         "id": "written",
         "name": "필답형",
         "seconds": 5400,
-        "count": 10,
+        "count": 22,
         "scenes": 0,
         "areas": [
           "추락 재해 예방",
@@ -148,7 +175,12 @@ export const WRITTEN_SUMMARY: Record<string, WrittenSummary> = {
           "전기 안전",
           "양중기",
           "재해 통계",
-          "차량계 하역운반기계"
+          "차량계 하역운반기계",
+          "작업장 시설",
+          "기계 방호",
+          "화재·폭발 예방",
+          "화학설비",
+          "보건 관리"
         ],
         "points": 55
       },
@@ -170,8 +202,8 @@ export const WRITTEN_SUMMARY: Record<string, WrittenSummary> = {
     ]
   },
   "가스산업기사": {
-    "count": 18,
-    "calc": 13,
+    "count": 30,
+    "calc": 21,
     "areas": [
       "기체 상태 환산",
       "혼합가스 물성",
@@ -183,6 +215,15 @@ export const WRITTEN_SUMMARY: Record<string, WrittenSummary> = {
       "LPG 충전 기준",
       "부식·전기방식",
       "유량 계측",
+      "열역학·열전달",
+      "화염·연소기",
+      "가스 성질·분석",
+      "계측·제어",
+      "냉동·액화분리",
+      "재료·비파괴시험",
+      "수소",
+      "저장·운반 안전관리",
+      "사고·위험성평가",
       "충전·이입 작업",
       "저장탱크 계측·안전장치",
       "전기방식",
@@ -197,7 +238,7 @@ export const WRITTEN_SUMMARY: Record<string, WrittenSummary> = {
         "id": "written",
         "name": "필답형",
         "seconds": 5400,
-        "count": 10,
+        "count": 22,
         "scenes": 0,
         "areas": [
           "기체 상태 환산",
@@ -209,7 +250,16 @@ export const WRITTEN_SUMMARY: Record<string, WrittenSummary> = {
           "배관 유체 계산",
           "LPG 충전 기준",
           "부식·전기방식",
-          "유량 계측"
+          "유량 계측",
+          "열역학·열전달",
+          "화염·연소기",
+          "가스 성질·분석",
+          "계측·제어",
+          "냉동·액화분리",
+          "재료·비파괴시험",
+          "수소",
+          "저장·운반 안전관리",
+          "사고·위험성평가"
         ],
         "points": 60
       },
@@ -234,8 +284,8 @@ export const WRITTEN_SUMMARY: Record<string, WrittenSummary> = {
     ]
   },
   "가스기사": {
-    "count": 18,
-    "calc": 9,
+    "count": 30,
+    "calc": 18,
     "areas": [
       "냉동 사이클",
       "연소 설계",
@@ -247,6 +297,16 @@ export const WRITTEN_SUMMARY: Record<string, WrittenSummary> = {
       "위험성평가",
       "가스 법령",
       "저온 저장",
+      "기체 상태량",
+      "열역학 과정",
+      "유량·계량",
+      "압축기·펌프",
+      "압력 조정·보호",
+      "배관 설계",
+      "부식·방식",
+      "재료·검사",
+      "사고 대응",
+      "유체 유동",
       "공기액화분리",
       "저장설비 배치",
       "방폭구조",
@@ -262,7 +322,7 @@ export const WRITTEN_SUMMARY: Record<string, WrittenSummary> = {
         "id": "written",
         "name": "필답형",
         "seconds": 5400,
-        "count": 10,
+        "count": 22,
         "scenes": 0,
         "areas": [
           "냉동 사이클",
@@ -274,7 +334,17 @@ export const WRITTEN_SUMMARY: Record<string, WrittenSummary> = {
           "액면·습도 계측",
           "위험성평가",
           "가스 법령",
-          "저온 저장"
+          "저온 저장",
+          "기체 상태량",
+          "열역학 과정",
+          "유량·계량",
+          "압축기·펌프",
+          "압력 조정·보호",
+          "배관 설계",
+          "부식·방식",
+          "재료·검사",
+          "사고 대응",
+          "유체 유동"
         ],
         "points": 60
       },
@@ -299,8 +369,8 @@ export const WRITTEN_SUMMARY: Record<string, WrittenSummary> = {
     ]
   },
   "가스기능장": {
-    "count": 18,
-    "calc": 11,
+    "count": 30,
+    "calc": 22,
     "areas": [
       "배관 강도",
       "공업경영",
@@ -311,6 +381,12 @@ export const WRITTEN_SUMMARY: Record<string, WrittenSummary> = {
       "고압가스 법령",
       "LPG 충전",
       "계측",
+      "가스 성질과 혼합",
+      "열역학",
+      "연소와 폭발",
+      "가스 품질과 분석",
+      "압축성 유동",
+      "반응과 평형",
       "배관 매설 시공",
       "PE관 융착",
       "비파괴시험",
@@ -326,7 +402,7 @@ export const WRITTEN_SUMMARY: Record<string, WrittenSummary> = {
         "id": "written",
         "name": "필답형",
         "seconds": 5400,
-        "count": 10,
+        "count": 22,
         "scenes": 0,
         "areas": [
           "배관 강도",
@@ -337,7 +413,13 @@ export const WRITTEN_SUMMARY: Record<string, WrittenSummary> = {
           "위험성평가",
           "고압가스 법령",
           "LPG 충전",
-          "계측"
+          "계측",
+          "가스 성질과 혼합",
+          "열역학",
+          "연소와 폭발",
+          "가스 품질과 분석",
+          "압축성 유동",
+          "반응과 평형"
         ]
       },
       {
@@ -360,7 +442,7 @@ export const WRITTEN_SUMMARY: Record<string, WrittenSummary> = {
     ]
   },
   "산업안전산업기사": {
-    "count": 18,
+    "count": 30,
     "calc": 2,
     "areas": [
       "기계 방호",
@@ -370,7 +452,9 @@ export const WRITTEN_SUMMARY: Record<string, WrittenSummary> = {
       "화재·폭발 예방",
       "전기 안전",
       "화학설비",
-      "차량계 건설기계"
+      "차량계 건설기계",
+      "통로",
+      "보호구"
     ],
     "timeLimitSeconds": 7200,
     "parts": [
@@ -378,7 +462,7 @@ export const WRITTEN_SUMMARY: Record<string, WrittenSummary> = {
         "id": "written",
         "name": "필답형",
         "seconds": 3600,
-        "count": 10,
+        "count": 22,
         "scenes": 0,
         "areas": [
           "기계 방호",
@@ -388,7 +472,9 @@ export const WRITTEN_SUMMARY: Record<string, WrittenSummary> = {
           "화재·폭발 예방",
           "전기 안전",
           "화학설비",
-          "차량계 건설기계"
+          "차량계 건설기계",
+          "통로",
+          "보호구"
         ],
         "points": 55
       },
@@ -411,8 +497,8 @@ export const WRITTEN_SUMMARY: Record<string, WrittenSummary> = {
     ]
   },
   "건설안전기사": {
-    "count": 18,
-    "calc": 1,
+    "count": 30,
+    "calc": 2,
     "areas": [
       "철골 작업",
       "양중기",
@@ -424,6 +510,10 @@ export const WRITTEN_SUMMARY: Record<string, WrittenSummary> = {
       "발파·잠함",
       "재해 통계",
       "차량계 건설기계",
+      "항타기·항발기",
+      "구축물 안전",
+      "교량 작업",
+      "중량물 취급",
       "흙막이 지보공"
     ],
     "timeLimitSeconds": 8400,
@@ -432,7 +522,7 @@ export const WRITTEN_SUMMARY: Record<string, WrittenSummary> = {
         "id": "written",
         "name": "필답형",
         "seconds": 5400,
-        "count": 10,
+        "count": 22,
         "scenes": 0,
         "areas": [
           "철골 작업",
@@ -444,7 +534,11 @@ export const WRITTEN_SUMMARY: Record<string, WrittenSummary> = {
           "터널 작업",
           "발파·잠함",
           "재해 통계",
-          "차량계 건설기계"
+          "차량계 건설기계",
+          "항타기·항발기",
+          "구축물 안전",
+          "교량 작업",
+          "중량물 취급"
         ],
         "points": 60
       },
@@ -468,8 +562,8 @@ export const WRITTEN_SUMMARY: Record<string, WrittenSummary> = {
     ]
   },
   "건설안전산업기사": {
-    "count": 18,
-    "calc": 2,
+    "count": 30,
+    "calc": 3,
     "areas": [
       "가설통로",
       "비계",
@@ -479,7 +573,9 @@ export const WRITTEN_SUMMARY: Record<string, WrittenSummary> = {
       "화재 예방",
       "해체·철근 작업",
       "재해 통계",
-      "추락 재해 예방"
+      "추락 재해 예방",
+      "거푸집·동바리",
+      "철골 작업"
     ],
     "timeLimitSeconds": 6600,
     "parts": [
@@ -487,7 +583,7 @@ export const WRITTEN_SUMMARY: Record<string, WrittenSummary> = {
         "id": "written",
         "name": "필답형",
         "seconds": 3600,
-        "count": 10,
+        "count": 22,
         "scenes": 0,
         "areas": [
           "가설통로",
@@ -497,7 +593,10 @@ export const WRITTEN_SUMMARY: Record<string, WrittenSummary> = {
           "건설기계·장비",
           "화재 예방",
           "해체·철근 작업",
-          "재해 통계"
+          "재해 통계",
+          "추락 재해 예방",
+          "거푸집·동바리",
+          "철골 작업"
         ],
         "points": 60
       },
@@ -562,8 +661,8 @@ export const WRITTEN_SUMMARY: Record<string, WrittenSummary> = {
     ]
   },
   "방수산업기사": {
-    "count": 18,
-    "calc": 8,
+    "count": 30,
+    "calc": 10,
     "areas": [
       "물량·자재 계산",
       "공정 관리",
@@ -584,7 +683,7 @@ export const WRITTEN_SUMMARY: Record<string, WrittenSummary> = {
         "id": "written",
         "name": "필답형",
         "seconds": 7200,
-        "count": 10,
+        "count": 18,
         "scenes": 0,
         "areas": [
           "물량·자재 계산",
@@ -602,8 +701,8 @@ export const WRITTEN_SUMMARY: Record<string, WrittenSummary> = {
         "id": "video",
         "name": "동영상",
         "seconds": 3600,
-        "count": 8,
-        "scenes": 8,
+        "count": 12,
+        "scenes": 12,
         "areas": [
           "바탕 처리",
           "시트 방수",
@@ -619,8 +718,8 @@ export const WRITTEN_SUMMARY: Record<string, WrittenSummary> = {
     ]
   },
   "초음파비파괴검사기능사": {
-    "count": 12,
-    "calc": 5,
+    "count": 30,
+    "calc": 17,
     "areas": [
       "수직탐상 측정범위 조정",
       "수직탐상 깊이 측정",
@@ -638,7 +737,7 @@ export const WRITTEN_SUMMARY: Record<string, WrittenSummary> = {
         "id": "work",
         "name": "작업형",
         "seconds": 2400,
-        "count": 12,
+        "count": 30,
         "scenes": 11,
         "areas": [
           "수직탐상 측정범위 조정",
@@ -656,8 +755,8 @@ export const WRITTEN_SUMMARY: Record<string, WrittenSummary> = {
     ]
   },
   "방사선비파괴검사기능사": {
-    "count": 12,
-    "calc": 6,
+    "count": 30,
+    "calc": 13,
     "areas": [
       "투과사진 판독",
       "촬영 계획·촬영",
@@ -669,7 +768,7 @@ export const WRITTEN_SUMMARY: Record<string, WrittenSummary> = {
         "id": "work",
         "name": "작업형",
         "seconds": 1800,
-        "count": 12,
+        "count": 30,
         "scenes": 12,
         "areas": [
           "투과사진 판독",
@@ -681,7 +780,7 @@ export const WRITTEN_SUMMARY: Record<string, WrittenSummary> = {
     ]
   },
   "자기비파괴검사기능사": {
-    "count": 12,
+    "count": 30,
     "calc": 2,
     "areas": [
       "자화 방법과 결함 방향",
@@ -696,7 +795,7 @@ export const WRITTEN_SUMMARY: Record<string, WrittenSummary> = {
         "id": "work",
         "name": "작업형",
         "seconds": 1800,
-        "count": 12,
+        "count": 30,
         "scenes": 10,
         "areas": [
           "자화 방법과 결함 방향",
@@ -710,8 +809,8 @@ export const WRITTEN_SUMMARY: Record<string, WrittenSummary> = {
     ]
   },
   "침투비파괴검사기능사": {
-    "count": 12,
-    "calc": 3,
+    "count": 30,
+    "calc": 6,
     "areas": [
       "탐상 방법과 기호",
       "탐상 공정",
@@ -731,7 +830,7 @@ export const WRITTEN_SUMMARY: Record<string, WrittenSummary> = {
         "id": "work",
         "name": "작업형",
         "seconds": 1800,
-        "count": 12,
+        "count": 30,
         "scenes": 11,
         "areas": [
           "탐상 방법과 기호",
@@ -751,21 +850,23 @@ export const WRITTEN_SUMMARY: Record<string, WrittenSummary> = {
     ]
   },
   "소방설비기사(기계분야)": {
-    "count": 17,
-    "calc": 13,
+    "count": 34,
+    "calc": 29,
     "areas": [
       "수원·가압송수장치",
       "배관 수리계산",
       "스프링클러설비",
       "가스계·분말 소화설비",
       "포소화설비",
-      "제연·소화활동설비"
+      "제연·소화활동설비",
+      "물분무·미분무 소화설비",
+      "소화기구·피난기구"
     ],
     "timeLimitSeconds": 10800
   },
   "소방설비기사(전기분야)": {
-    "count": 16,
-    "calc": 9,
+    "count": 40,
+    "calc": 17,
     "areas": [
       "자동화재탐지설비",
       "전원·배선 설계",
@@ -777,8 +878,8 @@ export const WRITTEN_SUMMARY: Record<string, WrittenSummary> = {
     "timeLimitSeconds": 10800
   },
   "건축기사": {
-    "count": 16,
-    "calc": 11,
+    "count": 30,
+    "calc": 22,
     "areas": [
       "공정관리",
       "적산(물량 산출)",
@@ -790,8 +891,8 @@ export const WRITTEN_SUMMARY: Record<string, WrittenSummary> = {
     "timeLimitSeconds": 10800
   },
   "토목기사": {
-    "count": 16,
-    "calc": 12,
+    "count": 30,
+    "calc": 24,
     "areas": [
       "토질·기초",
       "토공·건설기계",
@@ -803,21 +904,23 @@ export const WRITTEN_SUMMARY: Record<string, WrittenSummary> = {
     "timeLimitSeconds": 10800
   },
   "산업위생관리기사": {
-    "count": 16,
-    "calc": 12,
+    "count": 30,
+    "calc": 22,
     "areas": [
       "유해물질 노출평가",
       "측정·분석",
       "전체환기",
       "국소배기장치",
       "물리적 유해인자",
-      "보호구"
+      "보호구",
+      "산업위생 개론",
+      "작업환경 개선"
     ],
     "timeLimitSeconds": 10800
   },
   "공조냉동기계기사": {
-    "count": 16,
-    "calc": 13,
+    "count": 30,
+    "calc": 27,
     "areas": [
       "냉동 사이클",
       "습공기·공기조화",
@@ -829,8 +932,8 @@ export const WRITTEN_SUMMARY: Record<string, WrittenSummary> = {
     "timeLimitSeconds": 10800
   },
   "제과기능사": {
-    "count": 20,
-    "calc": 4,
+    "count": 30,
+    "calc": 9,
     "areas": [
       "반죽법·반죽온도",
       "시간·계량",
@@ -841,8 +944,8 @@ export const WRITTEN_SUMMARY: Record<string, WrittenSummary> = {
     "timeLimitSeconds": 1800
   },
   "제빵기능사": {
-    "count": 20,
-    "calc": 5,
+    "count": 30,
+    "calc": 9,
     "areas": [
       "반죽법·반죽온도",
       "시간·계량",
@@ -853,8 +956,8 @@ export const WRITTEN_SUMMARY: Record<string, WrittenSummary> = {
     "timeLimitSeconds": 1800
   },
   "전산응용기계제도기능사": {
-    "count": 19,
-    "calc": 9,
+    "count": 30,
+    "calc": 19,
     "areas": [
       "선과 투상",
       "단면도",
@@ -869,8 +972,8 @@ export const WRITTEN_SUMMARY: Record<string, WrittenSummary> = {
     "timeLimitSeconds": 1800
   },
   "전산응용토목제도기능사": {
-    "count": 20,
-    "calc": 13,
+    "count": 30,
+    "calc": 20,
     "areas": [
       "도면 축척",
       "선의 종류",
@@ -885,8 +988,8 @@ export const WRITTEN_SUMMARY: Record<string, WrittenSummary> = {
     "timeLimitSeconds": 1800
   },
   "자동차정비기능사": {
-    "count": 21,
-    "calc": 6,
+    "count": 30,
+    "calc": 9,
     "areas": [
       "엔진",
       "섀시",
@@ -896,8 +999,8 @@ export const WRITTEN_SUMMARY: Record<string, WrittenSummary> = {
     "timeLimitSeconds": 1800
   },
   "무대음향-3급": {
-    "count": 17,
-    "calc": 3,
+    "count": 34,
+    "calc": 15,
     "areas": [
       "청음 — 주파수",
       "청음 — 효과·문제",
@@ -908,8 +1011,8 @@ export const WRITTEN_SUMMARY: Record<string, WrittenSummary> = {
     "timeLimitSeconds": 2400
   },
   "무대음향-2급": {
-    "count": 15,
-    "calc": 4,
+    "count": 31,
+    "calc": 13,
     "areas": [
       "청음 진단",
       "콘솔·마이크 운용",
@@ -919,8 +1022,8 @@ export const WRITTEN_SUMMARY: Record<string, WrittenSummary> = {
     "timeLimitSeconds": 3000
   },
   "무대음향-1급": {
-    "count": 14,
-    "calc": 9,
+    "count": 30,
+    "calc": 19,
     "areas": [
       "시스템 디자인",
       "스피커·정렬",
@@ -929,8 +1032,8 @@ export const WRITTEN_SUMMARY: Record<string, WrittenSummary> = {
     "timeLimitSeconds": 7200
   },
   "무대조명-3급": {
-    "count": 16,
-    "calc": 5,
+    "count": 30,
+    "calc": 13,
     "areas": [
       "DMX 컨트롤",
       "기구·색",
@@ -940,8 +1043,8 @@ export const WRITTEN_SUMMARY: Record<string, WrittenSummary> = {
     "timeLimitSeconds": 2400
   },
   "무대조명-2급": {
-    "count": 15,
-    "calc": 8,
+    "count": 30,
+    "calc": 18,
     "areas": [
       "도면·패치",
       "장비·콘솔",
@@ -951,8 +1054,8 @@ export const WRITTEN_SUMMARY: Record<string, WrittenSummary> = {
     "timeLimitSeconds": 3000
   },
   "무대조명-1급": {
-    "count": 15,
-    "calc": 12,
+    "count": 31,
+    "calc": 24,
     "areas": [
       "디자인·계획",
       "전기·부하",
@@ -962,8 +1065,8 @@ export const WRITTEN_SUMMARY: Record<string, WrittenSummary> = {
     "timeLimitSeconds": 7200
   },
   "무대기계-3급": {
-    "count": 15,
-    "calc": 7,
+    "count": 30,
+    "calc": 21,
     "areas": [
       "리깅·로프",
       "하중 계산",
@@ -973,8 +1076,8 @@ export const WRITTEN_SUMMARY: Record<string, WrittenSummary> = {
     "timeLimitSeconds": 2400
   },
   "무대기계-2급": {
-    "count": 15,
-    "calc": 11,
+    "count": 30,
+    "calc": 26,
     "areas": [
       "리깅·로프",
       "하중·구동 계산",
@@ -983,8 +1086,8 @@ export const WRITTEN_SUMMARY: Record<string, WrittenSummary> = {
     "timeLimitSeconds": 3000
   },
   "무대기계-1급": {
-    "count": 14,
-    "calc": 10,
+    "count": 30,
+    "calc": 24,
     "areas": [
       "하중 계획",
       "전환 장치·제어",

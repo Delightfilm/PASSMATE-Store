@@ -129,7 +129,7 @@ export const stageLighting1Set: WrittenSet = {
   timeLimitSeconds: 7200,
   items: [
     {
-      id: "sl1-01", area: "디자인·계획", points: 8, showWork: true,
+      id: "sl1-01", area: "디자인·계획", points: 4, showWork: true,
       prompt: "그림은 조명도(평면)의 전기 배튼 세 열입니다. 기호별 기구 수를 세어 물량표를 만들고, 프로파일 750 W, 프레넬 1 kW, 무빙라이트 정격 입력 600 W(모두 가상 값)로 모든 기구를 동시에 최대로 켤 때의 유효전력 합을 구하세요.",
       scene: {
         svg: SCENE_PLOT,
@@ -146,7 +146,7 @@ export const stageLighting1Set: WrittenSet = {
       basis: "official-stage-lighting-1 CORE 1-22 표(평면도 위치·기호/범례) / 1-54 표(유효입력 W합, 동시 부하·실제 회로 확인) / 출제기준 1 조명디자인(조명계획도 분석·물량 산출)",
     },
     {
-      id: "sl1-02", area: "디자인·계획", points: 7, showWork: true,
+      id: "sl1-02", area: "디자인·계획", points: 3, showWork: true,
       prompt: "그림의 단면도에서 배튼의 기구가 배우 얼굴을 비춥니다. 기구에서 얼굴까지의 경사거리, 광선이 수평면과 이루는 각을 구하고, 이 방향 광도가 14 400 cd일 때 얼굴(세로면, 법선은 수평으로 기구 쪽을 향함)의 조도를 구하세요. (점광원 모형)",
       scene: {
         svg: SCENE_SECTION,
@@ -162,7 +162,7 @@ export const stageLighting1Set: WrittenSet = {
       basis: "official-stage-lighting-1 CORE 1-22 예제(자체 좌표 광원 z=6 m, 대상 z=1.5 m, 평면거리 4.5 m → 45°, 같은 기준점·단위) / 1-54 표(E=I cosθ/r², θ는 대상면 법선과 광선)",
     },
     {
-      id: "sl1-03", area: "디자인·계획", points: 8, showWork: true,
+      id: "sl1-03", area: "디자인·계획", points: 4, showWork: true,
       prompt: "아래 작업 계획에서 B(상부 매달기)와 C(바닥 케이블 포설)는 같은 구역의 위·아래라 동시에 하지 않기로 했습니다. 다른 자원 충돌이 없을 때 반입 시작부터 포커스 완료까지의 최소 시간을 구하고, 무대감독이 일정 단축을 위해 B와 C를 동시에 하자고 요청할 때 어떻게 위험을 설명하고 조정할지 쓰세요.",
       table: {
         caption: "작업 계획",
@@ -184,7 +184,7 @@ export const stageLighting1Set: WrittenSet = {
       basis: "official-stage-lighting-1 CORE 1-25 표·예제(선후조건, 독립 작업 동시 시 최댓값, 직렬 합, 고소/상부 작업과 통행 무조건 동시 진행 안 함) / 1-59 표(동시 작업 조정, 대책 우선순위) / 1-61 표(낙하·하부 구역)",
     },
     {
-      id: "sl1-04", area: "전기·부하", points: 9, showWork: true,
+      id: "sl1-04", area: "전기·부하", points: 4, showWork: true,
       prompt: "아래 8개 조명 회로를 삼상 4선식(균형 Y, 상전압 230 V)의 세 상에 나눠 연결하려 합니다. 모든 회로가 동시에 전부하(저항성, 역률 1)일 때 세 상을 같게 하는 상당 부하와 그때의 상전류를 구하고, 회로 배분안을 쓰세요.",
       table: {
         caption: "회로별 부하",
@@ -200,7 +200,7 @@ export const stageLighting1Set: WrittenSet = {
       basis: "official-stage-lighting-1 CORE 1-39 표(Y: V_L=√3V_ph·I_L=I_ph, P=√3V_LI_Lcosφ, 부하 배분은 상별 입력·동시운전 확인, 중성선 이상 균형 0·비선형 부하) / 1-54 표(동시 부하·회로 접속 확인)",
     },
     {
-      id: "sl1-05", area: "전기·부하", points: 6, showWork: true,
+      id: "sl1-05", area: "전기·부하", points: 3, showWork: true,
       prompt: "단상 230 V 분기 하나에 LED 무빙라이트 6대(각 정상 입력 250 W, 진역률 0.85)와 텅스텐 프레넬 4대(각 1 kW, 역률 1)를 연결합니다. 유효전력 합, 개별 피상전력의 산술합, LED 1대와 프레넬 1대의 정상 입력 전류를 구하세요.",
       blanks: [
         { kind: "number", label: "유효전력 합", answer: 5500, abs: 1, unit: "W" },
@@ -212,7 +212,7 @@ export const stageLighting1Set: WrittenSet = {
       basis: "official-stage-lighting-1 CORE 1-54 표·예제(W와 VA 합 구별, LED 200 W/PF0.8 예제, I=P/(V·PF)) / 1-38 단상 전력·역률",
     },
     {
-      id: "sl1-06", area: "전기·부하", points: 7, showWork: true,
+      id: "sl1-06", area: "전기·부하", points: 3, showWork: true,
       prompt: "가상 케이블 값 r = 0.8 Ω/km, x = 0.1 Ω/km, 편도 50 m, 선전류 20 A, 지상 역률 cosφ = 0.9로 정상 교류 전압강하 근사값을 단상과 균형 삼상으로 각각 구하세요. 또 제시된 기준 허용전류 40 A에 보정계수 0.87과 0.8을 함께 적용한 값을 구하세요.",
       blanks: [
         { kind: "number", label: "단상 전압강하", answer: 1.527, tolerance: 0.01, unit: "V" },
@@ -223,7 +223,7 @@ export const stageLighting1Set: WrittenSet = {
       basis: "official-stage-lighting-1 CORE 1-41 표(단상 ΔV≈2IL(r cosφ+x sinφ), 균형삼상 √3IL(…), L 편도·r/x 길이당, 보정 예제 32 A×0.8×0.7, 임의 계수를 현행 기준으로 쓰지 않음)",
     },
     {
-      id: "sl1-07", area: "전기·부하", points: 6, showWork: true,
+      id: "sl1-07", area: "전기·부하", points: 3, showWork: true,
       prompt: "이상적인 전방위상 디머에 정현파 230 V, 고정 저항 부하(전부 도통 시 1000 W)를 연결하고 점호각 α = 120°로 했습니다. 전력비 g = 1 − α/π + sin2α/(2π)로 부하 전력과 출력 실효전압을 구하세요. 또 디머 출력의 'Non-Dim' 같은 설정 이름에 대한 옳은 판단을 고르세요.",
       blanks: [
         { kind: "number", label: "부하 전력", answer: 195.5, tolerance: 0.01, unit: "W" },
@@ -234,7 +234,7 @@ export const stageLighting1Set: WrittenSet = {
       basis: "official-stage-lighting-1 CORE 1-43 표·예제(g 식, α=120° 전력비 0.1955, 도통시간비 1/3과 다름, Vrms비=√g) / 1-44 표·예제(Non-Dim/Switched/Always-On 장비별, ETC 일부 Non-Dim 전압조정 남음, 100%≠직결)",
     },
     {
-      id: "sl1-08", area: "제어·시스템", points: 7, showWork: true,
+      id: "sl1-08", area: "제어·시스템", points: 3, showWork: true,
       prompt: "무빙라이트 24대(가상 34슬롯 모드)와 LED PAR 48대(가상 8슬롯 모드)를 패치합니다. 한 기구는 두 유니버스에 걸칠 수 없을 때, 필요한 데이터 슬롯 합, 한 유니버스에 넣을 수 있는 무빙라이트 최대 대수, 필요한 최소 유니버스 수를 구하세요.",
       blanks: [
         { kind: "number", label: "슬롯 합", answer: 1200, abs: 0, unit: "슬롯" },
@@ -245,7 +245,7 @@ export const stageLighting1Set: WrittenSet = {
       basis: "official-stage-lighting-1 CORE 1-45 표·예제(512 데이터 슬롯, 점유 범위, 24슬롯 21기구 예제, 490 시작 24슬롯은 513으로 수용 불가 → 유니버스 넘김 가정 안 함)",
     },
     {
-      id: "sl1-09", area: "제어·시스템", points: 8,
+      id: "sl1-09", area: "제어·시스템", points: 4,
       prompt: "그림처럼 6개 유니버스를 무대 좌·우·상부의 노드 3대로 출력합니다. 메인 콘솔이 멈춰도 공연을 이어 갈 수 있는 sACN 조명 네트워크를 설계해 쓰세요. (구성 장비, IP·유니버스 계획, 이중화와 공유 장애점, 하위 DMX, 확인 시험을 포함)",
       scene: {
         svg: SCENE_LAYOUT,
@@ -260,7 +260,7 @@ export const stageLighting1Set: WrittenSet = {
       basis: "official-stage-lighting-1 CORE 1-48 표(sACN UDP 5568, 239.255.hi.lo, 유니버스↔물리 출력 매핑) / 1-49 표(서브넷·VLAN·IGMP snooping·querier, ping≠조명 데이터) / 1-53 표(Primary/Backup 역할, 일치 조건, 출력 범위, 공유 장애, 시험·기록) / 1-46 표(데이지 체인·종단·활성 분배)",
     },
     {
-      id: "sl1-10", area: "제어·시스템", points: 6, showWork: true,
+      id: "sl1-10", area: "제어·시스템", points: 3, showWork: true,
       prompt: "네트워크 설정표를 점검합니다. sACN 유니버스 770의 대표 IPv4 멀티캐스트 그룹, Art-Net의 UDP 포트 0x1936의 10진수, /26 서브넷의 일반 호스트 수, 10.20.30.130/26이 속한 네트워크 주소를 쓰세요.",
       blanks: [
         { kind: "text", label: "유니버스 770 그룹", accept: ["239.255.3.2"] },
@@ -272,7 +272,7 @@ export const stageLighting1Set: WrittenSet = {
       basis: "official-stage-lighting-1 CORE 1-48 표·예제(Art-Net 0x1936=6454, sACN 5568, 유니버스 257 → 239.255.1.1) / 1-49 표·예제(/26 mask 255.255.255.192, 64주소·일반 62host, 네트워크 판별)",
     },
     {
-      id: "sl1-11", area: "제어·시스템", points: 7, showWork: true,
+      id: "sl1-11", area: "제어·시스템", points: 3, showWork: true,
       prompt: "그림의 타임코드(25 fps non-drop)로 Q20을 실행합니다. Q20 GO 시각을 초로 바꾸고, 같은 시각의 프레임 번호(00:00:00:00 = 0번)를 구하세요. 또 Eos 계열 정의(follow는 큐 실행 기준, hang은 큐 완료 기준)로 조건 A와 B에서 Q21이 자동 실행되는 타임코드 위치를 초로 구하세요.",
       scene: {
         svg: SCENE_TC,
@@ -289,7 +289,7 @@ export const stageLighting1Set: WrittenSet = {
       basis: "official-stage-lighting-1 CORE 1-52 표·예제(25 fps non-drop 00:00:10:12 → 10.48 s·frame 262, 1 frame 40 ms) / 1-51 표·예제(Eos follow 시작 기준·hang 완료 기준, 완료 5 s + follow 8 → 8 s, hang 8 → 13 s)",
     },
     {
-      id: "sl1-12", area: "제어·시스템", points: 6, showWork: true,
+      id: "sl1-12", area: "제어·시스템", points: 3, showWork: true,
       prompt: "공연에 8개 유니버스가 필요한데 백업 콘솔은 동시에 6개 유니버스까지만 출력합니다. 메인이 멈췄을 때 출력하지 못하는 유니버스 수와 데이터 슬롯 수를 구하고, 메인·백업 콘솔이 스위치 한 대를 함께 쓰는 구성에 대한 옳은 판단을 고르세요.",
       blanks: [
         { kind: "number", label: "부족한 유니버스", answer: 2, abs: 0, unit: "개" },
@@ -300,7 +300,7 @@ export const stageLighting1Set: WrittenSet = {
       basis: "official-stage-lighting-1 CORE 1-53 표·예제(필요 8유니버스 4096슬롯, 백업 6유니버스 → 부족 2/1024, 스위치 공유 장애, 쇼파일 열림≠전체 대체)",
     },
     {
-      id: "sl1-13", area: "안전·운영", points: 6,
+      id: "sl1-13", area: "안전·운영", points: 3,
       prompt: "공연 전 점검에서 생긴 증상입니다. 각 증상에서 가장 먼저 확인할 경계를 고르세요.",
       blanks: [
         { kind: "choice", label: "노드 하나의 유니버스 3 기구만 전부 무응답, 노드 ping은 되고 노드 화면에 유니버스 3 수신 표시가 없음", options: TROUBLE, answer: [1] },
@@ -312,7 +312,7 @@ export const stageLighting1Set: WrittenSet = {
       basis: "official-stage-lighting-1 CORE 1-55 표(증상 범위→네트워크·DMX·패치·재생 경계, 한 변경과 결과) / 1-53 예제(ping 성공·일부 유니버스 무응답) / 1-45 표(모드 불일치) / 1-46 표(종단) / 1-50 표(park 등 재생 상태)",
     },
     {
-      id: "sl1-14", area: "안전·운영", points: 5, showWork: true,
+      id: "sl1-14", area: "안전·운영", points: 3, showWork: true,
       prompt: "정비 기록을 검토합니다. 같은 기구를 같은 거리·각도·출력·측정기로 잰 조도가 640 lx에서 512 lx로 바뀌었고, 누적 사용 시간은 2310 h에서 2485 h가 됐습니다. 현재 조도의 비율과 두 점검 사이 사용 시간을 구하고, 옳은 판단을 고르세요.",
       blanks: [
         { kind: "number", label: "현재/이전 조도 비율", answer: 80, abs: 0.1, unit: "%" },
@@ -323,7 +323,7 @@ export const stageLighting1Set: WrittenSet = {
       basis: "official-stage-lighting-1 CORE 1-56 표·예제(조도 500→425 lx 85%, 누적 1240→1395 h 155 h, 원인 단정 금지, 환경·기종별 주기)",
     },
     {
-      id: "sl1-15", area: "안전·운영", points: 4,
+      id: "sl1-15", area: "안전·운영", points: 3,
       prompt: "공동 작업의 위험성평가와 대응입니다. 물음에 맞는 것을 고르세요.",
       blanks: [
         { kind: "choice", label: "가장 먼저 검토할 대책", options: ["보호구 지급", "관리적 대책(작업 절차·교육)", "공학적 대책(방호·차단장치)", "위험 제거·대체"], answer: [3] },
@@ -331,6 +331,198 @@ export const stageLighting1Set: WrittenSet = {
       ],
       explanation: "대책은 위험 제거·대체 → 공학적 대책 → 관리적 대책 → 보호구 순으로 검토해요. 보호구만으로 위험을 없앴다고 보지 않아요. 급박한 위험에서는 중지·대피·보고를 이어서 하고, 재개는 원인·조치·남은 위험을 확인하고 관계자에게 알린 뒤 정해요. 점수가 낮아졌다는 문서만으로 대책이 실제로 이행됐다고 보지 않아요.",
       basis: "official-stage-lighting-1 CORE 1-59 표(대책 우선순위 제거/대체→공학적→관리적→보호구, 급박한 위험 중지·대피·보고, 재개 조건)",
+    },
+    {
+      id: "sl1-16", area: "디자인·계획", points: 3, showWork: true,
+      prompt: "평가 방향 광도 3600 cd인 점광원 근사 기구입니다. (1) 6 m 수직 입사 조도, (2) 같은 조건 12 m의 조도, (3) 6 m에서 법선과 광선 사이 각이 60°일 때 조도를 구하세요. (4) 다른 기구가 4 m에서 200 lx일 때 같은 광도·입사각으로 5 m의 조도를 구하세요.",
+      blanks: [
+        { kind: "number", label: "6 m 수직", answer: 100, abs: 0.5, unit: "lx" },
+        { kind: "number", label: "12 m 수직", answer: 25, abs: 0.2, unit: "lx" },
+        { kind: "number", label: "6 m, 60°", answer: 50, abs: 0.5, unit: "lx" },
+        { kind: "number", label: "5 m", answer: 128, abs: 0.5, unit: "lx" },
+      ],
+      explanation: "E = I cosθ/r²라 3600 ÷ 6² = 100 lx, 거리 2배인 12 m는 1/4인 25 lx, 60°면 cos60° = 0.5라 50 lx예요. 같은 광도·입사각이면 E₂ = E₁(r₁/r₂)² = 200 × (4/5)² = 128 lx예요. 거리를 바꾸며 기구 출력이나 배광도 바꿨다면 거리 관계만으로 새 조도를 확정하지 않아요.",
+      basis: "official-stage-lighting-1 CORE 1-3 예제표(2400cd·4m→150lx, 8m→37.5lx, 60°→75lx, 200lx·3m→5m 72lx, 출력·배광 변경 시 재확인)",
+    },
+    {
+      id: "sl1-17", area: "디자인·계획", points: 4, showWork: true,
+      prompt: "이상 원추 모형으로 기구를 고릅니다. (1) 전체각 20° 기구가 광축에 수직인 면까지 12 m일 때 조사 지름, (2) 10 m 거리에서 지름 5 m가 필요할 때 필요한 전체각을 구하세요. (3) 중심 광도가 16000 cd일 때 빔각 경계(50 %)와 필드각 경계(10 %)의 기준 광도를 쓰세요.",
+      blanks: [
+        { kind: "number", label: "조사 지름", answer: 4.232, tolerance: 0.01, unit: "m" },
+        { kind: "number", label: "필요 전체각", answer: 28.07, abs: 0.1, unit: "°" },
+        { kind: "number", label: "빔각 경계 광도", answer: 8000, abs: 1, unit: "cd" },
+        { kind: "number", label: "필드각 경계 광도", answer: 1600, abs: 1, unit: "cd" },
+      ],
+      explanation: "D = 2L tan(α/2) = 2 × 12 × tan10° ≈ 4.23 m(반각 10° 사용)예요. 필요 각 α = 2 atan(2.5 ÷ 10) ≈ 28.07°예요. 빔각은 중심 광도의 50 %(8000 cd), 필드각은 10 %(1600 cd)가 되는 경계로, 면 조도값이 아니에요. 필드각 밖에도 꼬리·누광이 있을 수 있어 빛이 반드시 0이라고 하지 않아요.",
+      basis: "official-stage-lighting-1 CORE 1-8 예제표(D=2Ltan(α/2) 24°·9m→3.83m, 10m에서 D4m→22.62°, 중심20000cd→50%10000·10%2000cd 기준 광도, 필드각 밖 0 아님)",
+    },
+    {
+      id: "sl1-18", area: "디자인·계획", points: 3, showWork: true,
+      prompt: "초점거리 15 cm인 수렴렌즈의 이상 얇은 렌즈 모형(1/f = 1/do + 1/di, m = −di/do)입니다. 물체거리 (1) 45 cm, (2) 5 cm일 때 상거리와 배율을 구하세요.",
+      blanks: [
+        { kind: "number", label: "(1) 상거리", answer: 22.5, abs: 0.1, unit: "cm" },
+        { kind: "number", label: "(1) 배율", answer: -0.5, abs: 0.01 },
+        { kind: "number", label: "(2) 상거리", answer: -7.5, abs: 0.1, unit: "cm" },
+        { kind: "number", label: "(2) 배율", answer: 1.5, abs: 0.01 },
+      ],
+      explanation: "(1) 1/di = 1/15 − 1/45 = 2/45 → di = 22.5 cm, m = −22.5/45 = −0.5(도립·축소 실상). (2) 1/di = 1/15 − 1/5 = −2/15 → di = −7.5 cm, m = 7.5/5 = 1.5(정립·확대 허상)예요. 물체가 초점에 있으면 분모가 0이라 유한한 상이 생기지 않아요. 실제 복합렌즈 기구는 설명서의 결상·줌·포커스 기능을 따로 확인해요.",
+      basis: "official-stage-lighting-1 CORE 1-7 예제표(f12·do36→di18·m−0.5, do6→di−12·m2, 초점 위치 분모0, 복합렌즈 설명서 우선)",
+    },
+    {
+      id: "sl1-19", area: "디자인·계획", points: 3, showWork: true,
+      prompt: "(1) XYZ = (2, 6, 2)인 빛의 색도좌표 x, y를 구하세요. (2) 같은 관찰 조건의 두 빛 A = (3, 3, 4)와 B = (5, 1, 2)를 가산 혼합한 XYZ와 x, y를 구하세요.",
+      blanks: [
+        { kind: "number", label: "(1) x", answer: 0.2, abs: 0.002 },
+        { kind: "number", label: "(1) y", answer: 0.6, abs: 0.002 },
+        { kind: "text", label: "(2) 합친 XYZ", accept: ["(8, 4, 6)", "8, 4, 6", "8 4 6"] },
+        { kind: "number", label: "(2) x", answer: 0.4444, tolerance: 0.01 },
+        { kind: "number", label: "(2) y", answer: 0.2222, tolerance: 0.01 },
+      ],
+      explanation: "(1) 합 10으로 나눠 x = 0.2, y = 0.6이에요. (2) XYZ를 먼저 더해 (8, 4, 6), 합 18로 다시 정규화하면 x ≈ 0.4444, y ≈ 0.2222예요. 두 빛의 xy를 단순 평균하지 않아요. xy 그림에서 혼합점은 두 점을 잇는 선분 위에 오지만 위치는 XYZ 합의 가중치로 정해지고, DMX 값의 단순 평균이 아니에요.",
+      basis: "official-stage-lighting-1 CORE 1-12 예제표(XYZ(4,5,1)→x0.4·y0.5, A(3,2,1)+B(1,4,1)→(4,6,2)·합12 재정규화, 색도 단순 평균 금지, 혼합점은 선분 위·XYZ 가중)",
+    },
+    {
+      id: "sl1-20", area: "디자인·계획", points: 3,
+      prompt: "(1) 8시료 개별 연색값이 92, 88, 84, 76, 90, 86, 80, 84인 광원의 단순평균 Ra를 구하세요. (2) 광속 8000 lm, 전력 125 W인 가상 기구의 광효율을 구하세요. (3) TM-30 Rg = 110의 해석을 고르세요.",
+      blanks: [
+        { kind: "number", label: "Ra", answer: 85, abs: 0.05 },
+        { kind: "number", label: "광효율", answer: 64, abs: 0.1, unit: "lm/W" },
+        { kind: "choice", label: "Rg = 110", options: ["모든 색의 채도가 10 % 증가", "기준 대비 평균 색역면적비 1.10", "연색 충실도가 10 % 높음"], answer: [1] },
+      ],
+      explanation: "Ra = 680 ÷ 8 = 85예요. 평균이 같아도 시료별 결과는 다를 수 있어요. 광효율 = 8000 ÷ 125 = 64 lm/W로, 전력 효율 64 %라는 뜻이 아니에요. Rg = 110은 기준 대비 평균 색역면적비 1.10이라 모든 색의 채도가 10 % 늘었다는 뜻이 아니고, 충실도는 Rf로 따로 봐요. CCT가 같아도 스펙트럼·물체색은 다를 수 있어요.",
+      basis: "official-stage-lighting-1 CORE 1-13 예제표(Ra 8시료 단순평균 85, Rg=110 평균 색역면적비 1.10·모든 채도 10% 증가 아님, Rf 별도, 같은 CCT라도 스펙트럼 다름) / 1-28 예제표(6000lm·100W→60lm/W, 전력효율 아님)",
+    },
+    {
+      id: "sl1-21", area: "전기·부하", points: 3, showWork: true,
+      prompt: "LED 드라이버가 PWM 1000 Hz, 듀티 30 %로 동작합니다(꺼짐 전류 0의 이상 모델). (1) 주기와 (2) 켜짐 시간, (3) 켜짐 전류 1.0 A일 때 평균 전류를 구하세요. (4) 단순 열모델에서 케이스 40 °C, 열량 12 W, Rθjc = 1.5 °C/W일 때 접합온도를 구하세요.",
+      blanks: [
+        { kind: "number", label: "주기", answer: 1, abs: 0.005, unit: "ms" },
+        { kind: "number", label: "켜짐 시간", answer: 0.3, abs: 0.005, unit: "ms" },
+        { kind: "number", label: "평균 전류", answer: 0.3, abs: 0.005, unit: "A" },
+        { kind: "number", label: "접합온도", answer: 58, abs: 0.5, unit: "°C" },
+      ],
+      explanation: "T = 1/1000 s = 1 ms, Ton = 0.3 × 1 = 0.3 ms, 평균 전류 = 0.3 × 1.0 = 0.3 A예요. 피크 1.0 A는 그대로 유지되므로 평균만 보고 연속 전류 정격을 승인하지 않아요. Tj = Tc + Q × Rθjc = 40 + 12 × 1.5 = 58 °C(정상상태 가정)예요. PWM 주파수는 빛의 광학 주파수가 아니에요.",
+      basis: "official-stage-lighting-1 CORE 1-28 예제표(f2000Hz→T0.5ms, D25%→Ton0.125ms, 0.8A·25%→0.2A·피크 유지, Tj=Tc+Q×Rθjc 45+10×2→65°C, 광학 주파수 아님)",
+    },
+    {
+      id: "sl1-22", area: "전기·부하", points: 3, showWork: true,
+      prompt: "(1) 실효값 220 V 정현파의 최대값을 구하세요. (2) R = 40 Ω, XL = 60 Ω, XC = 30 Ω인 직렬 회로에 실효값 100 V 정현파를 걸 때 임피던스 크기, 전류, 위상각을 구하세요.",
+      blanks: [
+        { kind: "number", label: "최대값", answer: 311.13, tolerance: 0.005, unit: "V" },
+        { kind: "number", label: "|Z|", answer: 50, abs: 0.1, unit: "Ω" },
+        { kind: "number", label: "전류", answer: 2, abs: 0.01, unit: "Arms" },
+        { kind: "number", label: "위상각", answer: 36.87, abs: 0.1, unit: "°" },
+      ],
+      explanation: "최대값 = √2 × 220 ≈ 311.13 V예요. 순리액턴스 = 60 − 30 = 30 Ω(유도성), |Z| = √(40² + 30²) = 50 Ω, I = 100 ÷ 50 = 2 A, φ = atan(30/40) ≈ 36.87°예요. 한 주기 전압 평균이 0이어도 실효값과 저항의 평균 전력은 0이 아니에요.",
+      basis: "official-stage-lighting-1 CORE 1-37 예제표(230V 실효→325.27V, R30·XL50·XC10·100V→|Z|50Ω·2A·53.13°, 평균 0이어도 실효값·전력 0 아님)",
+    },
+    {
+      id: "sl1-23", area: "전기·부하", points: 3, showWork: true,
+      prompt: "이상 직류 24 V 전원에 4 Ω 저항이 직렬로 있고, 그 뒤에 8 Ω 두 개가 병렬로 연결돼 있습니다. 전체 합성저항, 전체 전류, 병렬 구간 전압, 병렬 한 가지의 전류를 구하세요.",
+      blanks: [
+        { kind: "number", label: "합성저항", answer: 8, abs: 0.01, unit: "Ω" },
+        { kind: "number", label: "전체 전류", answer: 3, abs: 0.01, unit: "A" },
+        { kind: "number", label: "병렬 구간 전압", answer: 12, abs: 0.05, unit: "V" },
+        { kind: "number", label: "한 가지 전류", answer: 1.5, abs: 0.01, unit: "A" },
+      ],
+      explanation: "병렬 8 Ω‖8 Ω = 4 Ω, 직렬 4 Ω을 더해 전체 8 Ω이에요. I = 24 ÷ 8 = 3 A, 직렬 4 Ω에서 12 V가 걸리고 병렬 구간에 남은 12 V가 걸려 가지마다 12 ÷ 8 = 1.5 A예요(합 3 A). 직렬 구간과 병렬 구간을 단계적으로 환원하고, 병렬 합성저항은 가장 작은 가지 저항보다 작아요.",
+      basis: "official-stage-lighting-1 CORE 1-40 예제표(24V·6Ω 직렬 뒤 12Ω/12Ω 병렬→12Ω·2A·병렬구간12V·가지1A, 단계적 환원, 병렬 합성<작은 저항)",
+    },
+    {
+      id: "sl1-24", area: "전기·부하", points: 3, showWork: true,
+      prompt: "(1) 같은 검출 범위에서 나가는 전류 8.00 A, 돌아오는 전류 7.97 A일 때 단순 잔류 차(mA)를 구하세요. (2) 예상 고장전류 12 kA인 곳에 정격 차단용량 10 kA인 기기를 단독으로 쓸 때, (3) 허용전류 25 A인 회로에 예상 정상부하 18 A·정격 20 A 보호기를 고른 기초 비교의 결과를 고르세요.",
+      blanks: [
+        { kind: "number", label: "잔류 차", answer: 30, abs: 0.5, unit: "mA" },
+        { kind: "choice", label: "차단용량 10 kA", options: ["단독 차단능력 조건 충족", "단독 차단능력 조건 불충족"], answer: [1] },
+        { kind: "choice", label: "18 A · 20 A · 25 A", options: ["부하 ≤ 정격 ≤ 허용의 기초 비교 충족", "기초 비교 불충족"], answer: [0] },
+      ],
+      explanation: "8.00 − 7.97 = 0.03 A = 30 mA예요(법정 감도·동작시간 예제가 아님). 10 kA < 12 kA라 단독 차단능력 조건을 충족하지 못해요. 18 ≤ 20 ≤ 25는 기초 비교를 충족하지만 보호 특성·기동·주위 조건·법적 선정까지 승인한 것은 아니에요.",
+      basis: "official-stage-lighting-1 CORE 1-42 예제표(5A·4.98A→20mA, 8kA·6kA 불충족·10kA 충족 조건 하나, 허용20·부하15·정격16 기초비교, 콘솔0≠무전압)",
+    },
+    {
+      id: "sl1-25", area: "제어·시스템", points: 3, showWork: true,
+      prompt: "가상의 팬 범위 540°를 코드 양 끝에 선형으로 대응시킵니다. (1) 8bit(0~255)일 때 한 코드 간격, (2) 16bit(0~65535)일 때 한 코드 간격을 구하고, (3) 16bit 대표 조합 coarse = 3, fine = 200의 값 n을 구하세요.",
+      blanks: [
+        { kind: "number", label: "8bit 간격", answer: 2.118, tolerance: 0.005, unit: "°" },
+        { kind: "number", label: "16bit 간격", answer: 0.00824, tolerance: 0.01, unit: "°" },
+        { kind: "number", label: "n", answer: 968, abs: 0 },
+      ],
+      explanation: "코드 사이 간격 수는 255개, 65535개라 540/255 ≈ 2.118°, 540/65535 ≈ 0.00824°예요(코드 수 256·65536과 간격 수를 구분). n = 256 × 3 + 200 = 968이에요. 선형 표현의 예제일 뿐 실제 기구의 기계 정밀도가 아니고, 같은 코드라도 팬 범위·설치 자세가 다르면 무대에서의 방향이 달라져요.",
+      basis: "official-stage-lighting-1 CORE 1-33 예제표(0..255→360° 간격 360/255≈1.412°, 0..65535→360/65535, coarse1·fine128→384, 기계 정밀도 아님·설치 자세)",
+    },
+    {
+      id: "sl1-26", area: "제어·시스템", points: 3,
+      prompt: "기구 16대를 계획했는데 RDM 목록에 UID가 13개 보입니다. (1) 미확인 대상으로 분리할 수를 쓰세요. (2) 16슬롯 모드 기구의 장치 주소를 RDM으로 201에서 301로 바꿨을 때 새 점유 범위의 마지막 주소를 쓰세요. (3) UID는 다르고 시작주소가 같은 두 기구에 대한 판단을 고르세요.",
+      blanks: [
+        { kind: "number", label: "미확인 대상", answer: 3, abs: 0, unit: "대" },
+        { kind: "number", label: "새 점유 마지막 주소", answer: 316, abs: 0 },
+        { kind: "choice", label: "UID 다름·시작주소 같음", options: ["UID가 다르니 DMX 주소 중복도 해소된다", "장치 구분은 되지만 같은 DMX 슬롯을 읽을 수 있다"], answer: [1] },
+      ],
+      explanation: "16 − 13 = 3대를 미확인으로 분리하되, RDM 미지원·경로·설정을 확인하기 전 고장 3대로 확정하지 않아요. 새 점유는 301~316이라 콘솔에 남은 201~216과 불일치하니 양쪽과 다른 기구 충돌을 대조해요. UID로 장치를 구분해도 DMX 주소 중복은 자동으로 해소되지 않아요.",
+      basis: "official-stage-lighting-1 CORE 1-47 예제표(12계획·10UID→차이2 미확인·고장 확정 못함, 20슬롯 101→201→201~220·콘솔 101~120 불일치, UID 다르고 주소 같으면 같은 슬롯)",
+    },
+    {
+      id: "sl1-27", area: "제어·시스템", points: 4, showWork: true,
+      prompt: "(1) 틈·겹침 없는 6단계 효과의 각 단계가 0.5 s일 때 한 주기와 주파수, (2) 그 반복에서 위상 90° 차의 시간 차, (3) 25 fps non-drop 타임코드 00:00:30:15의 시간(초)과 0부터 센 frame 번호를 구하세요.",
+      blanks: [
+        { kind: "number", label: "주기", answer: 3, abs: 0.01, unit: "s" },
+        { kind: "number", label: "주파수", answer: 0.333, abs: 0.002, unit: "Hz" },
+        { kind: "number", label: "위상 90° 시간 차", answer: 0.75, abs: 0.01, unit: "s" },
+        { kind: "number", label: "시간", answer: 30.6, abs: 0.01, unit: "s" },
+        { kind: "number", label: "frame 번호", answer: 765, abs: 0 },
+      ],
+      explanation: "T = 6 × 0.5 = 3 s, f = 1/3 ≈ 0.333 Hz예요. 위상 90°는 3 × 90/360 = 0.75 s의 상대 시간 차로, 기구 팬 각도와 다른 개념이에요. 30 + 15/25 = 30.6 s, frame 번호 = 30 × 25 + 15 = 765예요(1 frame = 40 ms). 단계 페이드·hold·overlap이 있으면 주기를 다시 확인하고, 30 fps·drop frame에는 그대로 쓰지 않아요.",
+      basis: "official-stage-lighting-1 CORE 1-52 예제표(4단계×0.5s→T2s·f0.5Hz, 위상45°→0.25s·팬각도와 구별, 25fps 00:00:10:12→10.48s·frame262, 1frame 40ms)",
+    },
+    {
+      id: "sl1-28", area: "제어·시스템", points: 3,
+      prompt: "콘솔 출력 모형입니다(다른 override 없음). (1) 동급 활성값 40과 65의 단순 HTP 결과, (2) LTP에서 앞 명령 65 뒤 최근 유효 명령 40의 결과를 쓰세요. (3) 큐1 명령 25, 큐2 새 명령 없음, 큐3 새 명령 60인 tracking 상태에서 큐1을 tracking으로 45로 수정하면 큐2와 큐3은 얼마일까요?",
+      blanks: [
+        { kind: "number", label: "HTP", answer: 65, abs: 0 },
+        { kind: "number", label: "LTP", answer: 40, abs: 0 },
+        { kind: "number", label: "큐2", answer: 45, abs: 0 },
+        { kind: "number", label: "큐3", answer: 60, abs: 0 },
+      ],
+      explanation: "HTP는 높은 값 65, LTP는 최근 유효 명령 40이에요. tracking 수정은 다음 새 명령까지 전파되어 큐2는 45, 새 명령이 있는 큐3은 60 그대로예요. 높은 재생 우선순위가 있어도 수동·park·GM·blackout 같은 적용 조건을 함께 확인해요.",
+      basis: "official-stage-lighting-1 CORE 1-50 예제표(HTP 35·70→70, LTP 70 뒤 35→35, tracking 20→20→50·큐1 30 수정→큐2 30·큐3 50, 우선순위와 park/GM/blackout 조건)",
+    },
+    {
+      id: "sl1-29", area: "안전·운영", points: 3,
+      prompt: "공연법령 기준입니다. (1) 독립 구동 상부 기계 25개·하부 15개인 무대가 설계검토 규모 기준(합계 40개 이상)에 해당하는지, (2) 799석과 800석 공연장의 각 분야 무대예술전문인 최소 등급, (3) 999석과 1,000석 공연장의 안전관리담당자 최소 인원을 쓰세요.",
+      blanks: [
+        { kind: "choice", label: "상부 25 + 하부 15", options: ["해당한다", "해당하지 않는다"], answer: [0] },
+        { kind: "number", label: "799석 전문인", answer: 3, abs: 0, unit: "급 이상" },
+        { kind: "number", label: "800석 전문인", answer: 2, abs: 0, unit: "급 이상" },
+        { kind: "number", label: "999석 담당자", answer: 1, abs: 0, unit: "명 이상" },
+        { kind: "number", label: "1,000석 담당자", answer: 2, abs: 0, unit: "명 이상" },
+      ],
+      explanation: "25 + 15 = 40개라 설계검토 규모 경계에 해당해요(39개면 미달이지만 다른 검사·작업 안전 의무가 면제되지는 않음). 기준은 독립 구동 기계·기구 수이고 등기구 대수와 달라요. 전문인 배치 대상 공연장에서는 799석 3급 이상, 800석 2급 이상으로 구간이 바뀌고, 안전관리담당자는 999석 1명, 1,000석 2명 이상(각각 총괄 1명 별도)이에요. 실제 적용 전 현행 법령을 확인해요.",
+      basis: "official-stage-lighting-1 CORE 1-57 예제표(상부26+하부14=40 해당·26+13=39 미달, 등기구 대수와 다른 기준) / 1-58 예제표(799/800석 전문인 3급/2급, 999/1000석 담당 1/2명·총괄 별도) / 공연법 제12조제1항 단서·시행령 제10조제1항(설계검토 대상: 상부·하부 독립 구동 무대기계·기구 합계 40개 이상), 시행령 제21조제2항·별표 3(전문인 배치: 500~800석 미만 3급 이상, 800~1천석 미만 2급 이상, 1천석 이상 1급), 시행령 제9조의3제1항·별표 1의2(500~1천석 미만 담당 1명, 1천석 이상 담당 2명 이상) — 국가법령정보센터 현행(공연법 법률 제21582호 2026. 10. 29. 시행, 시행령 대통령령 제36615호 2026. 8. 28. 시행) 원문 대조 2026-12-08",
+    },
+    {
+      id: "sl1-30", area: "안전·운영", points: 3, showWork: true,
+      prompt: "스트로브 효과를 검토합니다. (1) 점멸 주기 0.25 s의 반복 빈도, (2) 켜진 시간 0.05 s의 듀티, (3) 설명용으로 3 s 동안 반복할 때 완전한 주기 수를 구하고, (4) 이 숫자들로 노출 안전을 판정할 수 있는지 고르세요.",
+      blanks: [
+        { kind: "number", label: "반복 빈도", answer: 4, abs: 0.01, unit: "Hz" },
+        { kind: "number", label: "듀티", answer: 20, abs: 0.1, unit: "%" },
+        { kind: "number", label: "완전한 주기 수", answer: 12, abs: 0, unit: "회" },
+        { kind: "choice", label: "노출 안전 판정", options: ["판정할 수 있다", "수치 환산일 뿐 노출 안전 판정이 아니다"], answer: [1] },
+      ],
+      explanation: "빈도 = 1 ÷ 0.25 = 4 Hz, 듀티 = 0.05 ÷ 0.25 = 20 %, 3 s ÷ 0.25 s = 12회예요. 이는 수치 환산이라 노출 안전이나 허용 주파수를 판정하지 않고, 빛의 강도·파형·노출 시간과 관객·공연자 조건을 따로 확인해요. 레이저도 분류·화면 표시가 정상이라는 사실만으로 실제 경로·반사의 안전을 승인하지 않아요.",
+      basis: "official-stage-lighting-1 CORE 1-63 예제표(주기0.2s→5Hz, 켜짐0.05s→25%, 2s→10회, 수치 환산≠노출 안전 판정, 레이저 표시 정상≠경로 안전)",
+    },
+    {
+      id: "sl1-31", area: "안전·운영", points: 4, showWork: true,
+      prompt: "정적 설명 모형입니다(실제 정격 선정 아님, g = 9.81 m/s²). (1) 기구 15 kg + 부속 5 kg의 정적 중량, (2) 이 하중을 대칭 두 줄로 수평각 30°와 60°에서 들 때 한 줄 장력, (3) 10 kg을 x = 0 m, 30 kg을 x = 4 m에 둘 때 무게중심 위치와 x = 0·4 m 이상 지지의 오른쪽 반력을 구하세요.",
+      blanks: [
+        { kind: "number", label: "정적 중량", answer: 196.2, abs: 0.1, unit: "N" },
+        { kind: "number", label: "수평각 30° 장력", answer: 196.2, abs: 0.2, unit: "N" },
+        { kind: "number", label: "수평각 60° 장력", answer: 113.28, tolerance: 0.005, unit: "N" },
+        { kind: "number", label: "무게중심", answer: 3, abs: 0.01, unit: "m" },
+        { kind: "number", label: "오른쪽 반력", answer: 294.3, abs: 0.3, unit: "N" },
+      ],
+      explanation: "W = 20 × 9.81 = 196.2 N. 대칭 두 줄 T = W/(2 sinθ)라 30°에서 196.2 N, 60°에서 약 113.28 N으로 각이 커지면 장력이 줄어요. 무게중심 = (10 × 0 + 30 × 4)/40 = 3 m(형상 중앙 2 m와 다름), 전체 392.4 N 중 오른쪽 반력 = 392.4 × 3/4 = 294.3 N(왼쪽 98.1 N)이에요. 실제 WLL 선정·배튼 지지 승인이 아니에요.",
+      basis: "official-stage-lighting-1 CORE 1-67 예제표(20kg+5kg→245.25N, 대칭 두 줄 수평각30°→245.25N·60°→141.60N, 20kg@0·30kg@2→CG1.2m·반력196.2/294.3N, 실제 WLL·지지 승인 아님)",
     },
   ],
 };

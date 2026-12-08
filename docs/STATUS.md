@@ -32,6 +32,12 @@
   exam-style top bar (`PracticeBack` logo/arrow, green 남은 시간 pill) and `app/practical-ui.css`
   (loaded last). Type scale matches the exam screen: question 21px (18px ≤767px), labels and
   answers/explanations 15px, nothing under 13px; all answer inputs share 52px height and 13·16px padding.
+- 필답형·판독 연습 문항 확장 (branch `claude/practical-written-more`, 2026-12-08): 38종목 625 → 1,189문항,
+  화약취급기능사(34, q3 범위 제한 유지)를 뺀 37종목을 종목당 30~40문항으로. 새 문항은 각 파일 머리의 사실 검수
+  원고(CORE·SHEET·CHECK)와 법령 원문(산업안전보건기준에 관한 규칙 시행 2026-03-02 사본, 공연법·시행령
+  2026-12-08 law.go.kr 대조)에만 근거하고 `basis`에 단원·조문을 적었다. 기존 문항 문장은 그대로 두고 배점만
+  다시 나눠 종목(부분)별 합 100. 원고에 수치가 없거나 범위 밖인 단원(KS 판정값, 별표 미확보 수치 등)은 만들지 않았다.
+  채점기가 하이픈·괄호를 지우므로 음수·좌표 답은 숫자 칸으로 나눴다. 계산 답은 다시 계산해 확인.
   Sources: reports/practical-explosives-20261208.
 
 ### Practical tab / stage equipment practice (M9) — 2026-12-07 (released, PR #77·#78)

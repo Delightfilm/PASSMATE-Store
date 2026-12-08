@@ -17,7 +17,7 @@ export const bakeConfectionerySet: WrittenSet = {
     {
       id: "bc-01",
       area: "반죽법·반죽온도",
-      points: 5,
+      points: 3,
       prompt: "롤케이크 과제 두 가지는 반죽법이 서로 다르다. 각 과제에 지정된 반죽법을 고르시오.",
       blanks: [
         { kind: "choice", label: "(1) 젤리롤케이크", options: ["크림법", "공립법", "별립법", "시퐁법", "1단계법"], answer: [1] },
@@ -30,7 +30,7 @@ export const bakeConfectionerySet: WrittenSet = {
     {
       id: "bc-02",
       area: "반죽법·반죽온도",
-      points: 5,
+      points: 3,
       prompt: "치즈 케이크 과제의 지정 반죽법을 고르고, 표준 반죽온도를 쓰시오.",
       blanks: [
         { kind: "choice", label: "(1) 반죽법", options: ["크림법", "공립법", "별립법", "시퐁법", "블렌딩법"], answer: [2] },
@@ -43,7 +43,7 @@ export const bakeConfectionerySet: WrittenSet = {
     {
       id: "bc-03",
       area: "반죽법·반죽온도",
-      points: 5,
+      points: 3,
       prompt: "버터스펀지케이크는 공립법 과제와 별립법 과제가 따로 있다. 두 과제의 표준 반죽온도를 각각 쓰시오.",
       blanks: [
         { kind: "number", label: "(1) 버터스펀지케이크(공립법)", answer: 25, abs: 0, unit: "℃" },
@@ -56,7 +56,7 @@ export const bakeConfectionerySet: WrittenSet = {
     {
       id: "bc-04",
       area: "반죽법·반죽온도",
-      points: 5,
+      points: 3,
       prompt: "(1) 마드레느 과제에서 쓰도록 정한 반죽법을 고르시오. (2) 브라우니 과제의 표준 반죽온도를 쓰시오.",
       blanks: [
         { kind: "choice", label: "(1) 마드레느 반죽법", options: ["유지와 설탕을 먼저 섞는 크림법", "유지와 밀가루를 먼저 섞는 블렌딩법", "버터를 녹여서 넣는 1단계법(변형)", "흰자와 노른자를 나누는 별립법"], answer: [2] },
@@ -71,7 +71,7 @@ export const bakeConfectionerySet: WrittenSet = {
     {
       id: "bc-05",
       area: "시간·계량",
-      points: 5,
+      points: 4,
       prompt: "다음 과제의 시험시간과 계량 시간을 분 단위로 쓰시오. (1) 젤리롤케이크의 시험시간 (2) 과일 케이크의 시험시간 (3) 과일 케이크의 재료 계량 시간",
       blanks: [
         { kind: "number", label: "(1) 젤리롤케이크 시험시간", answer: 90, abs: 0, unit: "분" },
@@ -85,7 +85,7 @@ export const bakeConfectionerySet: WrittenSet = {
     {
       id: "bc-06",
       area: "시간·계량",
-      points: 5,
+      points: 3,
       prompt: "제과기능사 실기의 재료 계량 규칙으로 옳은 것을 모두 고르시오.",
       blanks: [
         {
@@ -109,7 +109,7 @@ export const bakeConfectionerySet: WrittenSet = {
     {
       id: "bc-07",
       area: "시간·계량",
-      points: 5,
+      points: 3,
       prompt: "호두 파이 과제에서 (1) 계량 시간 안에 계량해 진열하는 재료를 고르고, (2) 그 계량 시간을 분 단위로 쓰시오.",
       blanks: [
         { kind: "choice", label: "(1) 계량 대상", options: ["껍질 재료만", "충전물 재료만", "껍질과 충전물 재료 모두", "호두만"], answer: [0] },
@@ -124,7 +124,7 @@ export const bakeConfectionerySet: WrittenSet = {
     {
       id: "bc-08",
       area: "성형·팬닝·제출",
-      points: 5,
+      points: 3,
       prompt: "(1) 슈 반죽은 지름 몇 cm 안팎의 원형으로 짜는가? (2) 다쿠와즈는 몇 개를 크림으로 붙여 1조의 제품으로 완성하는가?",
       blanks: [
         { kind: "number", label: "(1) 슈 반죽 지름", answer: 3, abs: 0, unit: "cm" },
@@ -137,7 +137,7 @@ export const bakeConfectionerySet: WrittenSet = {
     {
       id: "bc-09",
       area: "성형·팬닝·제출",
-      points: 5,
+      points: 3,
       prompt: "타르트 과제의 성형 조건이다. (1) 성형 개수 (2) 반죽을 밀어 펴는 두께 (3) 아몬드크림을 채우는 정도를 답하시오.",
       blanks: [
         { kind: "number", label: "(1) 성형 개수", answer: 8, abs: 0, unit: "개" },
@@ -151,7 +151,7 @@ export const bakeConfectionerySet: WrittenSet = {
     {
       id: "bc-10",
       area: "성형·팬닝·제출",
-      points: 5,
+      points: 3,
       prompt: "버터쿠키는 별모양깍지를 끼운 짤주머니로 두 가지 모양을 짠다. 두 모양을 쓰시오.",
       blanks: [
         { kind: "list", label: "짜는 모양 2가지", count: 2, options: [["8자", "8자형", "8자모양", "8자 모양"], ["장미", "장미모양", "장미형", "장미 모양"]] },
@@ -163,7 +163,7 @@ export const bakeConfectionerySet: WrittenSet = {
     {
       id: "bc-11",
       area: "성형·팬닝·제출",
-      points: 5,
+      points: 3,
       prompt: "(1) 흑미롤케이크는 시트의 어느 면이 바깥(윗면)으로 오게 마는가? (2) 치즈 케이크는 어떤 방법으로 굽는가?",
       blanks: [
         { kind: "choice", label: "(1) 흑미롤케이크 정형", options: ["구운 윗면이 그대로 윗면", "시트 밑면이 윗면", "어느 면이든 상관없음"], answer: [1] },
@@ -178,7 +178,7 @@ export const bakeConfectionerySet: WrittenSet = {
     {
       id: "bc-12",
       area: "실격·감점",
-      points: 5,
+      points: 3,
       prompt: "다음 위생복장 가운데 1개라도 착용하지 않으면 실격이다. 해당하는 복장 4가지를 쓰시오.",
       blanks: [
         {
@@ -200,7 +200,7 @@ export const bakeConfectionerySet: WrittenSet = {
     {
       id: "bc-13",
       area: "실격·감점",
-      points: 5,
+      points: 3,
       prompt: "파운드 케이크(크림법 지정)를 다른 반죽법으로 만들었다. 이때 받는 처리로 옳은 것을 고르시오.",
       blanks: [
         {
@@ -223,7 +223,7 @@ export const bakeConfectionerySet: WrittenSet = {
     {
       id: "bc-14",
       area: "실격·감점",
-      points: 5,
+      points: 3,
       prompt: "제출 수량과 관련된 처리를 고르시오. (1) 지정된 수량보다 많이 만들어 제출했다. (2) 지정된 수량보다 적게 제출했다.",
       blanks: [
         { kind: "choice", label: "(1) 수량 초과·과다 생산", options: ["실격", "총점에서 10점 감점", "감점 없음", "제품평가 0점"], answer: [1] },
@@ -236,7 +236,7 @@ export const bakeConfectionerySet: WrittenSet = {
     {
       id: "bc-15",
       area: "실격·감점",
-      points: 5,
+      points: 3,
       prompt: "다음 중 실격(채점 대상 제외)에 해당하는 것을 모두 고르시오.",
       blanks: [
         {
@@ -260,7 +260,7 @@ export const bakeConfectionerySet: WrittenSet = {
     {
       id: "bc-16",
       area: "실격·감점",
-      points: 5,
+      points: 3,
       prompt: "(1) 젤리롤케이크에서 캐러멜 색소 무늬를 완성하지 않으면 어떻게 되는가? (2) 초코롤케이크를 지정과 반대 방향으로 말면 어떻게 되는가?",
       blanks: [
         { kind: "choice", label: "(1) 젤리롤 무늬 미완성", options: ["실격", "제품 껍질 평가 0점", "총점에서 10점 감점", "감점 없음"], answer: [1] },
@@ -275,7 +275,7 @@ export const bakeConfectionerySet: WrittenSet = {
     {
       id: "bc-17",
       area: "배합·온도 계산",
-      points: 5,
+      points: 4,
       prompt:
         "밀가루 600 g을 기준(100%)으로 하는 연습 배합이 있다. 설탕 90%, 달걀 110%, 버터 50%이고 다른 재료는 없다. (1) 설탕의 질량 (2) 전체 반죽 질량을 구하시오.",
       blanks: [
@@ -290,7 +290,7 @@ export const bakeConfectionerySet: WrittenSet = {
     {
       id: "bc-18",
       area: "배합·온도 계산",
-      points: 5,
+      points: 4,
       prompt: "스펀지 반죽의 비중을 측정했다. 빈 컵 40 g, 물을 채운 컵 340 g, 같은 높이로 반죽을 채운 컵 205 g이다. 반죽의 비중을 구하시오.",
       blanks: [{ kind: "number", label: "비중", answer: 0.55, abs: 0.005 }],
       showWork: true,
@@ -301,7 +301,7 @@ export const bakeConfectionerySet: WrittenSet = {
     {
       id: "bc-19",
       area: "배합·온도 계산",
-      points: 5,
+      points: 4,
       prompt: "총배합률이 400%인 연습 배합으로 반죽 2,400 g을 만들려고 한다. (1) 필요한 밀가루 질량 (2) 이 배합에서 설탕이 120%일 때 설탕 질량을 구하시오.",
       blanks: [
         { kind: "number", label: "(1) 밀가루", answer: 600, unit: "g" },
@@ -315,7 +315,7 @@ export const bakeConfectionerySet: WrittenSet = {
     {
       id: "bc-20",
       area: "배합·온도 계산",
-      points: 5,
+      points: 4,
       prompt:
         "(1) 같은 제품을 같은 정도로 채운다고 할 때, 부피 1,800 cm³ 팬에 반죽 450 g을 넣었다면 부피 2,400 cm³ 팬에는 몇 g을 넣는가? (2) 완제품 360 g을 얻으려 한다. 굽기 손실이 굽기 전 반죽의 10%라면 팬닝할 반죽은 몇 g인가?",
       blanks: [
@@ -326,6 +326,158 @@ export const bakeConfectionerySet: WrittenSet = {
       explanation:
         "(1) 새 분할량 = 기존 분할량 × 새 팬 부피 ÷ 기존 팬 부피 = 450 × 2,400 ÷ 1,800 = 600 g이다. 팬 모양·깊이·제품이 같을 때만 이렇게 비례시킨다. (2) 손실이 10%면 남는 비율은 0.90이므로 360 ÷ 0.90 = 400 g이다. 360 × 1.10 = 396 g으로 계산하면 틀린다.",
       basis: "제과기능사 CORE 1-12 팬 부피 비례 분할·굽기 손실 역산, 1-33 투입량 역산",
+    },
+    {
+      id: "bc-21",
+      area: "반죽법·반죽온도",
+      points: 3,
+      prompt: "혼합법별로 처음 섞는 재료와 그 목적을 고르시오. (1) 크림법 (2) 블렌딩법",
+      blanks: [
+        { kind: "choice", label: "(1) 크림법", options: ["유지+설탕으로 공기 혼입", "유지+밀가루로 지나친 글루텐 형성을 줄임", "흰자+설탕으로 머랭 형성"], answer: [0] },
+        { kind: "choice", label: "(2) 블렌딩법", options: ["유지+설탕으로 공기 혼입", "유지+밀가루로 지나친 글루텐 형성을 줄임", "흰자+설탕으로 머랭 형성"], answer: [1] },
+      ],
+      explanation:
+        "크림법은 유지와 설탕을 먼저 크리밍해 공기를 넣고, 블렌딩법은 유지를 밀가루와 먼저 분산해 조직을 부드럽게 하는 방향이다. 크리밍은 설탕을 녹이는 단계가 아니라 공기를 넣는 과정이라 유지의 경도가 중요하다. 1단계법은 공정 수를 줄이는 방식이지만 그 방식에 맞는 유지·유화제·배합 조건이 필요하다. 이름보다 먼저 섞는 재료와 목적을 읽는다.",
+      basis: "제과기능사 CORE 1-11 크림법(유지+설탕)·블렌딩법(유지+밀가루)·1단계법 조건, 크리밍=공기 혼입",
+    },
+    {
+      id: "bc-22",
+      area: "반죽법·반죽온도",
+      points: 3,
+      prompt: "머랭 제조 방식을 고르시오. (1) 거품을 올리는 흰자에 가열한 설탕 시럽을 나누어 넣으며 휘핑한다. (2) 흰자와 설탕을 함께 가온·혼합한 뒤 휘핑한다. (3) 흰자에 설탕을 넣으며 휘핑한다.",
+      blanks: [
+        { kind: "choice", label: "(1)", options: ["프렌치 머랭", "이탈리안 머랭", "스위스 머랭"], answer: [1] },
+        { kind: "choice", label: "(2)", options: ["프렌치 머랭", "이탈리안 머랭", "스위스 머랭"], answer: [2] },
+        { kind: "choice", label: "(3)", options: ["프렌치 머랭", "이탈리안 머랭", "스위스 머랭"], answer: [0] },
+      ],
+      explanation:
+        "이탈리안은 뜨거운 시럽을 흰자 쪽으로 넣고, 스위스는 흰자와 설탕을 함께 가온하며, 프렌치는 흰자에 설탕을 넣으며 휘핑한다. 볼·도구에 유지나 노른자가 섞이면 흰자 거품이 잘 생기지 않는다. 과휘핑해 거칠고 건조해진 거품은 다른 재료와 고르게 섞기 어렵다. 뜨거운 시럽을 넣었다는 사실만으로 살균 조건을 충족했다고 단정하지 않는다.",
+      basis: "제과기능사 CORE 1-20 프렌치·이탈리안·스위스 머랭 공정, 유지·노른자 오염, 과휘핑, 시럽≠살균 보증",
+    },
+    {
+      id: "bc-23",
+      area: "반죽법·반죽온도",
+      points: 3,
+      prompt: "슈 반죽 공정을 순서대로 기호로 쓰고, 일반적인 슈의 주된 팽창 원인을 고르시오. (A 달걀을 나누어 결합 B 액체·유지 가열 C 팬닝 D 밀가루 투입·가열 혼합(호화) E 굽기: 팽창·껍질 고정·건조)",
+      blanks: [
+        { kind: "text", label: "(1) 순서", accept: ["BDACE", "B→D→A→C→E", "B-D-A-C-E"] },
+        { kind: "choice", label: "(2) 주된 팽창", options: ["효모 발효", "수증기", "베이킹파우더"], answer: [1] },
+      ],
+      explanation:
+        "액체·유지를 가열하고 밀가루를 넣어 호화 반죽을 만든 뒤, 달걀이 응고되지 않을 상태로 조절해 나누어 결합하고 팬닝해 굽는다. 굽기 초반 수분이 수증기가 되어 속이 빈 구조를 만들고, 껍질이 굳고 건조되어야 꺼지지 않는다. 팽창만으로 굽기 완료가 아니며, 초반에 오븐 문을 자주 열어 열을 잃는 것과 후반 건조를 구별한다.",
+      basis: "제과기능사 CORE 1-15 슈 공정(가열→호화→달걀→팬닝→팽창·고정·건조), 주 팽창은 수증기, 굽기 뒤 꺼짐",
+    },
+    {
+      id: "bc-24",
+      area: "성형·팬닝·제출",
+      points: 3,
+      prompt: "쿠키를 굽다가 퍼짐이 지나쳤다. 옳은 판단을 모두 고르시오.",
+      blanks: [
+        {
+          kind: "choice",
+          label: "옳은 것 모두",
+          multi: true,
+          options: [
+            "유지 하나만 원인으로 정하고 유지를 줄인다",
+            "개별 분할량·팬닝 간격·반죽 상태를 함께 확인한다",
+            "자투리 반죽은 첫 반죽과 같은 상태라고 보고 계속 재성형한다",
+            "같은 팬에 크기·두께가 다른 반죽을 섞으면 굽기 편차가 생길 수 있다",
+            "유지·당·수분·반죽 온도·오븐 조건을 함께 본다",
+          ],
+          answer: [1, 3, 4],
+        },
+      ],
+      explanation:
+        "퍼짐에는 유지 양·상태, 당류, 밀가루·수분, 반죽·오븐 조건이 함께 관여한다. 그래서 유지나 설탕 하나만 원인으로 고정하지 않고 분할량·간격·반죽 상태부터 확인한다. 자투리 반죽은 추가 혼합·덧가루·온도 상승을 거쳐 첫 반죽과 상태가 다르다. 밀어 펴는 쿠키는 두께를 일정하게 해야 얇은 곳만 먼저 타지 않는다.",
+      basis: "제과기능사 CORE 1-14 퍼짐 원인 범주(유지·당·밀가루·수분·반죽·오븐), 분할량·간격, 자투리 반죽, 크기·두께 편차",
+    },
+    {
+      id: "bc-25",
+      area: "성형·팬닝·제출",
+      points: 4,
+      prompt: "퍼프페이스트리의 이상적 지방층 수를 구하시오(초기 지방층 1, 층이 끊기거나 합쳐지지 않는 모형). (1) 3절 접기 4회 (2) 4절 접기 3회 (3) 3절 2회와 4절 1회",
+      blanks: [
+        { kind: "number", label: "(1) 3절 4회", answer: 81, abs: 0, unit: "층" },
+        { kind: "number", label: "(2) 4절 3회", answer: 64, abs: 0, unit: "층" },
+        { kind: "number", label: "(3) 3절 2회·4절 1회", answer: 36, abs: 0, unit: "층" },
+      ],
+      showWork: true,
+      explanation:
+        "N = N₀ × (접는 수)^횟수이므로 3⁴ = 81, 4³ = 64, 3 × 3 × 4 = 36이다. 지방층 수·반죽층 수·전체 층 수는 같은 값이 아니므로 무엇을 세는지 먼저 확인한다. 실제로는 층이 너무 얇아져 끊기면 계산 수만큼 층이 유지되지 않으므로, 많은 층보다 끊기지 않은 층이 중요하다. 휴지가 부족하면 반죽이 되돌아오고 수축한다.",
+      basis: "제과기능사 CORE 1-16 N=N₀×3ⁿ·4ⁿ, 예(3절 3회→27, 4절 2회→16, 3절·4절 1회→12), 지방층·반죽층 구별",
+    },
+    {
+      id: "bc-26",
+      area: "시간·계량",
+      points: 4,
+      prompt: "밀가루 100%·설탕 90%·달걀 70%·유지 50%·물 10%(총배합률 320%)인 배합으로 반죽 4 kg을 만든다. (1) 밀가루 (2) 설탕의 질량과 (3) 반죽 전체에서 설탕이 차지하는 질량분율을 구하시오.",
+      blanks: [
+        { kind: "number", label: "(1) 밀가루", answer: 1250, abs: 0.5, unit: "g" },
+        { kind: "number", label: "(2) 설탕", answer: 1125, abs: 0.5, unit: "g" },
+        { kind: "number", label: "(3) 설탕 질량분율", answer: 28.13, abs: 0.02, unit: "%" },
+      ],
+      showWork: true,
+      explanation:
+        "밀가루 = 총 반죽량 × 100 ÷ 총배합률 = 4,000 × 100 ÷ 320 = 1,250 g이다. 설탕 = 1,250 × 90 ÷ 100 = 1,125 g이다. 질량분율은 전체를 100으로 삼아 1,125 ÷ 4,000 × 100 ≈ 28.13%로, 밀가루를 100으로 삼는 배합률 90%와 다르다. 다른 재료(달걀 875 g·유지 625 g·물 125 g)까지 더해 합계가 4,000 g인지 확인한다.",
+      basis: "제과기능사 CORE 1-33 밀가루량 역산(총 반죽×100÷총배합률), 배합률≠질량분율, 예(300% 배합 3 kg→밀가루 1,000 g, 설탕 26.7%) / 1-9",
+    },
+    {
+      id: "bc-27",
+      area: "배합·온도 계산",
+      points: 4,
+      prompt: "완제품 450 g짜리 40개를 만든다. 굽기 손실은 굽기 전 반죽의 10%, 그 앞 분할 단계에서 그 단계 투입량의 2%가 손실된다. (1) 개당 팬닝량 (2) 총 준비 반죽량을 구하시오. (소수 첫째 자리까지)",
+      blanks: [
+        { kind: "number", label: "(1) 개당 팬닝량", answer: 500, abs: 0.1, unit: "g" },
+        { kind: "number", label: "(2) 총 준비량", answer: 20408.2, abs: 0.5, unit: "g" },
+      ],
+      showWork: true,
+      explanation:
+        "개당 팬닝량 = 450 ÷ 0.90 = 500 g이다(450 × 1.10 = 495 g이 아니다). 목표 완제품은 450 × 40 = 18,000 g이고, 두 단계의 잔존율을 곱해 나누면 18,000 ÷ (0.98 × 0.90) ≈ 20,408.2 g이다. 손실률은 각 단계 투입량이 분모이므로 단순 가산하지 않는다. 지문에 없는 손실은 임의로 넣지 않고, 반올림은 마지막에 한다.",
+      basis: "제과기능사 CORE 1-33 주문 예(400 g×50개, 굽기 10%→22,222.2 g·444.4 g, 분할 2% 추가→22,675.7 g) / 1-32 잔존율로 역산",
+    },
+    {
+      id: "bc-28",
+      area: "배합·온도 계산",
+      points: 4,
+      prompt: "한 배치의 재료비 36,000원, 노무비 24,000원, 경비 12,000원이 모두 이 배치에 귀속되고 판매 가능한 제품이 120개다. (1) 개당 원가 (2) 판매가격 1,000원일 때 원가 기준 가산률 (3) 원가율을 구하시오.",
+      blanks: [
+        { kind: "number", label: "(1) 개당 원가", answer: 600, abs: 0.5, unit: "원" },
+        { kind: "number", label: "(2) 가산률", answer: 66.67, abs: 0.05, unit: "%" },
+        { kind: "number", label: "(3) 원가율", answer: 60, abs: 0.05, unit: "%" },
+      ],
+      showWork: true,
+      explanation:
+        "총원가 = 36,000 + 24,000 + 12,000 = 72,000원, 개당 = 72,000 ÷ 120 = 600원이다. 가산률은 원가가 분모라 (1,000 − 600) ÷ 600 × 100 ≈ 66.67%, 원가율은 판매가격이 분모라 600 ÷ 1,000 × 100 = 60%다. 매출액 기준 이익률은 (1,000 − 600) ÷ 1,000 = 40%로 가산률과 다르다. 이 차액은 판매관리비·세금을 뺀 순이익이 아니다.",
+      basis: "제과기능사 CORE 1-32 개당 원가=총원가÷수량, 가산률(원가 분모)·이익률·원가율(판매가 분모), 예(30,000·20,000·10,000원 100개→600원, 900원→50%·33.3%·66.7%)",
+    },
+    {
+      id: "bc-29",
+      area: "배합·온도 계산",
+      points: 4,
+      prompt: "반죽 12 kg에서 완제품 10.2 kg이 나왔다. (1) 손실률 (2) 수율을 구하고, (3) 같은 조건에서 완제품 13.6 kg이 필요할 때 준비할 반죽량을 구하시오.",
+      blanks: [
+        { kind: "number", label: "(1) 손실률", answer: 15, abs: 0.05, unit: "%" },
+        { kind: "number", label: "(2) 수율", answer: 85, abs: 0.05, unit: "%" },
+        { kind: "number", label: "(3) 필요 반죽", answer: 16, abs: 0.01, unit: "kg" },
+      ],
+      showWork: true,
+      explanation:
+        "손실 = 12 − 10.2 = 1.8 kg, 손실률 = 1.8 ÷ 12 × 100 = 15%, 수율 = 10.2 ÷ 12 × 100 = 85%다. 손실은 투입량이 분모다. 필요 투입량 = 목표 완제품 ÷ (1 − 손실률) = 13.6 ÷ 0.85 = 16 kg이며, 13.6 × 1.15 = 15.64 kg처럼 목표에 손실률을 더하면 모자란다.",
+      basis: "제과기능사 CORE 1-32 수율=완제품÷투입×100, 손실률(투입 기준), 필요 투입량=목표÷(1−손실률), 예(10 kg→8 kg 20%·80%, 10 kg 목표→12.5 kg)",
+    },
+    {
+      id: "bc-30",
+      area: "성형·팬닝·제출",
+      points: 3,
+      prompt: "오븐의 열 전달 방식을 고르시오. (1) 팬과 반죽이 닿은 면을 통해 열이 전해진다. (2) 열풍이 순환하며 열을 전한다. (3) 오븐 열원·벽에서 전자기파로 표면에 열이 전해진다.",
+      blanks: [
+        { kind: "choice", label: "(1)", options: ["전도", "대류", "복사"], answer: [0] },
+        { kind: "choice", label: "(2)", options: ["전도", "대류", "복사"], answer: [1] },
+        { kind: "choice", label: "(3)", options: ["전도", "대류", "복사"], answer: [2] },
+      ],
+      explanation:
+        "전도는 접촉, 대류는 기체·액체의 흐름, 복사는 전자기파로 열을 전한다. 실제 오븐에서는 세 방식이 함께 작용한다. 오븐 표시값·제품 표면·중심 온도는 같은 값이 아니어서 껍질이 먼저 진해져도 속은 덜 익을 수 있다. 팬의 재질·색·두께·위치와 투입량이 바뀌면 같은 시간에서도 결과가 달라진다.",
+      basis: "제과기능사 CORE 1-22 전도·대류·복사, 복합 작용, 오븐 표시·표면·중심 온도 구별, 팬 조건과 굽기 편차",
     },
   ],
 };

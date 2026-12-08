@@ -371,7 +371,7 @@ export const stageMachinery3Set: WrittenSet = {
   timeLimitSeconds: 2400,
   items: [
     {
-      id: "sm3-01", area: "리깅·로프", points: 8,
+      id: "sm3-01", area: "리깅·로프", points: 4,
       prompt: "작업대 위에 무대장치를 연결하는 철물 네 가지가 놓여 있습니다. A~D의 이름을 고르세요.",
       scene: {
         svg: SCENE_HARDWARE,
@@ -388,7 +388,7 @@ export const stageMachinery3Set: WrittenSet = {
       basis: "2026 공지 장비(단조 섀클·턴버클·심블·카라비너) / official-stage-machinery-3 CORE 1-21 연결구 조건(WLL·하중 방향·걸기방식) · 1-25 부품과 조립체 구별",
     },
     {
-      id: "sm3-02", area: "리깅·로프", points: 6,
+      id: "sm3-02", area: "리깅·로프", points: 3,
       prompt: "같은 샤클을 세 가지 상태로 걸었습니다. 바르게 쓴 것을 고르고, 나머지 두 그림의 문제를 고르세요.",
       scene: {
         svg: SCENE_SHACKLE,
@@ -404,7 +404,7 @@ export const stageMachinery3Set: WrittenSet = {
       basis: "official-stage-machinery-3 CORE 1-21 '샤클 측면하중 등 형식별 조건은 별도' / source PRIMARY_INDEX SHACKLE_SCOPE(Crosby: side-loading 시 WLL 감소, 수치 미채택)",
     },
     {
-      id: "sm3-03", area: "리깅·로프", points: 8,
+      id: "sm3-03", area: "리깅·로프", points: 4,
       prompt: "심블을 넣은 와이어로프 고리를 클립 3개로 만들었습니다. 오른쪽 긴 줄이 하중을 받는 쪽이고 아래 짧은 줄이 꼬리입니다. 바르게 체결한 것과, 클립의 개수·간격·조임 토크를 정하는 근거를 고르세요.",
       scene: {
         svg: SCENE_CLIPS,
@@ -419,7 +419,7 @@ export const stageMachinery3Set: WrittenSet = {
       basis: "official-stage-machinery-3 CORE 1-19 단말 형식(클립 등), '제품명만으로 부품 수·조임 토크·재조임 주기 등을 만들어 적용하지 않는다' / 와이어로프 클립 제조사 설치 지침(새들은 live end)",
     },
     {
-      id: "sm3-04", area: "리깅·로프", points: 8,
+      id: "sm3-04", area: "리깅·로프", points: 4,
       prompt: "공칭 지름 10 mm 와이어로프를 버니어캘리퍼스로 잽니다. 올바른 측정 위치를 고르고, 아래 확대한 눈금의 읽음값을 쓰세요.",
       scene: {
         svg: SCENE_VERNIER,
@@ -435,7 +435,7 @@ export const stageMachinery3Set: WrittenSet = {
       basis: "official-stage-machinery-3 CORE 1-18 공칭·실측 지름 / 1-19 지름 기록(초기 실측과 비교) / source WIRE_DIAMETER(Unirope: 공칭·실측 차이, 초기 실측 기록) / 버니어 읽기(본척+부척 일치 눈금×0.1 mm) / 측정 위치: 와이어로프 지름 측정 관행(ISO 4309, 바깥 스트랜드 꼭대기 사이)",
     },
     {
-      id: "sm3-05", area: "리깅·로프", points: 6,
+      id: "sm3-05", area: "리깅·로프", points: 3,
       prompt: "작업 전 점검에서 와이어로프 한 가닥을 살핍니다. 그림에서 손상이 보이는 곳 2곳을 표시하세요.",
       scene: {
         svg: SCENE_INSPECT,
@@ -453,7 +453,7 @@ export const stageMachinery3Set: WrittenSet = {
       basis: "official-stage-machinery-3 CORE 1-19 손상 유형(단선·마모·부식·변형), 확인 위치(단말·시브 통과 구간·감김 교차 구간)",
     },
     {
-      id: "sm3-06", area: "리깅·로프", points: 6,
+      id: "sm3-06", area: "리깅·로프", points: 3,
       prompt: "와이어로프 단면 그림입니다. ①~③의 이름을 고르고, 이 구체 구성의 외층 소선 수와 꼬임 방식 이름을 답하세요.",
       scene: {
         svg: SCENE_SECTION,
@@ -471,7 +471,7 @@ export const stageMachinery3Set: WrittenSet = {
       basis: "official-stage-machinery-3 CORE 1-18 표(소선·스트랜드·심, IWRC, 보통/랭꼬임) 및 예제 '외부6스트랜드, 각19소선 → 114개'",
     },
     {
-      id: "sm3-07", area: "하중 계산", points: 7, showWork: true,
+      id: "sm3-07", area: "하중 계산", points: 4, showWork: true,
       prompt: "무게중심이 가운데인 W = 1200 N 장치를 두 다리 슬링으로 들어 올립니다. 각 다리와 수평 사이 각도가 60°일 때 다리 하나의 장력을 구하세요. 같은 장치를 수평각 30°로 걸면 장력은 얼마인가요? (대칭·정적 모델)",
       scene: {
         svg: SCENE_SLING,
@@ -486,7 +486,7 @@ export const stageMachinery3Set: WrittenSet = {
       basis: "official-stage-machinery-3 CORE 1-21 2T sinθ=W, T=W/(2 sinθ), 수평각 작아지면 장력 증가 / 예제(1000 N 60°→577.35 N, 30°→1000 N)와 같은 식",
     },
     {
-      id: "sm3-08", area: "하중 계산", points: 6,
+      id: "sm3-08", area: "하중 계산", points: 3,
       prompt: "평형추(카운터웨이트) 계통 그림입니다. ①~⑤의 이름을 고르세요.",
       scene: {
         svg: SCENE_CW,
@@ -504,7 +504,7 @@ export const stageMachinery3Set: WrittenSet = {
       basis: "official-stage-machinery-3 CORE 1-24 아버·로프록(불균형 하중 제동장치 아님) / 1-25 장치봉·로프트·헤드 블록, 하중 전달 경로 / official-stage-machinery-1 CORE 1-31 헤드블록(리프트라인을 모아 아버 측으로, 핸드라인 지지)",
     },
     {
-      id: "sm3-09", area: "하중 계산", points: 8, showWork: true,
+      id: "sm3-09", area: "하중 계산", points: 4, showWork: true,
       prompt: "장치봉 25 kg에 장치 155 kg을 달았습니다(장치봉 쪽 총질량 180 kg). ① 단식(1:1) 계통에서 아버 틀이 30 kg이면 더 실어야 할 추의 질량은? ② 아버 쪽에 이동 도르래가 있는 복식(2:1) 계통에서 아버 틀이 45 kg이면 추의 질량은? ③ 복식에서 장치봉이 6 m 올라가면 아버는 몇 m 움직이나요? (마찰·줄 무게를 뺀 정적 균형 모델)",
       blanks: [
         { kind: "number", label: "① 단식 추 질량", answer: 150, abs: 0, unit: "kg" },
@@ -515,7 +515,7 @@ export const stageMachinery3Set: WrittenSet = {
       basis: "official-stage-machinery-3 CORE 1-24 단식 총무게 같음 / 복식 아버측 총무게 2배, 이동비 2:1 / 예제(150 kg, 틀 20 kg→130 kg; 복식 300 kg, 틀 40 kg→260 kg)",
     },
     {
-      id: "sm3-10", area: "하중 계산", points: 6, showWork: true,
+      id: "sm3-10", area: "하중 계산", points: 3, showWork: true,
       prompt: "이동 블록을 포함한 총하중 1000 N을 이동 블록에 수직으로 걸린 줄 4가닥이 지지하는 도르래 장치가 있습니다. ① 마찰이 없을 때 당기는 힘, ② 하중을 0.6 m 올릴 때 당겨야 할 줄 길이, ③ 효율 0.8을 적용한 정속 견인력을 구하세요.",
       blanks: [
         { kind: "number", label: "① 이상 견인력", answer: 250, abs: 0.5, unit: "N" },
@@ -526,7 +526,7 @@ export const stageMachinery3Set: WrittenSet = {
       basis: "official-stage-machinery-3 CORE 1-22 nT=W, 견인거리 n배, F=W/(nη) / 예제(1200 N·4줄→300 N, 1 m→4 m)",
     },
     {
-      id: "sm3-11", area: "하중 계산", points: 7, showWork: true,
+      id: "sm3-11", area: "하중 계산", points: 4, showWork: true,
       prompt: "길이 5 m 장치봉을 양 끝 두 점으로 매단 단순 지지 모델입니다. 장치봉 자체 무게는 60 N/m로 고르게 퍼져 있고, 왼쪽 끝에서 2 m 위치에 1000 N 장치를 달았습니다. 왼쪽·오른쪽 지지점 반력을 구하세요.",
       blanks: [
         { kind: "number", label: "왼쪽 반력", answer: 750, abs: 1, unit: "N" },
@@ -536,7 +536,7 @@ export const stageMachinery3Set: WrittenSet = {
       basis: "official-stage-machinery-3 CORE 1-5 등분포 wL·중앙 작용 / 1-6 RB=Wx/L, 자체 무게 포함 예제, 다수 지지점 균등 분담 아님",
     },
     {
-      id: "sm3-12", area: "전기·제어", points: 8,
+      id: "sm3-12", area: "전기·제어", points: 4,
       prompt: "무대기계 컨트롤 판넬을 열었습니다. ①~④의 이름을 고르고, 모터에 과부하 전류가 계속 흐를 때 이를 검출해 접촉기 코일 회로를 끊는 기기의 번호를 고르세요.",
       scene: {
         svg: SCENE_PANEL,
@@ -554,7 +554,7 @@ export const stageMachinery3Set: WrittenSet = {
       basis: "2026 공지 장비(컨트롤 판넬의 점검 및 구성요소)·이전 공지(전자접촉기, EOCR, 배선용 전기부품) / official-stage-machinery-3 CORE 1-36 비상 정지·복귀와 재시작 / official-stage-machinery-2 CORE 1-45 과부하·단락 구별 / 일반 전기 지식(접촉기·EOCR 기능)",
     },
     {
-      id: "sm3-13", area: "전기·제어", points: 6, showWork: true,
+      id: "sm3-13", area: "전기·제어", points: 3, showWork: true,
       prompt: "국내 상용 전원(60 Hz)에 4극 유도전동기를 연결했습니다. 동기속도를 구하고, 실제 회전수가 1746 rpm일 때 슬립을 %로 구하세요.",
       blanks: [
         { kind: "number", label: "동기속도", answer: 1800, abs: 0, unit: "rpm" },
@@ -564,7 +564,7 @@ export const stageMachinery3Set: WrittenSet = {
       basis: "official-stage-machinery-3 CORE 1-34 ns=120f/Np, s=(ns−n)/ns / 예제(50 Hz 4극 1500 rpm, 1440 rpm→4%)",
     },
     {
-      id: "sm3-14", area: "안전·도면", points: 6,
+      id: "sm3-14", area: "안전·도면", points: 3,
       prompt: "무대기계 운전과 정지에 관한 설명입니다. 옳은 것을 모두 고르세요.",
       blanks: [{
         kind: "choice", label: "옳은 것", multi: true,
@@ -581,7 +581,7 @@ export const stageMachinery3Set: WrittenSet = {
       basis: "official-stage-machinery-3 CORE 1-36 정지·STO·복귀와 재시작·운전 전 확인 / 1-24 로프록",
     },
     {
-      id: "sm3-15", area: "안전·도면", points: 4, showWork: true,
+      id: "sm3-15", area: "안전·도면", points: 3, showWork: true,
       prompt: "① 1:50 평면도에 폭 3.6 m 왜건을 그리면 도면 길이는 몇 mm인가요? ② 객석에서 무대를 바라볼 때 왼쪽에 놓인 장치는 무대 용어로 어느 쪽인가요?",
       blanks: [
         { kind: "number", label: "① 도면 길이", answer: 72, abs: 0.5, unit: "mm" },
@@ -589,6 +589,205 @@ export const stageMachinery3Set: WrittenSet = {
       ],
       explanation: "3.6 m = 3600 mm, 3600 ÷ 50 = 72 mm예요. 단위를 먼저 맞추고 축척으로 나눠요. 무대좌·무대우는 객석을 향해 선 배우 기준이라 관객이 보는 좌우와 반대예요. 관객 기준 왼쪽은 배우 기준 오른쪽, 곧 무대우예요.",
       basis: "official-stage-machinery-3 CORE 1-47 축척 도면 길이=실제/n(12 m 1:50→240 mm 예제) / 1-45 무대좌·무대우(배우 관점, 관객과 반대; 관객 왼쪽 → 무대우 예제)",
+    },
+    {
+      id: "sm3-16", area: "하중 계산", points: 3, showWork: true,
+      prompt: "수평 바닥 위 왜건이 바닥을 누르는 수직항력이 600 N입니다(다른 수직 힘 없음). 정지 마찰계수 0.35, 운동 마찰계수 0.3일 때 ① 최대 정지 마찰력, ② 수평으로 150 N을 밀었는데 왜건이 움직이지 않을 때의 마찰력, ③ 미끄러지는 동안의 운동 마찰력을 구하세요.",
+      blanks: [
+        { kind: "number", label: "① 최대 정지 마찰", answer: 210, abs: 0.5, unit: "N" },
+        { kind: "number", label: "② 150 N일 때 마찰", answer: 150, abs: 0.5, unit: "N" },
+        { kind: "number", label: "③ 운동 마찰", answer: 180, abs: 0.5, unit: "N" },
+      ],
+      explanation: "최대 정지 마찰은 μsN = 0.35 × 600 = 210 N이에요. 150 N은 210 N보다 작으므로 왜건은 정지하고, 정지 마찰은 미는 힘을 상쇄할 만큼인 150 N만 작용해요. 정지 상태라고 늘 최대값 210 N이 나오는 것은 아니에요. 미끄러지면 운동 계수를 써서 μkN = 0.3 × 600 = 180 N이에요. 계수는 표면 상태에 따라 달라지는 경험값이라 실제 바퀴·브레이크 성능은 해당 장치 조건으로 판단해요.",
+      basis: "official-stage-machinery-3 CORE 1-7 0≤fs≤μsN, fk≈μkN, 예제(N 250, μs 0.4→100 N, 70 N 가하면 정지마찰 70 N, μk 0.3→75 N)",
+    },
+    {
+      id: "sm3-17", area: "하중 계산", points: 3, showWork: true,
+      prompt: "단면적 80 mm²인 봉에 축방향 인장력 2000 N이 걸립니다. ① 평균 축응력(MPa), ② 원래 길이 500 mm 봉이 0.4 mm 늘어났을 때 변형률(%), ③ 같은 힘에 단면적만 두 배가 되면 평균 응력은 몇 MPa인가요?",
+      blanks: [
+        { kind: "number", label: "① 평균 응력", answer: 25, abs: 0.05, unit: "MPa" },
+        { kind: "number", label: "② 변형률", answer: 0.08, abs: 0.001, unit: "%" },
+        { kind: "number", label: "③ 단면 두 배", answer: 12.5, abs: 0.05, unit: "MPa" },
+      ],
+      explanation: "σ = F ÷ A = 2000 ÷ 80 = 25 N/mm² = 25 MPa예요. 변형률 ε = ΔL ÷ L0 = 0.4 ÷ 500 = 0.0008 = 0.08%로, 늘어난 길이 0.4 mm 자체가 변형률은 아니에요. 단면적이 두 배면 평균 응력은 절반인 12.5 MPa예요. 평균 응력은 구멍·홈 같은 곳의 국부 최대응력과 다르고, 이 계산만으로 실제 봉·로프의 사용하중을 정하지 않아요.",
+      basis: "official-stage-machinery-3 CORE 1-8 σ=F/A, ε=ΔL/L0, 예제(1200 N/60 mm²→20 MPa, 600 mm에 1.2 mm→0.2%, 단면 두 배→응력 절반)",
+    },
+    {
+      id: "sm3-18", area: "하중 계산", points: 3, showWork: true,
+      prompt: "① 렌치 손잡이를 축에서 0.3 m 떨어진 곳에서 손잡이에 수직으로 120 N으로 누를 때의 모멘트, ② 같은 위치에서 손잡이와 30°를 이루는 방향으로 120 N을 가할 때의 모멘트, ③ 크기 50 N의 우력(두 힘의 작용선 사이 거리 0.4 m)의 모멘트를 구하세요.",
+      blanks: [
+        { kind: "number", label: "① 수직으로 누를 때", answer: 36, abs: 0.05, unit: "N·m" },
+        { kind: "number", label: "② 30° 방향", answer: 18, abs: 0.05, unit: "N·m" },
+        { kind: "number", label: "③ 우력 모멘트", answer: 20, abs: 0.05, unit: "N·m" },
+      ],
+      explanation: "M = F × d⊥ = 120 × 0.3 = 36 N·m예요. 비스듬하면 M = rF sinθ = 0.3 × 120 × sin30° = 18 N·m로 줄어들어요. 힘을 손잡이 방향으로만 밀어 작용선이 축을 지나면 모멘트는 0이에요. 우력은 두 힘을 더하지 않고 한 힘 × 작용선 사이 거리 = 50 × 0.4 = 20 N·m예요. 합력은 0이어도 회전 효과는 남아요.",
+      basis: "official-stage-machinery-3 CORE 1-4 M=Fd⊥, M=rF sinθ, 우력 예제(0.4 m×150 N→60, 0.5 m·200 N·30°→50, 80 N·0.3 m→24 N·m)",
+    },
+    {
+      id: "sm3-19", area: "하중 계산", points: 3, showWork: true,
+      prompt: "질량 20 kg인 장치를 4 m 들어 올립니다(g = 9.8 m/s²). ① 위치에너지 증가, ② 이 에너지를 8초 동안 전달할 때 평균 유효출력, ③ 효율이 70%일 때 필요한 입력출력을 구하세요.",
+      blanks: [
+        { kind: "number", label: "① 위치에너지", answer: 784, abs: 0.5, unit: "J" },
+        { kind: "number", label: "② 유효출력", answer: 98, abs: 0.5, unit: "W" },
+        { kind: "number", label: "③ 입력출력", answer: 140, abs: 0.5, unit: "W" },
+      ],
+      explanation: "ΔU = mgΔh = 20 × 9.8 × 4 = 784 J예요. 평균 출력은 에너지 ÷ 시간 = 784 ÷ 8 = 98 W예요. 입력은 유효출력을 효율로 나눠 98 ÷ 0.7 = 140 W예요. 효율을 곱하면(68.6 W) 방향이 반대가 돼요. 이 값은 예제에서 정한 경계의 평균값이라 가속·손실을 넣은 실제 모터 정격 선정값이 아니에요.",
+      basis: "official-stage-machinery-3 CORE 1-10 ΔU=mgΔh, P=W/Δt, η=Pout/Pin, 예제(10 kg 3 m→294 J, 6초→49 W, 효율 70%→70 W)",
+    },
+    {
+      id: "sm3-20", area: "하중 계산", points: 3, showWork: true,
+      prompt: "고정축 외접 평기어에서 구동 기어 20잇수, 피동 기어 60잇수입니다. ① 감속비, ② 입력 1500 rpm일 때 출력 회전수를 구하세요. ③ 20→40→60잇수로 이어진 외접 단순 기어열에서 처음 기어와 마지막 기어의 회전 방향 관계를 고르세요.",
+      blanks: [
+        { kind: "number", label: "① 감속비", answer: 3, abs: 0.01, unit: "" },
+        { kind: "number", label: "② 출력 회전수", answer: 500, abs: 0.5, unit: "rpm" },
+        { kind: "choice", label: "③ 처음과 끝 방향", options: ["같은 방향", "반대 방향"], answer: [0] },
+      ],
+      explanation: "감속비 i = z피동 ÷ z구동 = 60 ÷ 20 = 3, 출력 = 1500 ÷ 3 = 500 rpm이에요. 단순 중간 기어(40잇수)는 최종 속도비에서 상쇄되어 비는 여전히 3이지만, 외접 맞물림이 두 번이라 처음과 끝은 같은 방향으로 돌아요(중간 기어만 반대). 속도비와 회전 방향은 따로 판단해요.",
+      basis: "official-stage-machinery-3 CORE 1-13 i=z2/z1=n1/n2, 외접 반대·단순 중간기어 상쇄, 예제(18→54치 1200→400 rpm, 18→36→54 처음·끝 같음)",
+    },
+    {
+      id: "sm3-21", area: "리깅·로프", points: 3, showWork: true,
+      prompt: "합성섬유 슬링을 점검합니다. ① 기준길이 5 m가 같은 측정 하중에서 0.1 m 늘어났을 때 연신율(%)을 구하고, ② 옳은 설명을 모두 고르세요.",
+      blanks: [
+        { kind: "number", label: "① 연신율", answer: 2, abs: 0.01, unit: "%" },
+        {
+          kind: "choice", label: "② 옳은 것", multi: true,
+          options: [
+            "라운드슬링 커버 표면이 깨끗하면 하중을 받는 코어 상태와 용량도 확정된다",
+            "하중 제거 직후 남은 길이를 곧바로 영구변형으로 단정하지 않고 관찰 시점을 기록한다",
+            "나일론·폴리에스터도 UV·열·화학 환경에 따라 성능이 떨어질 수 있다",
+            "연신이 작은 재료면 모든 사용 조건에 적합하다",
+          ],
+          answer: [1, 2],
+        },
+      ],
+      explanation: "연신율 = 0.1 ÷ 5 × 100 = 2%예요. 연신은 같은 하중·기준길이·관찰 시점으로 비교하고, 즉시 회복·시간에 따른 회복·회복 후 남는 잔류 연신을 나눠요. 라운드슬링은 하중을 받는 코어와 보호 커버가 따로라서 커버만 보고 코어를 확정하지 않아요. 연신·파단강도·사용하중은 서로 다른 특성이에요.",
+      basis: "official-stage-machinery-3 CORE 1-20 연신 예제(4 m에 0.08 m→2%), 탄성·지연 회복·잔류 연신, 코어와 커버, UV·열·화학 영향",
+    },
+    {
+      id: "sm3-22", area: "리깅·로프", points: 4, showWork: true,
+      prompt: "드럼 윈치에서 현재 층의 로프 중심 기준 유효 감김지름이 0.25 m이고 드럼이 24 rpm으로 돕니다(미끄럼 없는 모델). 로프 장력은 800 N입니다. ① 로프 속력, ② 드럼 토크, ③ 기계 출력을 구하고, ④ 속력 식에 넣을 지름을 고르세요.",
+      blanks: [
+        { kind: "number", label: "① 로프 속력", answer: 0.3142, tolerance: 0.01, unit: "m/s" },
+        { kind: "number", label: "② 드럼 토크", answer: 100, abs: 0.5, unit: "N·m" },
+        { kind: "number", label: "③ 기계 출력", answer: 251.3, tolerance: 0.01, unit: "W" },
+        { kind: "choice", label: "④ 넣을 지름", options: ["드럼 플랜지 외경", "드럼 몸통 지름", "현재 층의 로프 중심 기준 유효 감김지름"], answer: [2] },
+      ],
+      explanation: "v = πDeff n ÷ 60 = π × 0.25 × 24 ÷ 60 ≈ 0.314 m/s, T = F × Deff ÷ 2 = 800 × 0.125 = 100 N·m, P = Fv ≈ 251.3 W예요. 다층으로 감기면 층마다 유효지름이 바뀌어, 같은 rpm에서는 지름이 커질수록 속력이 늘고 같은 토크에서는 견인력이 줄어요. 모터축 토크를 감속기 관계 없이 바로 장력 식에 넣지 않아요.",
+      basis: "official-stage-machinery-3 CORE 1-23 v=πDeff n/60, T=F Deff/2, P=Fv, 예제(0.2 m 30 rpm→0.3142 m/s, 1000 N→100 N·m·314.16 W)",
+    },
+    {
+      id: "sm3-23", area: "하중 계산", points: 4, showWork: true,
+      prompt: "유압 피스톤 계산입니다(이상 모델, 같은 높이·비압축성·손실 없음). ① 압력 0.8 MPa가 면적 25 cm² 피스톤에 작용할 때의 힘, ② 면적 25 cm²와 75 cm² 두 피스톤에서 작은 쪽이 6 cm 이동할 때 큰 쪽 이동거리, ③ 게이지압 0.8 MPa, 기준 대기압 0.1 MPa일 때 절대압을 구하세요.",
+      blanks: [
+        { kind: "number", label: "① 피스톤 힘", answer: 2000, abs: 1, unit: "N" },
+        { kind: "number", label: "② 큰 쪽 이동", answer: 2, abs: 0.01, unit: "cm" },
+        { kind: "number", label: "③ 절대압", answer: 0.9, abs: 0.001, unit: "MPa" },
+      ],
+      explanation: "25 cm² = 0.0025 m², 0.8 MPa = 800 000 Pa라서 F = pA = 2000 N이에요. 체적 변화가 같으므로 25 × 6 = 75 × s → s = 2 cm, 힘이 커지는 쪽은 이동이 줄어요. 절대압 = 게이지압 + 기준압 = 0.9 MPa예요. cm²를 m²로 바꾸지 않으면 단위가 틀리고, 로드·마찰·배압이 있으면 실제 힘은 따로 따져요.",
+      basis: "official-stage-machinery-3 CORE 1-29 p=F/A, F=pA, A1s1=A2s2, pabs=pgauge+pref, 예제(0.5 MPa·20 cm²→1000 N, 20/40 cm² 4 cm→2 cm, 0.5+0.1→0.6 MPa)",
+    },
+    {
+      id: "sm3-24", area: "전기·제어", points: 3, showWork: true,
+      prompt: "공압 계통입니다. ① 절대압 0.15 MPa, 체적 3 L인 닫힌 기체를 온도 일정하게 1 L로 압축하면 절대압은? ② 압력차 0.5 MPa가 유효면적 800 mm²에 걸릴 때 이상 실린더 힘은? ③ 밸브 전기 신호를 끊었을 때의 설명으로 옳은 것을 고르세요.",
+      blanks: [
+        { kind: "number", label: "① 압축 후 절대압", answer: 0.45, abs: 0.001, unit: "MPa" },
+        { kind: "number", label: "② 실린더 힘", answer: 400, abs: 0.5, unit: "N" },
+        {
+          kind: "choice", label: "③ 신호를 끊으면",
+          options: ["압력이 0이 되고 위치도 고정된다", "압력·하중·위치 상태는 신호와 별도로 확인해야 한다", "복동 실린더는 항상 원위치로 돌아간다"],
+          answer: [1],
+        },
+      ],
+      explanation: "같은 기체량·등온이면 pV가 일정해서 0.15 × 3 = p × 1 → 0.45 MPa(절대압)예요. 기체 상태식에는 게이지압이 아니라 절대압과 켈빈 온도를 써요. 0.5 MPa = 0.5 N/mm²라서 0.5 × 800 = 400 N이에요. 압축공기는 에너지를 저장하므로 전기 신호를 끊었다고 압력·중력 하중·위치가 안전해졌다고 보지 않아요.",
+      basis: "official-stage-machinery-3 CORE 1-31 pV/T=일정(절대압·K), 압력차×유효면적, 예제(0.2 MPa 2 L→1 L 0.4 MPa, 0.4 MPa·1000 mm²→400 N), 신호 제거≠압력0·위치고정",
+    },
+    {
+      id: "sm3-25", area: "전기·제어", points: 4, showWork: true,
+      prompt: "직류 저항 회로입니다(옴성 저항 모델). ① 8 Ω 저항에 24 V를 걸 때 전류, ② 그때 전력, ③ 6 Ω과 12 Ω을 병렬로 연결한 등가저항, ④ 그 병렬 회로에 24 V를 걸 때 총전류를 구하세요.",
+      blanks: [
+        { kind: "number", label: "① 전류", answer: 3, abs: 0.01, unit: "A" },
+        { kind: "number", label: "② 전력", answer: 72, abs: 0.1, unit: "W" },
+        { kind: "number", label: "③ 병렬 등가저항", answer: 4, abs: 0.01, unit: "Ω" },
+        { kind: "number", label: "④ 총전류", answer: 6, abs: 0.01, unit: "A" },
+      ],
+      explanation: "I = V ÷ R = 24 ÷ 8 = 3 A, P = VI = 24 × 3 = 72 W예요. 병렬은 가지 전압이 같아서 가지 전류가 24 ÷ 6 = 4 A, 24 ÷ 12 = 2 A이고 총 6 A, 등가저항은 24 ÷ 6 = 4 Ω이에요(1/R = 1/6 + 1/12). 직렬이면 같은 전류, 병렬이면 같은 전압이에요. 실제 모터·제어기를 이 저항 모델로 보거나 예제 값을 배선 정격으로 쓰지 않아요.",
+      basis: "official-stage-machinery-3 CORE 1-32 V=IR, P=VI, 직렬 같은 전류·병렬 같은 전압, 예제(12 Ω 24 V→2 A 48 W, 6·3 Ω 병렬→2 Ω 12 A)",
+    },
+    {
+      id: "sm3-26", area: "전기·제어", points: 3, showWork: true,
+      prompt: "교류 기초입니다. ① 60 Hz의 주기(ms), ② 정현파 실효전압 220 V의 최대전압, ③ 단상 220 V·10 A·역률 0.9일 때 유효전력을 구하고, ④ 역률에 관한 설명으로 옳은 것을 고르세요.",
+      blanks: [
+        { kind: "number", label: "① 주기", answer: 16.67, abs: 0.02, unit: "ms" },
+        { kind: "number", label: "② 최대전압", answer: 311.13, tolerance: 0.005, unit: "V" },
+        { kind: "number", label: "③ 유효전력", answer: 1980, abs: 1, unit: "W" },
+        { kind: "choice", label: "④ 역률", options: ["역률 0.9는 모터 효율 90%와 같다", "역률은 유효전력 ÷ 피상전력이고 효율과 다른 비다"], answer: [1] },
+      ],
+      explanation: "T = 1 ÷ f = 1 ÷ 60 ≈ 16.67 ms예요. 정현파에서 최대값 = 실효값 × √2 ≈ 311.1 V이고, 220 V를 최대값으로 읽지 않아요. 피상전력 S = 220 × 10 = 2200 VA, 유효전력 P = S × 0.9 = 1980 W예요. 역률(P/S)과 효율(출력/입력)은 다른 비라서 바꿔 쓰지 않아요. √2 관계는 정현파에만 해당해요.",
+      basis: "official-stage-machinery-3 CORE 1-33 T=1/f, Vrms=Vmax/√2, S=VI·PF=P/S, 역률≠효율, 예제(50 Hz 20 ms, 100 V→141.42 V, 100 V·5 A·0.8→400 W)",
+    },
+    {
+      id: "sm3-27", area: "안전·도면", points: 3, showWork: true,
+      prompt: "추락·낙하 위험을 검토합니다. ① 질량 3 kg 공구가 5 m 내려오는 이상 모형에서 위치에너지 감소량(g = 9.8)을 구하고, ② 옳은 설명을 모두 고르세요.",
+      blanks: [
+        { kind: "number", label: "① 위치에너지 감소", answer: 147, abs: 0.5, unit: "J" },
+        {
+          kind: "choice", label: "② 옳은 것", multi: true,
+          options: [
+            "높이가 2 m 미만이면 발판 끝이나 개구부가 있어도 추락 방호를 검토할 필요가 없다",
+            "개구부에 덮개가 놓여 있어도 움직이거나 뒤집힐 수 있으면 방호가 끝난 것이 아니다",
+            "위에서 작업하고 아래로 사람이 지나가면 위 작업자의 보호구만으로 아래 위험이 해결되지 않는다",
+            "147 J라는 값은 그 공구가 바닥에 주는 충격력이 147 N이라는 뜻이다",
+          ],
+          answer: [1, 2],
+        },
+      ],
+      explanation: "mgh = 3 × 9.8 × 5 = 147 J예요. 이는 에너지이고 충격력은 멈추는 거리·시간·변형에 따라 달라서 N으로 바꾸지 않아요. 특정 높이 기준을 모든 추락 위험의 경계로 넓히지 않고, 덮개는 이탈·뒤집힘 방지와 표시까지 확인해요. 사람의 추락과 물체의 낙하는 다른 위험이라 위·아래 동선을 함께 봐요.",
+      basis: "official-stage-machinery-3 CORE 1-41 사람의 추락·물체 낙하 구별, 2 m 미만도 실제 위험 판단, 덮개 이탈 방지, 상·하부 동시 작업, mgh 예제(2 kg 2 m→39.2 J, 충격력 아님)",
+    },
+    {
+      id: "sm3-28", area: "안전·도면", points: 3,
+      prompt: "무대기계를 정지시키고 전원을 차단한 뒤 잠금장치와 표지를 달았습니다. ① 전원을 끊은 뒤에도 남아 있을 수 있는 에너지를 2가지 쓰고, ② 수동 취급(운반)에 관한 설명으로 옳은 것을 고르세요.",
+      blanks: [
+        { kind: "list", label: "① 남을 수 있는 에너지", count: 2, options: [["중력", "중력 에너지", "중력 하중", "매달린 하중", "위치에너지"], ["압력", "유압", "공압", "압축공기", "유압 압력", "공기 압력"], ["전기", "잔류 전기", "잔류 전하", "저장된 전기"]] },
+        {
+          kind: "choice", label: "② 수동 취급",
+          options: ["무게가 같으면 작은 상자와 긴 장치판의 운반 위험은 같다", "하중의 형태·무게중심·자세·거리·통로 조건을 함께 본다", "보호장갑을 끼면 날카로운 장치의 위험이 모두 없어진다"],
+          answer: [1],
+        },
+      ],
+      explanation: "잠금·표지는 오조작으로 다시 움직이는 것을 막고 상태를 알리는 관리예요. 전원이 끊겨도 매달린 하중의 중력, 유압·공압의 압력, 전기 같은 저장·외부 에너지가 남을 수 있어 각각 확인해요. 수동 취급은 무게 하나가 아니라 형태·잡는 위치·자세·거리·바닥과 통로를 함께 보고, 보호구는 남은 위험에 맞춰 더하는 대책이에요.",
+      basis: "official-stage-machinery-3 CORE 1-43 잠금·표지 목적, 잔류·외부 에너지(중력·압력·전기), 하중·작업·사람·환경, 같은 kg≠같은 위험, 보호구 단독 대책 아님",
+    },
+    {
+      id: "sm3-29", area: "안전·도면", points: 3, showWork: true,
+      prompt: "위험성평가를 연습합니다. ① 가상의 3점 척도(가능성 × 피해)에서 가능성 2, 피해 3이면 위험 점수는? ② 위험성평가의 흐름을 바른 순서로 고르세요. ③ 장치 무게는 그대로인데 전환 경로가 바뀌었을 때의 판단을 고르세요.",
+      blanks: [
+        { kind: "number", label: "① 위험 점수", answer: 6, abs: 0, unit: "" },
+        {
+          kind: "choice", label: "② 흐름",
+          options: ["위험요인 찾기 → 가능성·피해 판단 → 대책 실행 → 잔여 위험 확인", "대책 실행 → 위험요인 찾기 → 점수 기록 → 종료", "점수 낮춰 적기 → 보호구 지급 → 종료"],
+          answer: [0],
+        },
+        {
+          kind: "choice", label: "③ 경로가 바뀌면",
+          options: ["무게가 같으니 이전 평가를 그대로 쓴다", "사람·고정 구조·다른 작업과의 간섭을 다시 확인한다"],
+          answer: [1],
+        },
+      ],
+      explanation: "가상 척도에서 2 × 3 = 6이에요. 이 점수는 교육용 모형이지 법정 통일 점수나 합격선이 아니에요. 위험요인을 찾고 가능성·피해를 판단한 뒤 대책을 실행하고 남은 위험을 현장에서 확인해요. 문서에서 점수를 낮춰 적는 것만으로 위험이 줄지 않아요. 하중이 같아도 경로·동시 작업·사람이 바뀌면 이전 판단의 조건을 다시 대조해요.",
+      basis: "official-stage-machinery-3 CORE 1-44 위험요인→판단→대책 실행→잔여 위험, 가상 3점 척도 예제(3×3=9, 법정 기준 아님), 변경 관리(중량 불변≠위험 불변)",
+    },
+    {
+      id: "sm3-30", area: "안전·도면", points: 3, showWork: true,
+      prompt: "① 커튼 캐리어가 트랙을 따라 4.5 m를 일정한 0.3 m/s로 움직이는 이상 이동시간을 구하세요(가감속 제외). ② 측면을 가리는 세로 막과 ③ 상부를 가리는 가로 막의 이름을 고르세요.",
+      blanks: [
+        { kind: "number", label: "① 이동시간", answer: 15, abs: 0.05, unit: "초" },
+        { kind: "choice", label: "② 측면 세로 막", options: ["레그", "보더", "스크림"], answer: [0] },
+        { kind: "choice", label: "③ 상부 가로 막", options: ["레그", "보더", "스크림"], answer: [1] },
+      ],
+      explanation: "t = 거리 ÷ 속력 = 4.5 ÷ 0.3 = 15초예요. 실제로는 기동·감속·겹침 조건이 따로 있어요. 레그는 옆, 보더는 위를 가려서 관객 시선 밖 공간을 정리해요. 스크림은 빛 조건에 따라 보이는 효과가 달라지는 원단이고, 일반 무대막을 법정 방화막과 같은 것으로 보지 않아요.",
+      basis: "official-stage-machinery-3 CORE 1-28 레그·보더·스크림, 무대막≠방화막, 예제(캐리어 3 m 0.25 m/s→12초)",
     },
   ],
 };

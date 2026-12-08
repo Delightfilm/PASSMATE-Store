@@ -205,7 +205,7 @@ export const draftingCivilSet: WrittenSet = {
     {
       id: "dc-01",
       area: "도면 축척",
-      points: 5,
+      points: 3,
       prompt:
         "(1) 축척 1:50 도면에서 잰 길이가 84 mm일 때 실제 길이는 몇 m인가? (2) 실제 길이 12 m인 부재를 축척 1:200 도면에 그리면 도면 위 길이는 몇 mm인가?",
       blanks: [
@@ -220,7 +220,7 @@ export const draftingCivilSet: WrittenSet = {
     {
       id: "dc-02",
       area: "도면 축척",
-      points: 5,
+      points: 3,
       prompt:
         "(1) 축척 2:1로 확대한 상세도에서 잰 길이가 30 mm일 때 실제 길이는 몇 mm인가? (2) 모델을 실제 치수(mm)로 그리고 1:100으로 출력한다. 출력한 종이에서 높이 3 mm로 보일 일반 문자(주석 축척 기능을 쓰지 않음)의 모델 문자 높이는 얼마인가?",
       blanks: [
@@ -235,7 +235,7 @@ export const draftingCivilSet: WrittenSet = {
     {
       id: "dc-03",
       area: "선의 종류",
-      points: 5,
+      points: 3,
       prompt:
         "그림은 땅에 묻힌 기초 위에 선 벽의 정면이다. (1) ②의 파선이 나타내는 것과 (2) ④처럼 양 끝을 굵게 하고 화살표와 A를 붙인 선이 나타내는 것을 고르시오.",
       scene: {
@@ -264,7 +264,7 @@ export const draftingCivilSet: WrittenSet = {
     {
       id: "dc-04",
       area: "단면 표시",
-      points: 5,
+      points: 3,
       prompt:
         "그림 A~D는 재료의 단면 무늬다. 범례가 일반적인 표현을 따른다고 할 때 (1) 콘크리트와 (2) 강재를 나타내는 무늬를 고르시오.",
       scene: {
@@ -283,7 +283,7 @@ export const draftingCivilSet: WrittenSet = {
     {
       id: "dc-05",
       area: "강재 단면·표기",
-      points: 5,
+      points: 3,
       prompt:
         "(1) 원형 강관을 축에 수직으로 자른 단면 모양을 고르시오. (2) 가상 원형 강관의 외경이 200 mm, 벽 두께가 8 mm일 때 내경을 구하시오. (3) 재료표의 PL300×12×2400을 폭 300·두께 12·길이 2400(mm)으로 정의할 때 한 장의 체적을 m³로 구하시오.",
       blanks: [
@@ -304,7 +304,7 @@ export const draftingCivilSet: WrittenSet = {
     {
       id: "dc-06",
       area: "철근 표시·상세",
-      points: 5,
+      points: 3,
       prompt:
         "슬래브 배근도에 'D13@200'으로 지시된 철근이 있다. (1) D13의 뜻과 (2) @200의 뜻을 고르시오. (3) 길이 3.0 m 구간의 양 끝에 철근이 하나씩 놓이도록 이 간격으로 배근하면 철근은 몇 개인가?",
       blanks: [
@@ -330,7 +330,7 @@ export const draftingCivilSet: WrittenSet = {
     {
       id: "dc-07",
       area: "철근 표시·상세",
-      points: 5,
+      points: 4,
       prompt:
         "그림은 계산용 가상 공칭지름 db = 13 mm인 주철근의 표준갈고리다. 기준을 만족하는 최소 끝 직선길이 (가) 90° 갈고리와 (나) 180° 갈고리를 구하시오.",
       scene: {
@@ -350,7 +350,7 @@ export const draftingCivilSet: WrittenSet = {
     {
       id: "dc-08",
       area: "철근 표시·상세",
-      points: 5,
+      points: 3,
       prompt:
         "계산용 가상 공칭지름 db = 29 mm인 주철근(D29~D35 구간)을 구부린다. (1) 최소 안쪽 반지름과 (2) 그때 철근 중심선의 반지름을 구하시오.",
       blanks: [
@@ -365,7 +365,7 @@ export const draftingCivilSet: WrittenSet = {
     {
       id: "dc-09",
       area: "철근 표시·상세",
-      points: 5,
+      points: 4,
       prompt:
         "그림은 계산용 가상 보 단면이다. 전체 높이 600 mm, 순피복 40 mm, 스터럽 지름 10 mm, 인장 주철근 지름 22 mm(1단 배근)이다. (1) 유효깊이 d를 구하시오. (2) 순피복을 재는 구간을 고르시오.",
       scene: {
@@ -395,7 +395,7 @@ export const draftingCivilSet: WrittenSet = {
     {
       id: "dc-10",
       area: "철근 표시·상세",
-      points: 5,
+      points: 3,
       prompt:
         "현장치기 비프리스트레스 부재의 최소 피복을 읽는다. (1) 흙에 접하여 콘크리트를 치고 영구히 흙에 묻히는 경우와 (2) 수중에서 치는 경우의 최소 피복을 고르시오.",
       blanks: [
@@ -409,7 +409,7 @@ export const draftingCivilSet: WrittenSet = {
     {
       id: "dc-11",
       area: "철근 표시·상세",
-      points: 5,
+      points: 3,
       prompt:
         "계산용 가상 기둥의 단면 최소 치수가 400 mm, 축방향 주철근 지름이 22 mm, 띠철근 지름이 10 mm다. 일반 조건에서 띠철근 수직 간격의 상한을 구하시오.",
       blanks: [{ kind: "number", label: "띠철근 간격 상한", answer: 352, tolerance: 0.01, unit: "mm" }],
@@ -421,7 +421,7 @@ export const draftingCivilSet: WrittenSet = {
     {
       id: "dc-12",
       area: "구조물 도면 읽기",
-      points: 5,
+      points: 3,
       prompt:
         "그림은 상자형 콘크리트 구조물(암거 형태)의 횡단면이다. (1) 재료 무늬(해칭)를 넣지 않아야 하는 부분과 (2) 벽 속의 검은 점 C가 나타내는 것을 고르시오.",
       scene: {
@@ -445,7 +445,7 @@ export const draftingCivilSet: WrittenSet = {
     {
       id: "dc-13",
       area: "구조물 도면 읽기",
-      points: 5,
+      points: 3,
       prompt: "그림은 캔틸레버 옹벽의 단면이다. 뒤채움 흙은 오른쪽에 있다. 저판의 B 부분과 C 부분의 이름을 고르시오.",
       scene: {
         svg: SCENE_WALL,
@@ -463,7 +463,7 @@ export const draftingCivilSet: WrittenSet = {
     {
       id: "dc-14",
       area: "구조물 도면 읽기",
-      points: 5,
+      points: 4,
       prompt:
         "옹벽 높이 3 m에 걸쳐 윗면 0, 밑면 24 kPa인 선형 수평압력이 주어졌다(단위 길이당). (1) 수평 합력, (2) 밑면에 대한 전도모멘트를 구하시오. (3) 활동에 저항하는 힘이 50 kN/m일 때 활동 저항력 ÷ 수평력의 비를 구하고 (4) 기준 1.5와 비교해 판정하시오.",
       blanks: [
@@ -480,7 +480,7 @@ export const draftingCivilSet: WrittenSet = {
     {
       id: "dc-15",
       area: "구조물 도면 읽기",
-      points: 5,
+      points: 3,
       prompt: "부벽식 옹벽 도면에서 부벽 단면을 설계할 때의 단면 형식을 읽으시오. (1) 뒤부벽식과 (2) 앞부벽식의 부벽은 각각 어떤 보로 설계하는가?",
       blanks: [
         { kind: "choice", label: "(1) 뒤부벽", options: ["T형보", "직사각형보"], answer: [0] },
@@ -493,7 +493,7 @@ export const draftingCivilSet: WrittenSet = {
     {
       id: "dc-16",
       area: "치수·기울기",
-      points: 5,
+      points: 3,
       prompt:
         "(1) 높이 4 m의 흙쌓기 비탈면이 1:1.5로 표기되어 있다. 비탈면의 수평 거리를 구하시오. (2) 노선의 경사 1:50(고저차 1 : 수평거리 50)을 백분율로 나타내시오.",
       blanks: [
@@ -508,7 +508,7 @@ export const draftingCivilSet: WrittenSet = {
     {
       id: "dc-17",
       area: "치수·기울기",
-      points: 5,
+      points: 3,
       prompt:
         "도로 종단면도의 수평 축척이 1:1000, 수직 축척이 1:100이다. (1) 수직 과장비, (2) 실제 경사 1.5 %가 도면에서 보이는 겉보기 경사(%), (3) 노선 거리 200 m의 도면 위 가로 길이(mm)를 구하시오.",
       blanks: [
@@ -524,7 +524,7 @@ export const draftingCivilSet: WrittenSet = {
     {
       id: "dc-18",
       area: "도로 도면 읽기",
-      points: 5,
+      points: 3,
       prompt:
         "도로 도면 묶음을 읽는다. (1) 노선 거리에 따라 지반고와 계획고가 어떻게 바뀌는지 보여 주는 도면과 (2) 한 측점에서 좌우 폭·횡경사·사면·배수를 보여 주는 도면을 고르시오.",
       blanks: [
@@ -538,7 +538,7 @@ export const draftingCivilSet: WrittenSet = {
     {
       id: "dc-19",
       area: "도로 도면 읽기",
-      points: 5,
+      points: 4,
       prompt:
         "(1) 어떤 측점의 지반고가 52.30 m, 계획고가 50.00 m다(단순 노상 기준). 땅깎기와 흙쌓기 중 무엇이며 그 높이는 얼마인가? (2) 단면적 18 m²와 26 m²인 두 측점 사이 거리가 20 m일 때 평균단면법으로 토량을 구하시오.",
       blanks: [
@@ -554,7 +554,7 @@ export const draftingCivilSet: WrittenSet = {
     {
       id: "dc-20",
       area: "CAD 좌표",
-      points: 5,
+      points: 3,
       prompt:
         "CAD 명령행에서 현재 점이 (30,20)이다. (1) 상대좌표 @15,−5를 입력했을 때 끝점의 x, y 좌표를 쓰시오. (2) 같은 현재 점에서 절대좌표 (50,40)으로 가려면 상대좌표 입력 @Δx,Δy의 Δx와 Δy는 얼마인가?",
       blanks: [
@@ -567,6 +567,175 @@ export const draftingCivilSet: WrittenSet = {
       explanation:
         "상대좌표는 직전 점에서의 변위이므로 (30 + 15, 20 − 5) = (45, 15)다. 절대좌표 (50,40)은 원점 기준 위치이므로 상대 입력으로 바꾸면 @50−30, 40−20 = @20,20이다. 입력한 두 숫자가 위치인지 변위인지 먼저 구별하고, 동적 입력 툴팁의 해석은 명령행과 다를 수 있으니 입력 후 좌표를 검산한다.",
       basis: "CORE 1-7 절대좌표=위치, 상대좌표 @Δx,Δy=직전 점에서의 변위, (12,7)에서 @20,11→(32,18) 예와 같은 방법",
+    },
+    {
+      id: "dc-21",
+      area: "선의 종류",
+      points: 3,
+      prompt:
+        "(1) A4 용지의 크기(짧은 변×긴 변, mm)를 쓰시오. (2) A3 용지의 긴 변 길이(mm)를 쓰시오. (3) 보이는 형상의 윤곽을 나타내는 선, (4) 가려진 모양을 나타내는 선, (5) 축과 대칭의 기준을 나타내는 선의 이름을 쓰시오.",
+      blanks: [
+        { kind: "text", label: "(1) A4", accept: ["210×297", "210x297", "210*297", "297×210", "297x210"] },
+        { kind: "number", label: "(2) A3 긴 변", answer: 420, abs: 0, unit: "mm" },
+        { kind: "text", label: "(3)", accept: ["물체선", "외형선", "외곽선"] },
+        { kind: "text", label: "(4)", accept: ["숨은선", "은선", "파선"] },
+        { kind: "text", label: "(5)", accept: ["중심선"] },
+      ],
+      explanation:
+        "A4는 210×297 mm, A3는 297×420 mm다. 용지 가로·세로 배치가 바뀌어도 실제 치수와 도곽 안의 작성 가능 영역은 구별한다. 보이는 윤곽은 물체선, 가려진 모양은 숨은선, 축과 대칭 기준은 중심선이다. 치수선·치수보조선은 형상 자체의 모서리가 아니므로 굵기만 바꾸어 물체선처럼 보이게 하지 않는다. 색으로 나눈 레이어도 흑백 출력에서 선종류·굵기로 구별되어야 한다.",
+      basis: "CORE 1-1 A4 210×297mm·A3 297×420mm, 용지와 도곽 구별, 물체선·숨은선·중심선·치수선 역할, 흑백 출력 구별",
+    },
+    {
+      id: "dc-22",
+      area: "구조물 도면 읽기",
+      points: 3,
+      prompt:
+        "가상 직육면체의 폭 80 mm, 깊이 50 mm, 높이 35 mm를 정투상으로 나타낸다. (1) 정면도, (2) 평면도, (3) 측면도에 나타나는 두 치수(가로×세로, mm)를 쓰시오. (4) 멀수록 작아지게 그리는 표현과 세 방향을 같은 비율로 보여 주는 평행 투영 중 등각도는 어느 쪽인지 고르시오.",
+      blanks: [
+        { kind: "text", label: "(1) 정면도", accept: ["80×35", "80x35", "80*35"] },
+        { kind: "text", label: "(2) 평면도", accept: ["80×50", "80x50", "80*50"] },
+        { kind: "text", label: "(3) 측면도", accept: ["50×35", "50x35", "50*35"] },
+        { kind: "choice", label: "(4) 등각도", options: ["멀수록 작아지는 투시도", "세 방향을 같은 비율로 보이는 평행 투영"], answer: [1] },
+      ],
+      explanation:
+        "정면도는 폭×높이 80×35, 평면도는 폭×깊이 80×50, 측면도는 깊이×높이 50×35이며 세 보기의 대응 치수가 일치해야 한다. 등각도는 직교하는 세 방향을 같은 비율로 보여 주는 평행 투영이라 원근에 따라 작아지는 투시도와 다르다. 등각도에서 원이 타원처럼 보여도 실제 부재의 원·직각 성질은 바뀌지 않는다. 제1각법·제3각법은 보기 배치가 다르므로 투상기호를 먼저 확인한다.",
+      basis: "CORE 1-3 직육면체 60·40·30 정면 60×30·평면 60×40·측면 40×30 대응 예, 등각도=세 방향 같은 비율, 투시도와 구별, 투상 배치 확인",
+    },
+    {
+      id: "dc-23",
+      area: "강재 단면·표기",
+      points: 4,
+      prompt:
+        "(1) 직사각형을 조합한 단순 모델의 H형강 h = 400, b = 200, tw = 9, tf = 14 (mm)의 단면적(mm²)을 구하시오. (2) 가상 재료표에서 PL300×12×2400을 폭 300·두께 12·길이 2400 (mm)으로 정의했다면 한 장의 체적(m³)을 구하시오. (3) H형강에서 두 넓은 부분과 이를 잇는 얇은 부분의 이름을 차례로 쓰시오.",
+      blanks: [
+        { kind: "number", label: "(1) 단면적", answer: 8948, unit: "mm²" },
+        { kind: "number", label: "(2) 체적", answer: 0.00864, unit: "m³" },
+        { kind: "text", label: "(3) 넓은 부분", accept: ["플랜지", "flange"] },
+        { kind: "text", label: "(3) 얇은 부분", accept: ["웨브", "웹", "web"] },
+      ],
+      showWork: true,
+      explanation:
+        "단면적=2×b×tf+(h−2tf)×tw=2×200×14+(400−28)×9=5,600+3,348=8,948 mm²다. 실제 압연제품의 필릿·경사·허용차는 이 단순 모델과 다를 수 있다. 판재 체적은 300×12×2,400=8,640,000 mm³=0.00864 m³이며 폭·두께·길이를 바꾸어 읽지 않는다. 두 넓은 부분은 플랜지, 잇는 얇은 부분은 웨브이고 두 두께는 방향이 다르다.",
+      basis: "CORE 1-5 H형 단면적 2btf+(h−2tf)tw(300·200·8·12→7008 예), PL250×10×3000 체적 예와 같은 방법, 플랜지·웨브",
+    },
+    {
+      id: "dc-24",
+      area: "CAD 좌표",
+      points: 3,
+      prompt:
+        "CAD 편집 결과를 쓰시오. (1) 점 (5,2)를 x축에 대해 대칭시킨 좌표의 x, y (2) 같은 점을 원점 기준 반시계 방향으로 90° 회전한 좌표의 x, y. (3) 모서리를 원호로 접선 연결하는 명령과 (4) 모서리를 비스듬한 직선으로 덜어 내는 명령의 이름을 쓰시오.",
+      blanks: [
+        { kind: "number", label: "(1) 대칭 x", answer: 5, abs: 0 },
+        { kind: "number", label: "(1) 대칭 y", answer: -2, abs: 0 },
+        { kind: "number", label: "(2) 회전 x", answer: -2, abs: 0 },
+        { kind: "number", label: "(2) 회전 y", answer: 5, abs: 0 },
+        { kind: "text", label: "(3)", accept: ["모깎기", "필렛", "fillet"] },
+        { kind: "text", label: "(4)", accept: ["모따기", "챔퍼", "chamfer"] },
+      ],
+      explanation:
+        "x축 대칭은 y 부호만 바뀌어 (5,−2)이고, 원점 기준 반시계 90° 회전은 (x,y)→(−y,x)라 (−2,5)다. 대칭축과 회전 중심이 달라지면 결과도 달라지므로, 형상만 맞추고 배수 방향이나 철근 상세 문자의 의미를 뒤집지 않도록 검토한다. 모깎기는 원호의 접선 연결, 모따기는 직선으로 모서리를 덜어 내는 방식이다. 레이어 잠금은 삭제가 아니며 표시 상태와 출력 가능 상태도 따로 확인한다.",
+      basis: "CORE 1-8 (3,4) x축 대칭→(3,−4)·반시계 90°→(−4,3) 예와 같은 방법, 모깎기=원호 접선·모따기=직선, 레이어 잠금≠삭제",
+    },
+    {
+      id: "dc-25",
+      area: "도로 도면 읽기",
+      points: 4,
+      prompt:
+        "측량 자료를 도면에 연결한다(단위 m). (1) 출발점 표고 62.350 m에서 후시 1.420 m, 전시 2.105 m일 때 다음 점의 표고를 구하시오. (2) 두 점 A(250, 120), B(256, 128) 사이 평면거리를 구하시오. (3) 폐합 수준 노선의 높이차 합이 −0.008 m라면 폐합차는 몇 mm인가?",
+      blanks: [
+        { kind: "number", label: "(1) 표고", answer: 61.665, abs: 0.0005, unit: "m" },
+        { kind: "number", label: "(2) 거리", answer: 10, unit: "m" },
+        { kind: "number", label: "(3) 폐합차", answer: -8, abs: 0, unit: "mm" },
+      ],
+      showWork: true,
+      explanation:
+        "다음 점 표고=출발 표고+후시−전시=62.350+1.420−2.105=61.665 m다. 변위는 (6, 8) m라 평면거리 √(6²+8²)=10 m다. 좌표열 순서나 부호가 틀리면 거리가 같아도 위치가 달라질 수 있다. 폐합 노선의 높이차 합 −0.008 m는 폐합차 −8 mm이며, 관측 거리·등급·적용 기준 없이 이 값만으로 합격 여부나 보정 배분을 정하지 않는다. 지반고와 계획고·굴착고는 다른 값이다.",
+      basis: "CORE 1-10 표고+후시−전시(50.000+1.250−0.850=50.400 예), 두 점 변위·거리(3,4→5m 예), 폐합차 +0.012m=+12mm 예, 허용오차 별도",
+    },
+    {
+      id: "dc-26",
+      area: "구조물 도면 읽기",
+      points: 3,
+      prompt:
+        "가상 경간 8 m의 단순지지 보다. (1) 중앙에 수직 집중하중 24 kN만 작용할 때 한 지점의 반력(kN), (2) 전체에 균등하중 5 kN/m만 작용할 때 합력(kN), (3) 그때 한 지점의 반력(kN)을 구하시오. (4) 면하중의 단위를 쓰시오.",
+      blanks: [
+        { kind: "number", label: "(1) 반력", answer: 12, unit: "kN" },
+        { kind: "number", label: "(2) 합력", answer: 40, unit: "kN" },
+        { kind: "number", label: "(3) 반력", answer: 20, unit: "kN" },
+        { kind: "text", label: "(4) 면하중 단위", accept: ["kN/m²", "kN/m2", "킬로뉴턴/제곱미터"] },
+      ],
+      showWork: true,
+      explanation:
+        "대칭이므로 집중하중 24 kN은 두 지점이 12 kN씩 받는다. 균등하중의 합력은 5×8=40 kN이고 대칭 반력은 20 kN씩이다. 힘(kN)·선하중(kN/m)·면하중(kN/m²)을 섞지 않는다. 이 평형 검산은 자중·다른 작용·내력·처짐을 생략한 것이라 실제 설계 적합을 증명하지 않으며, 양단 고정보·연속보는 같은 경간·하중이라도 반력·휨모멘트 분포가 다르다.",
+      basis: "CORE 1-12 단순보 6m 중앙 18kN→9kN, 4kN/m→합력 24·반력 12kN 예, kN·kN/m·kN/m² 구별, 지지조건별 분포 차이",
+    },
+    {
+      id: "dc-27",
+      area: "철근 표시·상세",
+      points: 4,
+      prompt:
+        "db = 22 mm, fy = 400 MPa, fck = 24 MPa, λ = 1.0인 무도막 하부 철근(D22, αβγ = 1.0)이고 (c+Ktr)/db를 계산하니 2.8이었다. (1) 상세식에 넣는 분모 비의 값, (2) 인장 정착길이 ld(mm), (3) 같은 재료의 압축 정착 기본길이(mm)를 구하시오.",
+      blanks: [
+        { kind: "number", label: "(1) 분모 비", answer: 2.5, abs: 0 },
+        { kind: "number", label: "(2) 인장 ld", answer: 646.7, unit: "mm" },
+        { kind: "number", label: "(3) 압축 ldb", answer: 449.1, unit: "mm" },
+      ],
+      showWork: true,
+      explanation:
+        "분모 비 (c+Ktr)/db는 2.5보다 커도 2.5까지만 인정한다. ld=[0.90×22×400/(1.0×√24)]×1.0/2.5=(7,920÷4.899)÷2.5≈1,616.7÷2.5≈646.7 mm로 최소 300 mm보다 크다. 압축은 max[0.25×22×400/√24, 0.043×22×400]=max(449.1, 378.4)=449.1 mm이고 최소 200 mm도 만족한다. 압축 정착에는 갈고리를 유효한 것으로 보지 않는다.",
+      basis: "CORE 1-17 ld=[0.90db fy/(λ√fck)]·αβγ/[(c+Ktr)/db], 분모비 2.5 이하, 최소 300mm, 압축 ldb=max[0.25db fy/(λ√fck), 0.043db fy]·최소 200mm(db20 예 720·400mm)",
+    },
+    {
+      id: "dc-28",
+      area: "철근 표시·상세",
+      points: 4,
+      prompt:
+        "철근 이음 길이를 구하시오. (1) 인장 정착길이 ld = 450 mm일 때 A급 이음 길이(mm), (2) B급 이음 길이(mm). (3) db = 22 mm, fy = 400 MPa, fck = 24 MPa, λ = 1, 별도 감소 없음일 때 압축 겹침 기본식 [1.4fy/(λ√fck)−52]db의 값(mm), (4) 대체 상한식 0.072fy·db를 적용한 압축 겹침 길이(mm). (5) fck가 21 MPa 미만이면 압축 겹침 길이를 얼마만큼 증가시키는가?",
+      blanks: [
+        { kind: "number", label: "(1) A급", answer: 450, unit: "mm" },
+        { kind: "number", label: "(2) B급", answer: 585, unit: "mm" },
+        { kind: "number", label: "(3) 기본식", answer: 1370.8, unit: "mm" },
+        { kind: "number", label: "(4) 대체값", answer: 633.6, unit: "mm" },
+        { kind: "text", label: "(5) 증가량", accept: ["1/3", "1/3 증가", "3분의1", "3분의 1"] },
+      ],
+      showWork: true,
+      explanation:
+        "A급은 1.0ld=450 mm, B급은 1.3ld=585 mm이며 둘 다 300 mm 이상이다. A급은 소요량의 2배 이상 배근하고 해당 길이에서 이음 철근이 절반 이하인 조건일 때만 적용한다. 압축 기본식은 (1.4×400÷4.899−52)×22≈(114.3−52)×22≈1,370.8 mm이고, 이보다 짧은 대체값 0.072×400×22=633.6 mm를 적용할 수 있으며 최소 300 mm도 만족한다. fck<21 MPa이면 1/3 증가시키고, 압축 정착 최소 200 mm를 겹침 최소로 쓰지 않는다.",
+      basis: "CORE 1-18 인장 A급 1.0ld·B급 1.3ld·300mm 이상(ld400→400·520 예), 압축 ls=[1.4fy/(λ√fck)−52]db·대체 0.072fy db(db20→1200·576 예), fck<21 1/3 증가",
+    },
+    {
+      id: "dc-29",
+      area: "구조물 도면 읽기",
+      points: 4,
+      prompt:
+        "(1) 네 변이 지지된 9 m × 4 m 슬래브의 장변/단변 비를 구하시오. (2) 이 비로 보아 하중 전달 검토의 기준이 되는 거동을 고르시오. (3) 500 mm × 500 mm 내부 기둥 주위 슬래브의 유효깊이 d = 250 mm일 때 펀칭 위험둘레 b0(mm)를 구하시오. (4) 전단 전달면적 b0·d(mm²)를 구하시오.",
+      blanks: [
+        { kind: "number", label: "(1) 장단변비", answer: 2.25 },
+        { kind: "choice", label: "(2) 거동", options: ["단변 방향 일방향 전달", "장변 방향 일방향 전달", "반드시 이방향 전달"], answer: [0] },
+        { kind: "number", label: "(3) b0", answer: 3000, unit: "mm" },
+        { kind: "number", label: "(4) b0·d", answer: 750000, unit: "mm²" },
+      ],
+      showWork: true,
+      explanation:
+        "9÷4=2.25로 2보다 커서 단변 방향 일방향 전달을 기준으로 검토하는 경우에 해당한다. 다만 장단변비만으로 지지 조건을 대체하지 않는다. 중앙 기둥의 펀칭 위험둘레는 기둥 면에서 d/2 바깥이라 한 변이 500+250=750 mm, b0=4×750=3,000 mm이고 b0·d=3,000×250=750,000 mm²다. 이 값은 기하학적 면적일 뿐 허용 전단강도가 아니며, 가장자리·모서리 기둥과 개구부는 유효둘레가 달라진다.",
+      basis: "CORE 1-19 네 변 지지 장/단>2이면 단변 방향 일방향(8×3=2.67 예), 펀칭 위험둘레 d/2·b0=4(c+d)(400·200→2400·480000 예)",
+    },
+    {
+      id: "dc-30",
+      area: "구조물 도면 읽기",
+      points: 4,
+      prompt:
+        "기초 도면을 검토한다. (1) 사용하중 1,200 kN, 허용 지지력 200 kPa이고 편심이 없을 때 최소 기초 면적(m²)을 구하시오. (2) 전면 압축인 3 m × 2 m 강체 기초에 N = 1,200 kN과 3 m 방향 편심을 만드는 M = 300 kN·m가 작용할 때 최대 접지압(kPa)을 구하시오. (3) 같은 조건의 최소 접지압(kPa)을 구하시오. (4) 말뚝기초 기초판의 최소 유효깊이(mm)를 쓰시오.",
+      blanks: [
+        { kind: "number", label: "(1) 최소 면적", answer: 6, unit: "m²" },
+        { kind: "number", label: "(2) q최대", answer: 300, unit: "kPa" },
+        { kind: "number", label: "(3) q최소", answer: 100, unit: "kPa" },
+        { kind: "number", label: "(4) 유효깊이", answer: 300, abs: 0, unit: "mm" },
+      ],
+      showWork: true,
+      explanation:
+        "최소 면적=1,200÷200=6 m²다. 접지압은 q=N/A±M/W이고 A=6 m², W=2×3²/6=3 m³라 200±100으로 최대 300, 최소 100 kPa다. 편심 e=300÷1,200=0.25 m가 3/6=0.5 m보다 작아 전면 압축 가정이 성립한다. q최소가 음수면 접촉영역을 다시 산정한다. 기초판 최소 유효깊이는 직접기초 150 mm, 말뚝기초 300 mm이며 전체 두께가 아니다. 면적·말뚝 수는 사용하중, 기초판 강도는 계수하중으로 검토한다.",
+      basis: "CORE 1-20 A=N/qa(900/150=6 예), q=N/A±M/W(3×2·900·150→200/100 예), e<B/6, 유효깊이 직접 150·말뚝 300mm",
     },
   ],
 };
