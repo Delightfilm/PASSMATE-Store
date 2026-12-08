@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { practicalGuideCheckedAt, type PracticalGuide } from "@/lib/practical-guides";
 import { ExamFacts, InfoCard, PlainList, SourceLine } from "./practical-ui";
+import { OrderDrill, TaskTimer } from "./handwork-drills";
 
 const checkKey = (slug: string) => `passmate:practical:handwork:${slug}:check`;
 
@@ -37,6 +38,8 @@ export function HandworkPracticalTab({ guide }: { guide: PracticalGuide }) {
   const done = [...prepare, ...rules].filter((item) => checked.has(item.id)).length;
   const hw = guide.handwork;
   const safety = hw?.safety;
+  // 순서 맞추기: 공개문제의 정해진 절차, 없으면 작업 흐름 단계(3개 이상)
+  const drills = hw?.drills?.length ? hw.drills : guide.steps.length >= 3 ? [{ title: "작업 흐름", steps: guide.steps.map((step) => step.title) }] : [];
   let no = 0;
   const next = () => String(++no).padStart(2, "0");
 
@@ -48,6 +51,14 @@ export function HandworkPracticalTab({ guide }: { guide: PracticalGuide }) {
         <h3 className="cbt-field-label">{group.title}</h3>
         <CheckList items={rules.filter((rule) => rule.group === group.title)} checked={checked} toggle={toggle} />
       </div>)}
+    </InfoCard>}
+
+    {drills.length > 0 && <InfoCard no={next()} title="순서 맞추기" desc={hw?.drills?.length ? "공개문제에 정해진 절차를 섞어 놓았어요. 순서대로 골라 보세요." : "작업 흐름을 섞어 놓았어요. 순서대로 골라 보세요."}>
+      <OrderDrill drills={drills} />
+    </InfoCard>}
+
+    {hw?.timings && hw.timings.length > 0 && <InfoCard no={next()} title="과제 시간 재기" desc="공개문제의 과제별 시간으로 거꾸로 셉니다. 실제로 작업하며 시간 배분을 연습하세요.">
+      <TaskTimer timings={hw.timings} />
     </InfoCard>}
 
     <InfoCard no={next()} title="실기 시험 안내" desc={`${guide.examType} · ${guide.taskName}`}>

@@ -38,6 +38,13 @@ export type HandworkInfo = {
   notes?: string[];
   /** Q-Net에 올라온 공개문제 파일 이름 (출처 표시용). 공개문제가 없으면 생략 */
   openFiles?: string[];
+  /**
+   * 순서 맞추기 연습: 공개문제에 순서가 정해진 절차가 있을 때만 (예: 과제 진행 순서, 실험 절차).
+   * steps는 올바른 순서대로 3~8개, 짧은 명사구. 화면에서 섞어 보여 주고 순서대로 고르게 한다
+   */
+  drills?: { title: string; steps: string[] }[];
+  /** 과제별 시험 시간(분): 공개문제에 과제마다 시간이 있을 때만. 화면의 '과제 시간 재기'에 쓴다 */
+  timings?: { task: string; minutes: number }[];
   /** 내부 근거 기록: 어느 파일의 어느 부분을 봤는지 (화면에 보이지 않음) */
   basis: string;
 };
