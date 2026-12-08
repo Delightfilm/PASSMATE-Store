@@ -10,7 +10,7 @@ export const SERVICE_TABS = [
 
 export function ServiceSwitcher() {
   const pathname = usePathname();
-  if (/^\/cbt\/[^/]+\/(exam|practical)\//.test(pathname)) return null;
+  if (/^\/cbt\/[^/]+\/(exam\/|practical\/[^/]+\/)/.test(pathname)) return null;
   const cbtActive = pathname === "/" || pathname.startsWith("/cbt");
   return (
     <nav className="service-switcher" aria-label="서비스 전환">

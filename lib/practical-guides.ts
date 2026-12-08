@@ -75,6 +75,8 @@ export type StageInfo = {
 };
 
 export const practicalGuideCheckedAt = "2026-12-01";
+/** 종목별 실기 안내 공개 페이지 (검색에 노출되는 주소) */
+export function practicalGuideHref(slug: string) { return `/cbt/${encodeURIComponent(slug)}/practical/`; }
 /** CBT 종목 페이지의 '실기' 탭 (fragment라 검색엔진에 별도 주소로 잡히지 않는다) */
 export function practicalTabHref(slug: string) { return `/cbt/${encodeURIComponent(slug)}/#practical`; }
 /** 시뮬레이션 화면 (개인 연습 화면이라 noindex) */
