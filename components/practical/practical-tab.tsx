@@ -1,6 +1,6 @@
 "use client";
 
-import { practicalGuideCheckedAt, practicalSimulatorHref, type PracticalGuide } from "@/lib/practical-guides";
+import { findPracticalGuide, practicalGuideCheckedAt, practicalSimulatorHref, type PracticalGuide } from "@/lib/practical-guides";
 import { NOT_SIMULATED, PHASE_STEPS, SEGMENTS } from "@/lib/practical/forklift-sim";
 import { ElectricPracticalTab } from "./electric-practical-tab";
 import { WrittenPracticalTab } from "./written-practical-tab";
@@ -9,6 +9,7 @@ import { StagePracticalTab } from "./stage-practical-tab";
 import { BakePracticalTab } from "./bake-practical-tab";
 import { DrawingPracticalTab } from "./drawing-practical-tab";
 import { ToolPracticalTab } from "./tool-practical-tab";
+import { HandworkPracticalTab } from "./handwork-practical-tab";
 import { ExamFacts, InfoCard, PlainList, PracticeChooser, RecentRuns, SourceLine, useStoredRuns, type PracticeOption } from "./practical-ui";
 
 type Run = { at: string; mode: string; finished: boolean; clock: number; faults: string[] };
@@ -16,6 +17,12 @@ const fmt = (sec: number) => `${Math.floor(sec / 60)}:${String(Math.floor(sec % 
 const STEP_TITLES = Array.from(new Map(PHASE_STEPS.filter((p) => p.phase !== "done").map((p) => [p.step, p.title])).values());
 
 /** CBT 종목 페이지의 '실기' 탭: 공식 실기 안내 + 연습 도구 (전기기능사는 결선 연습, 필답형·복합형은 답안 연습, 정밀측정은 측정 연습, 무대예술전문인은 무대 실기 연습 탭) */
+/** CBT 종목 페이지가 실기 탭을 열 때 불러오는 입구: 종목 이름으로 안내를 찾는다 (안내 자료가 첫 화면 번들에 들어가지 않게) */
+export function PracticalTabBySlug({ slug }: { slug: string }) {
+  const guide = findPracticalGuide(slug);
+  return guide ? <PracticalTab guide={guide} /> : null;
+}
+
 export function PracticalTab({ guide }: { guide: PracticalGuide }) {
   if (guide.simulator === "electric-wiring") return <ElectricPracticalTab guide={guide} />;
   if (guide.simulator === "written-answer") return <WrittenPracticalTab guide={guide} />;
@@ -24,6 +31,7 @@ export function PracticalTab({ guide }: { guide: PracticalGuide }) {
   if (guide.simulator === "bake-process") return <BakePracticalTab guide={guide} />;
   if (guide.simulator === "drawing-read") return <DrawingPracticalTab guide={guide} />;
   if (guide.simulator === "tool-practice") return <ToolPracticalTab guide={guide} />;
+  if (guide.simulator === "handwork-checklist") return <HandworkPracticalTab guide={guide} />;
   return <ForkliftPracticalTab guide={guide} />;
 }
 

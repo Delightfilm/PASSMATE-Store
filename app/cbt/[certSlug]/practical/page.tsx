@@ -23,6 +23,7 @@ function practiceSummary(guide: PracticalGuide): string | undefined {
   if (guide.simulator === "electric-wiring") return "배선 결선을 화면에서 연결해 보고 채점받을 수 있습니다.";
   if (guide.simulator === "precision-measure") return "버니어캘리퍼스·마이크로미터 눈금 읽기를 연습할 수 있습니다.";
   if (guide.tool) return `${guide.tool.title}을 화면에서 바로 풀고 채점받을 수 있습니다.`;
+  if (guide.simulator === "handwork-checklist") return "실제 작업은 화면으로 연습할 수 없지만, 실기 탭의 시험 전 점검표로 준비물과 실격 기준을 하나씩 확인할 수 있습니다.";
   return undefined;
 }
 
