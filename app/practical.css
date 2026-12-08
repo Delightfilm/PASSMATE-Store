@@ -385,6 +385,14 @@
   .fsim-btn--pedal { padding-inline: 0; font-size: 11px; letter-spacing: -0.03em; }
 }
 
+/* 실기 안내 공개 페이지 (/cbt/<종목>/practical/) */
+.practical-guide-page .ptab-facts { margin: 16px 0 20px; }
+.practical-guide-numbers { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; margin: 0; }
+.practical-guide-numbers > div { padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--radius-control); background: var(--white); }
+.practical-guide-numbers dt { color: var(--ink); font-size: 21px; font-weight: 800; line-height: 1.4; }
+.practical-guide-numbers dd { margin: 4px 0 0; color: var(--muted); font-size: 15px; line-height: 1.6; }
+.practical-guide-page #practice .button { display: inline-flex; text-decoration: none; }
+
 /* 계정 저장 안내 (선택한 연습 패널 아래) */
 .ptab-account { margin: 16px 0 0; color: var(--muted); font-size: var(--text-small); line-height: var(--leading-small); word-break: keep-all; }
 .ptab-account a { color: var(--blue); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }

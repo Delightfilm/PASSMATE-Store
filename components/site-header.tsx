@@ -12,7 +12,7 @@ export function SiteHeader({ showOnExam = false }: { showOnExam?: boolean } = {}
   const cbt = pathname.startsWith("/cbt");
   const admin = pathname.startsWith("/admin");
   const store = pathname === "/" || /^\/(store|products|library|cart|checkout)(\/|$)/.test(pathname) || /^\/account\/(login|signup)(\/|$)/.test(pathname);
-  const exam = /^\/cbt\/[^/]+\/(exam|practical)\//.test(pathname);
+  const exam = /^\/cbt\/[^/]+\/(exam\/|practical\/[^/]+\/)/.test(pathname);
   const detailPath = /^\/cbt\/[^/]+\/?$/.test(pathname) && !/^\/cbt\/(wrong-notes|bookmarks|history)\/?$/.test(pathname);
 
   const cbtLinks = [
