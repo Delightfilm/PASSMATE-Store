@@ -1,6 +1,7 @@
 "use client";
 
-import { PracticeBack } from "./practical-ui";
+import { notePracticalWrite } from "@/lib/practical/record-events";
+import { PracticeBack, usePracticalSynced } from "./practical-ui";
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
@@ -11,7 +12,7 @@ function readStats(): ProjectionStats {
   try { const raw = window.localStorage.getItem(PROJECTION_STATS_KEY); const parsed: unknown = raw ? JSON.parse(raw) : {}; return parsed && typeof parsed === "object" ? (parsed as ProjectionStats) : {}; } catch { return {}; }
 }
 function writeStats(stats: ProjectionStats) {
-  try { window.localStorage.setItem(PROJECTION_STATS_KEY, JSON.stringify(stats)); } catch { /* 저장이 막혀도 화면 기록은 남는다 */ }
+  try { window.localStorage.setItem(PROJECTION_STATS_KEY, JSON.stringify(stats)); notePracticalWrite(); } catch { /* 저장이 막혀도 화면 기록은 남는다 */ }
 }
 
 const CELL = 26;
@@ -58,6 +59,7 @@ export function ProjectionPractice({ slug, backHref, initialKind }: { slug: stri
   const [streak, setStreak] = useState(0);
   const [session, setSession] = useState({ tried: 0, correct: 0 });
   const [stats, setStats] = useState<ProjectionStats>({});
+  usePracticalSynced(() => setStats(readStats()));
   // 무작위 문제는 화면이 붙은 뒤에 만든다 (서버 화면과 어긋나지 않도록)
   useEffect(() => { setQuestion(makeProjectionQuestion(kind)); setPicked(null); }, [kind, round]);
   useEffect(() => { setStats(readStats()); }, []);

@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { CbtMateLogo } from "@/components/logo";
 import type { PracticalFact, PracticalSource } from "@/lib/practical-guides";
+import { PRACTICAL_SYNCED_EVENT } from "@/lib/practical/record-events";
 
 /**
  * 실기 탭·연습 화면 공통 부품.
@@ -61,6 +62,7 @@ export function PracticeChooser({ options, desc, aside, body, title = "연습 �
         {selected.more?.map((link) => <Link key={link.href} className="button button-secondary" href={link.href} prefetch={false}>{link.label}</Link>)}
       </div>
       {aside}
+      <PracticalAccountSync note />
     </aside>
   </div>;
 }
@@ -71,13 +73,49 @@ export function RecentRuns({ items }: { items: { key: string; label: ReactNode }
   return <div className="ptab-recent"><span>최근 기록</span><ul>{items.map((item) => <li key={item.key}>{item.label}</li>)}</ul></div>;
 }
 
-/** 브라우저에 저장된 최근 기록 (저장이 막혀도 빈 목록) */
+/** 브라우저에 저장된 최근 기록 (저장이 막혀도 빈 목록). 계정 기록과 합쳐지면 다시 읽는다 */
 export function useStoredRuns<T>(key: string, limit = 4) {
   const [runs, setRuns] = useState<T[]>([]);
   useEffect(() => {
-    try { const raw = window.localStorage.getItem(key); const parsed: unknown = raw ? JSON.parse(raw) : []; if (Array.isArray(parsed)) setRuns((parsed as T[]).slice(0, limit)); } catch { /* 기록 없이 표시 */ }
+    const read = () => { try { const raw = window.localStorage.getItem(key); const parsed: unknown = raw ? JSON.parse(raw) : []; if (Array.isArray(parsed)) setRuns((parsed as T[]).slice(0, limit)); } catch { /* 기록 없이 표시 */ } };
+    read();
+    window.addEventListener(PRACTICAL_SYNCED_EVENT, read);
+    return () => window.removeEventListener(PRACTICAL_SYNCED_EVENT, read);
   }, [key, limit]);
   return runs;
+}
+
+/** 계정 기록과 합쳐진 뒤 화면 값을 다시 읽는다 (연습 화면의 누적 통계용) */
+export function usePracticalSynced(reload: () => void) {
+  const latest = useRef(reload);
+  useEffect(() => { latest.current = reload; });
+  useEffect(() => {
+    const run = () => latest.current();
+    window.addEventListener(PRACTICAL_SYNCED_EVENT, run);
+    return () => window.removeEventListener(PRACTICAL_SYNCED_EVENT, run);
+  }, []);
+}
+
+/**
+ * 계정 동기화: 로그인한 경우 실기 연습 기록을 계정과 맞춘다 (Supabase 코드는 필요할 때만 불러온다).
+ * note를 주면 로그인 여부에 맞는 안내 한 줄을 보여 준다.
+ */
+export function PracticalAccountSync({ note = false }: { note?: boolean }) {
+  const [state, setState] = useState<"guest" | "saved" | "unavailable" | null>(null);
+  const [next, setNext] = useState("/cbt/");
+  useEffect(() => {
+    let alive = true;
+    let stop: (() => void) | undefined;
+    setNext(`${window.location.pathname}${window.location.hash || ""}`);
+    import("@/lib/practical/account-sync")
+      .then((mod) => { if (alive) stop = mod.watchPracticalRecords((value) => { if (alive) setState(value); }); })
+      .catch(() => undefined);
+    return () => { alive = false; stop?.(); };
+  }, []);
+  // 계정 저장소를 못 쓰면(연결 실패 등) 저장된다고 말하지 않는다
+  if (!note || state === null || state === "unavailable") return null;
+  if (state === "saved") return <p className="ptab-account">연습 기록은 계정에 저장돼 다른 기기에서도 이어집니다.</p>;
+  return <p className="ptab-account">연습 기록은 이 브라우저에만 남아요. <Link href={`/account/login/?next=${encodeURIComponent(next)}`} prefetch={false}>로그인</Link>하면 계정에 저장돼 다른 기기에서도 볼 수 있어요.</p>;
 }
 
 /** 목록 */

@@ -392,3 +392,7 @@
 .practical-guide-numbers dt { color: var(--ink); font-size: 21px; font-weight: 800; line-height: 1.4; }
 .practical-guide-numbers dd { margin: 4px 0 0; color: var(--muted); font-size: 15px; line-height: 1.6; }
 .practical-guide-page #practice .button { display: inline-flex; text-decoration: none; }
+
+/* 계정 저장 안내 (선택한 연습 패널 아래) */
+.ptab-account { margin: 16px 0 0; color: var(--muted); font-size: var(--text-small); line-height: var(--leading-small); word-break: keep-all; }
+.ptab-account a { color: var(--blue); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }

@@ -60,3 +60,17 @@ test('cache keys isolate property and filters but normalize input ordering', () 
   assert.notEqual(key('123',a),key('456',a));
   assert.notEqual(key('123',a),key('123',{...a,device:'mobile'}));
 });
+
+test('practical guide and practice pages keep only the tool name; practical events carry slug, tool and mode only',()=>{
+ const sanitize=api(policy,'sanitizePage'),event=api(policy,'sanitizeEvent');
+ const slug=encodeURIComponent('전기기능사');
+ assert.deepEqual(sanitize(`${base}/cbt/${slug}/practical/written/?mode=exam&part=oral#x`,catalog),{location:`${base}/cbt/${slug}/practical/written/`,title:'전기기능사 실기 연습',qualificationSlug:'전기기능사'});
+ assert.deepEqual(sanitize(`${base}/cbt/${slug}/practical/`,catalog),{location:`${base}/cbt/${slug}/practical/`,title:'전기기능사 실기 안내',qualificationSlug:'전기기능사'});
+ for(const path of [`/cbt/${slug}/practical/unknown/`,`/cbt/${slug}/practical/written/extra/`,'/cbt/unknown/practical/written/']) assert.equal(sanitize(base+path,catalog),null,path);
+ assert.deepEqual(event('practical_start',{qualification_slug:'전기기능사',practical_tool:'wiring',practical_mode:'practice'}),{name:'practical_start',params:{qualification_slug:'전기기능사',practical_tool:'wiring',practical_mode:'practice'}});
+ assert.equal(event('practical_complete',{qualification_slug:'전기기능사',practical_tool:'written',score:90}),null);
+ assert.equal(event('practical_complete',{qualification_slug:'전기기능사',practical_tool:'../admin'}),null);
+ assert.equal(event('practical_start',{qualification_slug:'전기기능사',practical_tool:'written',practical_mode:'cheat'}),null);
+ assert.equal(event('exam_start',{qualification_slug:'전기기능사',practical_tool:'written'}),null,'기존 이벤트에 실기 값을 섞지 않는다');
+ assert.deepEqual([...policy.PRACTICAL_TOOLS].sort(),['bake','cnc','course','journal','listen','measure','phonetic','projection','sheet','wiring','written'],'app/cbt/[certSlug]/practical/<도구> 폴더와 같다');
+});
