@@ -47,15 +47,40 @@
 .wsim-item.is-bad { border-color: var(--error); }
 .wsim-item.is-part, .wsim-item.is-pending { border-color: var(--warning); }
 .wsim-item__head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-bottom: 14px; font-size: var(--text-small); }
-.wsim-item__no { order: 2; flex-basis: 100%; color: var(--ink); font-size: 21px; font-weight: 800; letter-spacing: var(--tracking-title); }
-.wsim-item__area { order: 1; display: inline-flex; align-items: center; min-height: 28px; padding: 3px 11px; border-radius: var(--radius-pill); background: var(--blue-soft); color: var(--blue-dark); font-weight: 700; }
+.wsim-item__no { order: 2; flex-basis: 100%; margin-top: 8px; color: var(--ink); font-size: 21px; font-weight: 900; letter-spacing: 0; }
+.wsim-item__area { order: 1; display: inline-flex; align-items: center; min-height: 28px; padding: 3px 11px; border-radius: var(--radius-pill); background: var(--blue-soft); color: var(--blue-dark); font-weight: 800; }
 .wsim-item__pts { order: 1; margin-left: auto; color: var(--muted); font-weight: 600; }
-.wsim-prompt { margin: 0 0 18px; font-size: 17px; font-weight: 600; line-height: var(--leading-question); letter-spacing: var(--tracking-question); }
-.wsim-blank > label { font-size: var(--text-small); font-weight: 700; }
-.wsim textarea, .wsim-blank input, .lsim-input, .lsim-card input[type="text"], .lsim-card input:not([type]) { border-color: var(--line); }
-.wsim textarea:disabled, .wsim-blank input:disabled { background: var(--soft); }
-.wsim-check { min-height: 48px; padding: 0 22px; }
-.wsim-explain { margin-top: 18px; padding: 16px 18px; border: 1px solid var(--line); border-radius: var(--radius-control); background: var(--soft); font-size: var(--text-explanation); line-height: var(--leading-body); }
+
+/* ---------- 글자 크기: 문제 풀이 화면과 같은 단계 ----------
+   문제 21px · 답 칸/보기 16px · 칸 이름 15px · 정답/해설 15px · 보조 13px (11~12px 본문 글자는 쓰지 않는다) */
+.wsim-prompt { margin: 0 0 24px; font-size: 21px; font-weight: 600; line-height: var(--leading-question); letter-spacing: var(--tracking-question); }
+.wsim-blanks { gap: 18px; }
+.wsim-blank { gap: 8px; }
+.wsim-blank > label, .bsim-answer label, .phx-label, .phx-field__label, .csim-editor label, .ssim-form label { font-size: 15px; font-weight: 700; line-height: var(--leading-small); }
+.wsim-answer { margin-top: 2px; font-size: var(--text-explanation); line-height: var(--leading-body); }
+.wsim-table { font-size: var(--text-explanation); }
+.wsim-table th, .wsim-table td { padding: 9px 12px; }
+.wsim-choice { gap: 10px; min-height: 48px; padding: 8px 16px 8px 10px; font-size: var(--text-choice); }
+.wsim-choice__no { min-width: 26px; height: 26px; font-size: var(--text-small); }
+.msim-msg, .msim-review, .csim-req, .csim-step, .csim-hints, .csim-notes, .jsim-model, .jsim-totals, .ssim-help { font-size: var(--text-explanation); line-height: var(--leading-body); }
+.jsim-cats button, .csim-filter button, .ssim-tools button, .phx-seg button, .msim-kinds button, .msim-zoom button { font-size: var(--text-button); }
+.wsim-work, .wsim-work small, .wsim-audio__btn small, .wsim-parts li small, .bsim-given dt, .psim-option small, .psim-third figcaption, .msim-cap, .msim-kinds button small, .jsim-warn, .ssim-list__title small, .csim-tasks button small, .phx-table dd small, .phx-marks li { font-size: var(--text-small); }
+
+/* ---------- 답 칸: 모든 연습 화면에서 같은 높이·여백·모서리 ---------- */
+.wsim textarea, .wsim-blank input, .bsim-answer input, .jsim-account, .jsim-amount, .phx-input {
+  min-height: 52px; padding: 13px 16px; border: 1px solid var(--line); border-radius: 12px;
+  background: var(--white); color: var(--ink); font: inherit; font-size: var(--text-choice); line-height: var(--leading-body);
+}
+.wsim textarea, .phx-input { min-height: 116px; }
+.wsim-blank input { max-width: 360px; }
+.bsim-answer input { width: 160px; }
+.wsim textarea::placeholder, .wsim-blank input::placeholder, .bsim-answer input::placeholder, .jsim-account::placeholder, .jsim-amount::placeholder, .phx-input::placeholder { color: #9ca3af; opacity: 1; }
+.wsim textarea:focus, .wsim-blank input:focus, .bsim-answer input:focus, .jsim-account:focus, .jsim-amount:focus, .phx-input:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14); }
+.wsim textarea:disabled, .wsim-blank input:disabled, .jsim-account:disabled, .jsim-amount:disabled, .phx-input:disabled { background: var(--soft); color: var(--ink); }
+.wsim textarea.csim-code { padding: 14px 16px; }
+
+.wsim-check { min-height: 48px; margin-top: 20px; padding: 0 22px; }
+.wsim-explain { margin-top: 20px; padding: 18px 20px; border: 1px solid var(--line); border-radius: var(--radius-control); background: var(--soft); font-size: var(--text-explanation); line-height: 1.7; }
 .wsim-self button { border-color: var(--line); }
 .wsim-self button.is-on { border-color: var(--ink); background: var(--ink); color: var(--white); }
 
@@ -88,7 +113,9 @@
   .wsim-timer, .wsim-status > .wsim-timer, .esim-clock { min-height: 36px; padding: 0 10px; font-size: var(--text-button); }
   .wsim-item, .lsim-card { padding: 20px 16px; }
   .wsim-item__no { font-size: 19px; }
-  .wsim-prompt { font-size: 16px; }
+  .wsim-prompt { margin-bottom: 20px; font-size: 18px; }
+  .wsim-blank input, .bsim-answer input { max-width: none; }
+  .wsim-explain { padding: 16px; }
   .wsim-result { padding: 20px 16px; }
 }
 
