@@ -1,6 +1,7 @@
 "use client";
 
-import { PracticeBack } from "./practical-ui";
+import { notePracticalWrite } from "@/lib/practical/record-events";
+import { PracticeBack, usePracticalSynced } from "./practical-ui";
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -16,7 +17,7 @@ function readStats(): JournalStats {
   try { const raw = window.localStorage.getItem(JOURNAL_STATS_KEY); const parsed: unknown = raw ? JSON.parse(raw) : {}; return parsed && typeof parsed === "object" ? (parsed as JournalStats) : {}; } catch { return {}; }
 }
 function writeStats(stats: JournalStats) {
-  try { window.localStorage.setItem(JOURNAL_STATS_KEY, JSON.stringify(stats)); } catch { /* 저장이 막혀도 화면 기록은 남는다 */ }
+  try { window.localStorage.setItem(JOURNAL_STATS_KEY, JSON.stringify(stats)); notePracticalWrite(); } catch { /* 저장이 막혀도 화면 기록은 남는다 */ }
 }
 /** 입력칸: 숫자만 남기고 세 자리마다 쉼표 */
 function formatInput(text: string) {
@@ -47,6 +48,7 @@ export function JournalPractice({ slug, backHref, grade }: { slug: string; backH
   const [streak, setStreak] = useState(0);
   const [session, setSession] = useState({ tried: 0, correct: 0 });
   const [stats, setStats] = useState<JournalStats>({});
+  usePracticalSynced(() => setStats(readStats()));
   const nextId = useRef(1);
   const lastTask = useRef<string | undefined>(undefined);
   const blank = (side: JournalSide): Draft => ({ id: nextId.current++, side, account: "", amount: "" });

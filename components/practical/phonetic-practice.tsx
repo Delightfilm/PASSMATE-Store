@@ -1,6 +1,7 @@
 "use client";
 
-import { PracticeBack } from "./practical-ui";
+import { notePracticalWrite } from "@/lib/practical/record-events";
+import { PracticeBack, usePracticalSynced } from "./practical-ui";
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -27,7 +28,7 @@ function readStats(): PhoneticStats {
   try { const raw = window.localStorage.getItem(PHONETIC_STATS_KEY); const parsed: unknown = raw ? JSON.parse(raw) : {}; return parsed && typeof parsed === "object" ? (parsed as PhoneticStats) : {}; } catch { return {}; }
 }
 function writeStats(stats: PhoneticStats) {
-  try { window.localStorage.setItem(PHONETIC_STATS_KEY, JSON.stringify(stats)); } catch { /* 저장이 막혀도 화면 기록은 남는다 */ }
+  try { window.localStorage.setItem(PHONETIC_STATS_KEY, JSON.stringify(stats)); notePracticalWrite(); } catch { /* 저장이 막혀도 화면 기록은 남는다 */ }
 }
 function addRound(prev: PhoneticModeStats | undefined, r: GradeResult): PhoneticModeStats {
   const p = prev ?? { rounds: 0, total: 0, correct: 0, best: 0 };
@@ -344,6 +345,7 @@ function CardsPanel({ speech, onCard }: { speech: ReturnType<typeof useSpeech>; 
 export function PhoneticPractice({ slug, backHref }: { slug: string; backHref: string }) {
   const [mode, setMode] = useState<Mode>("send");
   const [stats, setStats] = useState<PhoneticStats>({});
+  usePracticalSynced(() => setStats(readStats()));
   const [session, setSession] = useState({ total: 0, correct: 0 });
   const speech = useSpeech();
   useEffect(() => { setStats(readStats()); }, []);

@@ -1,6 +1,7 @@
 "use client";
 
-import { PracticeBack } from "./practical-ui";
+import { notePracticalWrite } from "@/lib/practical/record-events";
+import { PracticeBack, usePracticalSynced } from "./practical-ui";
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -14,7 +15,7 @@ function readStats(): SheetStats {
   try { const raw = window.localStorage.getItem(SHEET_STATS_KEY); const parsed: unknown = raw ? JSON.parse(raw) : {}; return parsed && typeof parsed === "object" ? (parsed as SheetStats) : {}; } catch { return {}; }
 }
 function writeStats(stats: SheetStats) {
-  try { window.localStorage.setItem(SHEET_STATS_KEY, JSON.stringify(stats)); } catch { /* 저장이 막혀도 화면 기록은 남는다 */ }
+  try { window.localStorage.setItem(SHEET_STATS_KEY, JSON.stringify(stats)); notePracticalWrite(); } catch { /* 저장이 막혀도 화면 기록은 남는다 */ }
 }
 
 const alignOf = (v: CellResult) => (typeof v === "number" ? "is-num" : typeof v === "string" || v === null ? "" : "is-center");
@@ -64,6 +65,7 @@ export function SheetPractice({ slug, backHref, grade, initialTaskId }: { slug: 
   const [streak, setStreak] = useState(0);
   const [session, setSession] = useState({ tried: 0, correct: 0 });
   const [stats, setStats] = useState<SheetStats>({});
+  usePracticalSynced(() => setStats(readStats()));
   const input = useRef<HTMLInputElement>(null);
 
   const pick = (id: string) => { setTaskId(id); setFormula(""); setResult(null); setCounted(false); setShowList(false); };

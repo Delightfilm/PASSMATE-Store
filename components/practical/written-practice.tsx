@@ -1,5 +1,6 @@
 "use client";
 
+import { notePracticalWrite } from "@/lib/practical/record-events";
 import { PracticeBack } from "./practical-ui";
 
 import Link from "next/link";
@@ -28,7 +29,7 @@ function readRuns(slug: string): WrittenRun[] {
   try { const raw = window.localStorage.getItem(writtenRunsKey(slug)); const parsed: unknown = raw ? JSON.parse(raw) : []; return Array.isArray(parsed) ? (parsed as WrittenRun[]) : []; } catch { return []; }
 }
 function writeRun(slug: string, run: WrittenRun) {
-  try { const rest = readRuns(slug).filter((item) => item.at !== run.at); window.localStorage.setItem(writtenRunsKey(slug), JSON.stringify([run, ...rest].slice(0, 20))); } catch { /* 저장이 막혀도 결과는 화면에 남는다 */ }
+  try { const rest = readRuns(slug).filter((item) => item.at !== run.at); window.localStorage.setItem(writtenRunsKey(slug), JSON.stringify([run, ...rest].slice(0, 20))); notePracticalWrite(); } catch { /* 저장이 막혀도 결과는 화면에 남는다 */ }
 }
 
 /** 필답형·복합형 실기 답안 연습 화면: 연습(문항마다 바로 채점) · 실전(실제 시험 순서·시간, 부분별 제출 후 채점) */

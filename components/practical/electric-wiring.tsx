@@ -1,5 +1,6 @@
 "use client";
 
+import { notePracticalWrite } from "@/lib/practical/record-events";
 import { PracticeBack } from "./practical-ui";
 
 /**
@@ -52,7 +53,7 @@ function writeSaved(taskId: string, mode: ElectricMode, saved: Saved) {
 function pushRun(run: Run) {
   let list: Run[] = [];
   try { const raw = window.localStorage.getItem(RUNS_KEY); const parsed: unknown = raw ? JSON.parse(raw) : []; if (Array.isArray(parsed)) list = parsed as Run[]; } catch { /* 이전 기록 없이 */ }
-  try { window.localStorage.setItem(RUNS_KEY, JSON.stringify([run, ...list].slice(0, 20))); } catch { /* 기록 없이 계속 */ }
+  try { window.localStorage.setItem(RUNS_KEY, JSON.stringify([run, ...list].slice(0, 20))); notePracticalWrite(); } catch { /* 기록 없이 계속 */ }
 }
 const fmtClock = (sec: number) => {
   const s = Math.max(0, Math.floor(sec));

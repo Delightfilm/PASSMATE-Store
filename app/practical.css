@@ -384,3 +384,7 @@
 @media (max-width: 380px) {
   .fsim-btn--pedal { padding-inline: 0; font-size: 11px; letter-spacing: -0.03em; }
 }
+
+/* 계정 저장 안내 (선택한 연습 패널 아래) */
+.ptab-account { margin: 16px 0 0; color: var(--muted); font-size: var(--text-small); line-height: var(--leading-small); word-break: keep-all; }
+.ptab-account a { color: var(--blue); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }

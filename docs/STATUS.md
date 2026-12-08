@@ -32,6 +32,16 @@
   exam-style top bar (`PracticeBack` logo/arrow, green 남은 시간 pill) and `app/practical-ui.css`
   (loaded last). Type scale matches the exam screen: question 21px (18px ≤767px), labels and
   answers/explanations 15px, nothing under 13px; all answer inputs share 52px height and 13·16px padding.
+- Practical records sync to the account (branch `claude/practical-account-sync`, 2026-12-08): new table
+  `practical_records` (migration `20261208120000_practical_records.sql`, own-row RLS, key pattern,
+  ≤64 KB value, ≤200 rows per user, cascade on account delete). Browser localStorage stays the working
+  copy; `lib/practical/record-merge.ts` merges run lists by `at` (newest first, 20/30 cap) and stats by
+  max/OR/union (no double counting). Practice screens only fire `notePracticalWrite()`; the Supabase
+  code is loaded lazily by `PracticalAccountSync` (tab chooser + `app/cbt/[certSlug]/practical/layout.tsx`).
+  If the table is missing or the request fails, nothing is claimed as saved. **The migration must be
+  applied to Supabase `fmecqeadghrdisirucqm` separately** — merging the code alone does not create it.
+  Verified: PGlite in-memory run of the migration (own-row access, anon denied, key/size/count limits,
+  cascade); logged-out UI on the dev server. Not verified: logged-in sync across two real devices.
   Sources: reports/practical-explosives-20261208.
 
 ### Practical tab / stage equipment practice (M9) — 2026-12-07 (released, PR #77·#78)

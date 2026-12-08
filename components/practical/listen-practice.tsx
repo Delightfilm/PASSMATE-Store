@@ -1,6 +1,7 @@
 "use client";
 
-import { PracticeBack } from "./practical-ui";
+import { notePracticalWrite } from "@/lib/practical/record-events";
+import { PracticeBack, usePracticalSynced } from "./practical-ui";
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -12,7 +13,7 @@ function readStats(): ListenStats {
   try { const raw = window.localStorage.getItem(LISTEN_STATS_KEY); const parsed: unknown = raw ? JSON.parse(raw) : {}; return parsed && typeof parsed === "object" ? (parsed as ListenStats) : {}; } catch { return {}; }
 }
 function writeStats(stats: ListenStats) {
-  try { window.localStorage.setItem(LISTEN_STATS_KEY, JSON.stringify(stats)); } catch { /* 저장이 막혀도 화면 기록은 남는다 */ }
+  try { window.localStorage.setItem(LISTEN_STATS_KEY, JSON.stringify(stats)); notePracticalWrite(); } catch { /* 저장이 막혀도 화면 기록은 남는다 */ }
 }
 
 /** 무대음향 청음 훈련: 문제 종류를 고르고 끝없이 듣고 고른다 */
@@ -24,6 +25,7 @@ export function ListenPractice({ slug, backHref, initialKind }: { slug: string; 
   const [streak, setStreak] = useState(0);
   const [session, setSession] = useState({ tried: 0, correct: 0 });
   const [stats, setStats] = useState<ListenStats>({});
+  usePracticalSynced(() => setStats(readStats()));
   // 무작위 문제는 화면이 붙은 뒤에 만든다 (서버 화면과 어긋나지 않도록)
   useEffect(() => { setQuestion(makeListenQuestion(kind)); setPicked(null); }, [kind, round]);
   useEffect(() => { setStats(readStats()); return () => stopAudio(); }, []);
