@@ -72,3 +72,13 @@ assert.ok(sync.includes('.catch((): PracticalAccountState => "unavailable")'),'�
 assert.ok(ui.includes('state === "unavailable") return null'),'계정 저장소를 못 쓰면(표가 아직 없을 때 포함) 저장된다고 말하지 않는다');
 assert.ok(sync.includes('if (error) return "unavailable"')&&sync.includes('if (saveError) return "unavailable"'));
 console.log('Practical sync PASS: 키 규칙, 기록 합치기(목록·통계), DB 권한·제한, 화면 11곳 연결');
+
+// ---------- 실기 연습 사용량 (동의한 경우만) ----------
+const usage=read('components/practical/practical-usage.tsx');
+assert.match(usage,/trackAnalyticsEvent\("practical_start"/,'연습 화면 진입');
+assert.match(usage,/trackAnalyticsEvent\("practical_complete"/,'기록 저장');
+assert.match(usage,/PRACTICAL_WRITE_EVENT/);
+assert.doesNotMatch(usage,/score|answer|percent/,'점수·답안은 보내지 않는다');
+assert.match(read('app/cbt/[certSlug]/practical/layout.tsx'),/<PracticalUsage \/>/);
+assert.match(read('components/analytics-settings.tsx'),/실기 연습의 시작·완료/,'분석 설정 안내에 실기 연습을 밝힌다');
+console.log('Practical usage PASS: 동의 확인 경로, 종목·도구·모드만');

@@ -56,3 +56,16 @@ test('navigation updates target config scope used by automatic engagement',async
 test('qualification view waits for readiness and a genuine return is a new view',async()=>{
   const s=setup();s.collector.visit(url+'/cbt/전기기능사/','');s.collector.setConsent('granted');s.collector.track('qualification_view',{qualification_slug:'전기기능사'},'/cbt/전기기능사/');await s.resolve();s.collector.visit(url+'/','');s.collector.visit(url+'/cbt/전기기능사/','');s.collector.track('qualification_view',{qualification_slug:'전기기능사'},'/cbt/전기기능사/');assert.equal(s.events.filter(x=>x[0]==='event'&&x[1]==='qualification_view').length,2);
 });
+
+test('practical screens: start waits for the tag, complete needs a ready tag, query and answers never leave', async()=> {
+  const s=setup();s.collector.visit(url+'/cbt/전기기능사/practical/written/?mode=exam&part=oral&answer=private','');s.collector.setConsent('granted');
+  assert.equal(s.collector.track('practical_start',{qualification_slug:'전기기능사',practical_tool:'written',practical_mode:'exam'},'visit-1'),false,'태그 준비 전에는 기다린다');
+  await s.resolve();
+  const starts=s.events.filter(x=>x[0]==='event'&&x[1]==='practical_start');assert.equal(starts.length,1,'태그가 준비되면 한 번 보낸다');
+  assert.equal(starts[0][2].page_location,url+'/cbt/%EC%A0%84%EA%B8%B0%EA%B8%B0%EB%8A%A5%EC%82%AC/practical/written/');
+  assert.equal(s.collector.track('practical_complete',{qualification_slug:'전기기능사',practical_tool:'written',practical_mode:'exam'},'visit-1:1'),true);
+  assert.equal(s.collector.track('practical_complete',{qualification_slug:'전기기능사',practical_tool:'written',practical_mode:'exam'},'visit-1:1'),false,'같은 저장은 한 번');
+  assert.equal(s.collector.track('practical_complete',{qualification_slug:'전기기능사',practical_tool:'written',score:100},'visit-1:2'),false,'점수 같은 값은 보내지 않는다');
+  assert.equal(JSON.stringify(s.events).includes('private')||JSON.stringify(s.events).includes('part=oral'),false);
+  s.collector.setConsent('denied');assert.equal(s.collector.track('practical_complete',{qualification_slug:'전기기능사',practical_tool:'written'},'visit-1:3'),false);
+});
