@@ -30,6 +30,8 @@ import { belongsToQualification, examSelectionLabel, isHistoricalTitle, qualific
 import { loadingDisplayName } from "@/lib/question-bank-loading";
 import dynamic from "next/dynamic";
 import { PRACTICAL_SLUGS } from "@/lib/practical-slugs";
+import { byName, matchItems, normalizeWord, orderCategories, popularItems, PREVIEW_COUNT, sortSearchResults, topByQuestions } from "@/lib/cbt-catalog-layout";
+import { CbtHomeSearch } from "@/components/cbt-home-search";
 
 // 실기 탭과 안내 자료는 탭을 열 때만 불러온다 (92종목 안내가 모든 종목 페이지의 첫 화면에 실리지 않게)
 const PracticalTabBySlug = dynamic(() => import("@/components/practical/practical-tab").then((mod) => mod.PracticalTabBySlug), { loading: () => <PracticalSkeleton /> });
@@ -178,28 +180,72 @@ function PageShell({ children }: { children: React.ReactNode }) { return <sectio
 function ModeSkeleton({ mode }: { mode: Mode }) { return mode === "cert" ? <SubjectSkeleton /> : mode === "exam" ? <ExamSkeleton /> : mode === "home" ? <CatalogSkeleton /> : <RecordsSkeleton />; }
 
 function CbtHome({ dataset }: { dataset: Dataset }) {
+  // query: 검색창에서 "결과 모두 보기"로 넘어온 검색어 (아래 목록을 거른다)
   const [query, setQuery] = useState(""); const [category, setCategory] = useState("전체"); const [builder, setBuilder] = useState(false);
+  const [sort, setSort] = useState<"count" | "name">("count");
   useEffect(() => subscribeToLearningLocation(() => {
     const search = new URLSearchParams(window.location.search);
     setCategory(search.get("cat") || "전체");
     setBuilder(readTabState() === "builder");
   }), []);
   const certs = useMemo(() => qualificationGroups(dataset.certs).map((cert) => ({ ...cert, category: cert.category || certCategory(cert.name) })), [dataset]);
-  const categories = useMemo(() => ["전체", ...Array.from(new Set(certs.map((cert) => cert.category!))).sort((a, b) => a.localeCompare(b, "ko"))], [certs]);
-  const filtered = certs.filter((cert) => { const word = query.replace(/\s/g, "").toLowerCase(); const name = [cert.name, ...cert.sourceNames].join(" ").replace(/\s/g, "").toLowerCase(); return (category === "전체" || cert.category === category) && (!word || name.includes(word) || hangulInitials(name).includes(word)); });
-  const groups = categories.filter((item) => item !== "전체").map((item) => ({ name: item, certs: filtered.filter((cert) => cert.category === item) })).filter((group) => group.certs.length);
-  function chooseCategory(value: string) {
+  const categories = useMemo(() => orderCategories(certs.map((cert) => cert.category!)), [certs]);
+  const examCount = (cert: (typeof certs)[number]) => cert.examCount ?? dataset.exams.filter((exam) => belongsToQualification(cert, exam.certId)).length;
+  const questionCount = (cert: (typeof certs)[number]) => cert.questionCount ?? dataset.questions.filter((question) => belongsToQualification(cert, question.certId)).length;
+  const href = (cert: (typeof certs)[number]) => `/cbt/${encodeURIComponent(certSlug(cert))}/${builder ? "#builder" : ""}`;
+  const searchItems = useMemo(() => certs.map((cert) => { const haystack = normalizeWord([cert.name, ...cert.sourceNames].join(" ")); return { id: cert.id, name: cert.name, href: href(cert), category: cert.category!, questions: questionCount(cert), haystack, initials: hangulInitials(haystack) }; }), [certs, builder]);
+  const word = normalizeWord(query);
+  const matchedIds = useMemo(() => new Set(matchItems(searchItems, query).map((item) => item.id)), [searchItems, query]);
+  const filtered = certs.filter((cert) => (category === "전체" || cert.category === category) && (!word || matchedIds.has(cert.id)));
+  const groups = categories.map((item) => ({ name: item, certs: filtered.filter((cert) => cert.category === item), total: certs.filter((cert) => cert.category === item).length })).filter((group) => group.certs.length);
+  const popular = popularItems(searchItems);
+  // 전체(검색어 없음): 분류마다 문제 많은 종목만 먼저. 분류를 고르면 그 분류 전부. 검색 결과면 맞는 종목 전부
+  const preview = category === "전체" && !word && certs.length > PREVIEW_COUNT;
+  const listTop = useRef<HTMLDivElement>(null);
+  const chipBar = useRef<HTMLDivElement>(null);
+  // 휴대폰에서 분류 칩이 옆으로 넘칠 때, 고른 칩이 보이도록 칩 줄만 가로로 옮긴다 (페이지는 움직이지 않음)
+  useEffect(() => {
+    const bar = chipBar.current; const chip = bar?.querySelector<HTMLElement>("button.is-active");
+    if (bar && chip && bar.scrollWidth > bar.clientWidth) bar.scrollLeft = Math.max(0, chip.offsetLeft - (bar.clientWidth - chip.offsetWidth) / 2);
+  }, [category, certs.length]);
+  const scrollToList = () => requestAnimationFrame(() => listTop.current?.scrollIntoView({ block: "start" }));
+  function chooseCategory(value: string, scroll = false) {
     setCategory(value);
     const url = new URL(window.location.href);
     if (value === "전체") url.searchParams.delete("cat");
     else url.searchParams.set("cat", value);
     window.history.replaceState({}, "", `${url.pathname}${url.search}${url.hash}`);
+    if (scroll) scrollToList();
   }
+  const item = (cert: (typeof certs)[number]) => <li key={cert.id}><Link href={href(cert)} className="cbt-dir-item" title={`기출 시험지 ${examCount(cert).toLocaleString()}개 · 문제 ${questionCount(cert).toLocaleString()}문항`}><strong><HighlightQuery text={cert.name} query={query} /></strong><span>{questionCount(cert).toLocaleString()}문항</span></Link></li>;
+  const sorted = (list: typeof certs) => sort === "name" ? [...list].sort(byName) : topByQuestions(list, list.length);
+  const multi = certs.length > 1;
   return <PageShell>
-    <div className="question-bank-hero cbt-home-hero"><div><span className="eyebrow eyebrow--latin">CBT MATE</span><h2 className="cbt-tool-title">실전처럼 풀고, 약점을 바로 확인하세요.</h2></div><span className="question-bank-status">기출 {(dataset.totalQuestions ?? dataset.questions.length).toLocaleString()}문항</span></div>
-    <label className="cbt-search"><span className="cbt-search-icon" aria-hidden="true" /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="종목명을 검색하세요 (예: 정보처리기사)" aria-label="종목 검색" /></label>
-    {certs.length > 1 && <div className="cbt-category-chips" aria-label="종목 카테고리">{categories.map((item) => <button className={category === item ? "is-active" : ""} onClick={() => chooseCategory(item)} key={item}>{item}</button>)}</div>}
-    {groups.length ? groups.map((group) => <section className="cbt-cert-group" key={group.name}>{certs.length > 1 && <div className="cbt-section-head"><h2>{group.name}</h2><span>{group.certs.length.toLocaleString()}개</span></div>}<div className="cbt-cert-grid">{group.certs.map((cert) => <Link href={`/cbt/${encodeURIComponent(certSlug(cert))}/${builder ? "#builder" : ""}`} className="cbt-cert-card" key={cert.id}>{certs.length > 1 && <small>{cert.category}</small>}<strong><span><HighlightQuery text={cert.name} query={query} /></span><span className="qualification-arrow" aria-hidden="true">→</span></strong><span>기출 시험지 {(cert.examCount ?? dataset.exams.filter((exam) => belongsToQualification(cert, exam.certId)).length).toLocaleString()}개 · 문제 {(cert.questionCount ?? dataset.questions.filter((question) => belongsToQualification(cert, question.certId)).length).toLocaleString()}문항</span></Link>)}</div></section>) : <EmptyState title="검색 결과가 없습니다." action="검색 초기화" onAction={() => { setQuery(""); chooseCategory("전체"); }} />}
+    <div className="cbt-home-top">
+      <h2 className="cbt-home-title">어떤 시험을 준비하세요?</h2>
+      <p className="cbt-home-sub">{certs.length.toLocaleString()}개 종목 · 기출 {(dataset.totalQuestions ?? dataset.questions.length).toLocaleString()}문항</p>
+      <CbtHomeSearch items={searchItems} onShowAll={(value) => { setQuery(value); chooseCategory("전체"); scrollToList(); }} />
+      {popular.length > 0 && <nav className="cbt-home-popular" aria-label="많이 찾는 종목"><span>많이 찾는 종목</span>{popular.map((entry) => <Link key={entry.id} href={entry.href} prefetch={false}>{entry.name}</Link>)}</nav>}
+    </div>
+    <div ref={listTop} className="cbt-dir-anchor" />
+    {multi && <div className="cbt-browse-head"><h2>종목 둘러보기</h2></div>}
+    {multi && <div ref={chipBar} className="cbt-category-chips is-sticky" aria-label="종목 분류">{["전체", ...categories].map((name) => <button className={category === name ? "is-active" : ""} aria-pressed={category === name} onClick={() => chooseCategory(name, (listTop.current?.getBoundingClientRect().top ?? 0) < 0)} key={name}>{name}<small>{(name === "전체" ? certs.length : certs.filter((cert) => cert.category === name).length).toLocaleString()}</small></button>)}</div>}
+    {word && <div className="cbt-dir-query"><span>‘{query.trim()}’ 검색 결과 <b>{filtered.length.toLocaleString()}개</b></span><button type="button" onClick={() => setQuery("")}>검색 지우기</button></div>}
+    {!preview && !word && multi && category !== "전체" && <div className="cbt-dir-sort" role="group" aria-label="정렬"><button type="button" aria-pressed={sort === "count"} onClick={() => setSort("count")}>문제 많은 순</button><button type="button" aria-pressed={sort === "name"} onClick={() => setSort("name")}>가나다순</button></div>}
+    {groups.length ? groups.map((group) => {
+      if (preview) {
+        const top = topByQuestions(group.certs);
+        return <section className="cbt-dir-section" key={group.name}>
+          <div className="cbt-dir-head"><h2>{group.name}<small>{group.total.toLocaleString()}개<span className="cbt-dir-hint"> 중 문제 많은 순</span></small></h2>{group.total > top.length && <button type="button" className="cbt-dir-more" onClick={() => chooseCategory(group.name, true)}>{group.name} {group.total.toLocaleString()}개 모두 보기<span aria-hidden="true">→</span></button>}</div>
+          <ul className="cbt-dir-list is-preview">{top.map(item)}</ul>
+          {group.total > top.length && <button type="button" className="cbt-dir-more-bottom" onClick={() => chooseCategory(group.name, true)}>{group.name} {group.total.toLocaleString()}개 모두 보기</button>}
+        </section>;
+      }
+      return <section className="cbt-dir-section" key={group.name}>
+        {multi && <div className="cbt-dir-head"><h2>{group.name}<small>{group.certs.length.toLocaleString()}개</small></h2></div>}
+        <ul className="cbt-dir-list">{(word ? sortSearchResults(group.certs, word) : sorted(group.certs)).map(item)}</ul>
+      </section>;
+    }) : <EmptyState title="검색 결과가 없습니다." action="검색 초기화" onAction={() => { setQuery(""); chooseCategory("전체"); }} />}
   </PageShell>;
 }
 

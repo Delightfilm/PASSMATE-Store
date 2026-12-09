@@ -1,0 +1,137 @@
+/*
+ * 문제은행 첫 화면(/cbt/) 종목 목록 (2026-12-09).
+ * 첫 화면은 구글처럼 가운데 큰 검색창, 아래는 분류별 미리보기와 한 줄씩 읽는 종목 목록.
+ * 색·모서리·선은 사이트 토큰만 쓴다. experience.css 뒤에 불러온다.
+ */
+
+.cbt-dir-anchor { scroll-margin-top: 88px; }
+
+/* ============ 첫 화면: 구글 첫 화면처럼 가운데 큰 검색창 ============ */
+.question-bank-page:has(.cbt-home-top) { padding-top: 0; }
+.cbt-home-top { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: clamp(420px, 58vh, 620px); padding: 48px 0 56px; text-align: center; }
+.cbt-home-title { margin: 0; font-size: clamp(30px, 3.4vw, 44px); font-weight: 800; letter-spacing: var(--tracking-h1); line-height: 1.25; word-break: keep-all; }
+.cbt-home-sub { margin: 12px 0 32px; color: var(--muted); font-size: 15px; font-variant-numeric: tabular-nums; }
+.cbt-hsearch { position: relative; width: min(760px, 100%); text-align: left; }
+.cbt-hsearch-field { position: relative; }
+.cbt-hsearch-field input { display: block; box-sizing: border-box; width: 100%; height: 68px; padding: 0 64px 0 62px; border: 1px solid var(--line); border-radius: 999px; background: var(--white); color: var(--ink); font: inherit; font-size: 18px; box-shadow: 0 6px 24px rgba(15, 23, 42, .07); transition: box-shadow 150ms ease, border-color 150ms ease; }
+.cbt-hsearch-field input::placeholder { color: var(--muted); opacity: 1; }
+.cbt-hsearch-field input:hover { box-shadow: 0 8px 28px rgba(15, 23, 42, .1); }
+.cbt-hsearch-field input:focus { outline: none; border-color: var(--blue-line); box-shadow: 0 0 0 4px var(--blue-soft), 0 8px 28px rgba(15, 23, 42, .1); }
+.cbt-hsearch-icon { position: absolute; left: 24px; top: 50%; transform: translateY(-50%); color: var(--blue); pointer-events: none; }
+.cbt-hsearch-clear { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); width: 40px; height: 40px; border: 0; border-radius: 50%; background: none; color: var(--muted); font-size: 26px; line-height: 1; cursor: pointer; }
+.cbt-hsearch-clear:hover { background: var(--soft); color: var(--ink); }
+.cbt-hsearch-popup { position: absolute; z-index: 30; top: calc(100% + 8px); left: 0; right: 0; max-height: min(480px, 60vh); overflow-y: auto; padding: 8px; border: 1px solid var(--line); border-radius: 20px; background: var(--white); box-shadow: 0 16px 40px rgba(15, 23, 42, .12); }
+.cbt-hsearch-popup ul { margin: 0; padding: 0; list-style: none; }
+.cbt-hsearch-popup a, .cbt-hsearch-all { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 50px; padding: 0 16px; border: 0; border-radius: 12px; background: none; color: var(--ink); font: inherit; text-align: left; text-decoration: none; cursor: pointer; }
+.cbt-hsearch-popup strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 16px; font-weight: 600; }
+.cbt-hsearch-popup a span { flex: none; color: var(--muted); font-size: 13px; }
+.cbt-hsearch-popup a:hover, .cbt-hsearch-popup [aria-selected="true"] { background: var(--blue-soft); }
+.cbt-hsearch-all { margin-top: 4px; border-top: 1px solid var(--line); border-radius: 0 0 12px 12px; color: var(--blue); font-size: 15px; font-weight: 700; }
+.cbt-hsearch-popup p { margin: 12px 16px; color: var(--muted); font-size: 15px; }
+.cbt-home-popular { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; max-width: 760px; margin-top: 24px; }
+.cbt-home-popular > span { margin-right: 4px; color: var(--muted); font-size: 13px; font-weight: 700; }
+.cbt-home-popular a { display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--white); color: var(--ink); font-size: 14px; font-weight: 600; transition: border-color 150ms ease, color 150ms ease; }
+.cbt-home-popular a:hover { border-color: var(--blue-line); color: var(--blue); }
+.cbt-home-popular a:focus-visible, .cbt-hsearch-clear:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+/* ============ 종목 둘러보기 ============ */
+.cbt-browse-head { padding-top: 40px; border-top: 1px solid var(--line); }
+.cbt-browse-head h2 { margin: 0 0 16px; font-size: 22px; letter-spacing: var(--tracking-h2); line-height: var(--leading-h2); }
+.cbt-dir-query { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 20px; padding: 12px 16px; border-radius: 12px; background: var(--blue-soft); font-size: 15px; }
+.cbt-dir-query b { color: var(--blue); }
+.cbt-dir-query button { border: 0; background: none; color: var(--blue); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.cbt-dir-sort { display: inline-flex; gap: 2px; margin-top: 20px; padding: 3px; border: 1px solid var(--line); border-radius: 999px; background: var(--white); }
+.cbt-dir-sort button { min-height: 34px; padding: 0 14px; border: 0; border-radius: 999px; background: none; color: var(--muted); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.cbt-dir-sort button[aria-pressed="true"] { background: var(--ink); color: var(--white); }
+
+/* 분류 칩: 종목 수를 작게 붙인다 */
+.cbt-category-chips { margin-bottom: 8px; }
+.cbt-category-chips button { display: inline-flex; align-items: center; gap: 6px; }
+.cbt-category-chips button small { font-size: 12px; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
+.cbt-category-chips button.is-active small { color: inherit; opacity: .72; }
+
+/* 분류 묶음 */
+.cbt-dir-section { margin-top: 44px; }
+.cbt-dir-section:first-of-type { margin-top: 28px; }
+.cbt-dir-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+.cbt-dir-head h2 { display: flex; align-items: baseline; gap: 8px; margin: 0; font-size: 22px; letter-spacing: var(--tracking-h2); line-height: var(--leading-h2); }
+.cbt-dir-head h2 small { color: var(--muted); font-size: 14px; font-weight: 600; letter-spacing: 0; }
+.cbt-dir-more { display: inline-flex; align-items: center; gap: 6px; flex: none; min-height: 40px; padding: 0 4px; border: 0; background: none; color: var(--blue); font: inherit; font-size: 14px; font-weight: 800; cursor: pointer; }
+.cbt-dir-more span { transition: transform 150ms ease; }
+.cbt-dir-more:hover span { transform: translateX(3px); }
+.cbt-dir-more:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; border-radius: 8px; }
+.cbt-dir-note { margin: 2px 0 14px; color: var(--muted); font-size: 13px; line-height: var(--leading-small); }
+.cbt-dir-head + .cbt-dir-list { margin-top: 14px; }
+
+/* 종목 한 줄: 이름 왼쪽, 문항 수 오른쪽 */
+.cbt-dir-list { list-style: none; margin: 0; padding: 0; }
+.cbt-dir-list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 10px; }
+.cbt-dir-item { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding: 0 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--white); transition: border-color 150ms ease, background-color 150ms ease; }
+.cbt-dir-item strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; font-weight: 600; letter-spacing: var(--tracking-title); line-height: var(--leading-title); }
+.cbt-dir-item > span { flex: none; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; line-height: var(--leading-small); }
+.cbt-dir-item:hover { border-color: var(--blue-line); background: var(--blue-soft); }
+.cbt-dir-item:hover strong { color: var(--blue); }
+.cbt-dir-item:active { background: var(--blue-soft); }
+.cbt-dir-item:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) { .cbt-dir-item, .cbt-dir-more span, .cbt-hsearch-field input, .cbt-home-popular a { transition: none; } }
+
+@media (max-width: 1099px) {
+  .cbt-dir-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 859px) {
+  .cbt-dir-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.cbt-dir-more-bottom { display: none; }
+
+/* ============ 휴대폰 (≤559px) ============ */
+@media (max-width: 559px) {
+  /* 첫 화면: 위 여백을 줄이고 검색창을 엄지 닿는 곳에 */
+  .cbt-home-top { min-height: 0; padding: 28px 0 32px; }
+  .cbt-home-title { font-size: 26px; }
+  .cbt-home-sub { margin: 8px 0 20px; font-size: 14px; }
+  .cbt-hsearch-field input { height: 56px; padding: 0 52px 0 48px; font-size: 16px; } /* 16px 미만이면 iOS가 확대한다 */
+  .cbt-hsearch-icon { left: 18px; }
+  .cbt-hsearch-clear { right: 8px; width: 44px; height: 44px; }
+  .cbt-hsearch-popup { max-height: 46vh; border-radius: 16px; }
+  .cbt-hsearch-popup a, .cbt-hsearch-all { min-height: 48px; padding: 0 12px; }
+  .cbt-hsearch-popup strong { font-size: 15px; }
+
+  /* 많이 찾는 종목: 옆으로 숨기지 않고 두 줄로 다 보이게 (6개) */
+  .cbt-home-popular { justify-content: flex-start; gap: 6px; margin-top: 18px; width: 100%; }
+  .cbt-home-popular > span { flex: 0 0 100%; margin: 0 0 2px; text-align: left; font-size: 12px; }
+  .cbt-home-popular a { min-height: 36px; padding: 0 12px; font-size: 13px; }
+  .cbt-home-popular a:nth-of-type(n + 7) { display: none; }
+
+  /* 종목 둘러보기: 분류 칩을 머리말 아래에 붙여 둔다 */
+  .cbt-browse-head { padding-top: 24px; }
+  .cbt-browse-head h2 { margin-bottom: 10px; font-size: 20px; }
+  .cbt-category-chips.is-sticky { position: sticky; top: 57px; z-index: 20; flex-wrap: nowrap; overflow-x: auto; margin: 0 calc(var(--page-gutter, 32px) / -2); padding: 8px calc(var(--page-gutter, 32px) / 2); background: var(--white); box-shadow: 0 1px 0 var(--line); scrollbar-width: none; }
+  .cbt-category-chips::-webkit-scrollbar { display: none; }
+  .cbt-category-chips button { flex: none; min-height: 40px; padding: 0 14px; font-size: 14px; }
+  .cbt-dir-anchor { scroll-margin-top: 57px; }
+
+  /* 분류 묶음 */
+  .cbt-dir-section { margin-top: 28px; }
+  .cbt-dir-section:first-of-type { margin-top: 20px; }
+  .cbt-dir-head h2 { font-size: 19px; }
+  .cbt-dir-hint, .cbt-dir-head .cbt-dir-more { display: none; }
+  .cbt-dir-head + .cbt-dir-list { margin-top: 10px; }
+
+  /* 종목: 한 줄에 하나. 카드 하나 안에 얇은 선으로 나눈 목록 (이름 왼쪽, 문항 수 오른쪽) */
+  .cbt-dir-list { grid-template-columns: 1fr; gap: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 14px; background: var(--white); }
+  .cbt-dir-list li + li { border-top: 1px solid var(--line); }
+  .cbt-dir-list.is-preview li:nth-child(n + 7) { display: none; } /* 분류마다 6개 */
+  .cbt-dir-item { min-height: 52px; padding: 12px 16px; border: 0; border-radius: 0; background: none; }
+  .cbt-dir-item strong { white-space: normal; font-size: 15px; line-height: 1.4; word-break: keep-all; overflow-wrap: anywhere; }
+  .cbt-dir-item > span { font-size: 13px; }
+  .cbt-dir-item:hover { border-color: transparent; }
+
+  /* 분류 끝에 큰 "모두 보기" 버튼 */
+  .cbt-dir-more-bottom { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 46px; margin-top: 8px; border: 1px solid var(--line); border-radius: 12px; background: var(--white); color: var(--blue); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+  .cbt-dir-more-bottom:active { background: var(--blue-soft); }
+
+  .cbt-dir-query { margin-top: 14px; padding: 10px 14px; font-size: 14px; }
+  .cbt-dir-query button { min-height: 40px; }
+  .cbt-dir-sort { margin-top: 14px; }
+}

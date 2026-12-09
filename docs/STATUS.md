@@ -1,6 +1,20 @@
 # PASSMATE Current Status
 
-> Last updated: **2026-12-08**
+> Last updated: **2026-12-09**
+
+### CBT 문제은행 첫 화면 종목 목록 — 2026-12-09 (branch `claude/cbt-index-layout`)
+
+- `/cbt/`: 큰 카드 500개를 정렬 없이 늘어놓던 화면(PC 높이 약 17,650px)을 다시 짰다.
+  위쪽은 구글 첫 화면처럼 가운데 큰 검색창(추천 8개, 방향키·Enter, "결과 모두 보기")과
+  '많이 찾는 종목' 8개(사람이 고른 목록, 방문 통계 아님).
+  아래 '종목 둘러보기'는 분류 순서 기능사 → 기사 → 산업기사 → 기능장 → 공무원 → 기타이고,
+  '전체'에서는 분류마다 문제 많은 종목 12개(휴대폰 6개)와 '모두 보기'를 보인다.
+  분류를 고르면 전체 목록을 '문제 많은 순 / 가나다순'으로 정렬한다.
+- 휴대폰(≤559px): 한 줄에 하나씩(카드 안 얇은 구분선), 분류 칩은 머리말 아래에 고정되고,
+  검색창을 누르면 화면을 위로 올려 키보드에 추천이 가리지 않게 한다.
+- 코드: `lib/cbt-catalog-layout.ts`(분류 순서·미리보기·검색 순위), `components/cbt-home-search.tsx`,
+  `app/cbt-catalog.css`. 검사: `scripts/test-cbt-catalog-layout.mjs`(check:question-bank).
+- 확인: 로컬 1440·390·360px. 실제 휴대폰 기기는 확인하지 않음.
 
 ### Practical tab / M10·M1·M8·M7·M5 expansion — 2026-12-08 (branch `claude/practical-next`, not deployed)
 
