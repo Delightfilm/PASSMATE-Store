@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { CbtMateLogo, PassmateLogo } from "./logo";
+import { CbtIcon } from "./cbt-icons";
 import { AuthNav } from "./auth-nav";
 import { ServiceSwitcher, serviceOf } from "./service-switcher";
 import { STORE_ENABLED } from "@/lib/store-availability";
@@ -23,6 +24,14 @@ export function SiteHeader({ showOnExam = false }: { showOnExam?: boolean } = {}
     { href: "/cbt/wrong-notes/", label: "오답노트", active: pathname.startsWith("/cbt/wrong-notes") },
     { href: "/cbt/bookmarks/", label: "북마크", active: pathname.startsWith("/cbt/bookmarks") },
     { href: "/cbt/history/", label: "내 기록", active: pathname.startsWith("/cbt/history") },
+  ];
+
+  // 휴대폰 아래 메뉴: 학습 홈(내 학습·오답·북마크) · 문제은행(종목 찾기) · 내 기록
+  const resultPath = /^\/cbt\/[^/]+\/exam\//.test(pathname);
+  const mobileLinks = [
+    { href: "/cbt/", label: "학습 홈", icon: "home" as const, active: pathname === "/cbt" || pathname === "/cbt/" || /^\/cbt\/(wrong-notes|bookmarks)/.test(pathname) },
+    { href: "/cbt/#browse", label: "문제은행", icon: "book" as const, active: detailPath },
+    { href: "/cbt/history/", label: "내 기록", icon: "history" as const, active: pathname.startsWith("/cbt/history") || resultPath },
   ];
 
   const practicalLinks = [
@@ -50,7 +59,7 @@ export function SiteHeader({ showOnExam = false }: { showOnExam?: boolean } = {}
         <div className="header-actions"><ServiceSwitcher /><AuthNav service={cbt ? "cbt" : "passmate"} /></div>
       </div>
       {cbt && !practical && <nav className="mobile-cbt-nav" aria-label="CBT 모바일 주요 메뉴">
-        {cbtLinks.map((item) => <Link href={item.href} aria-current={item.active ? "page" : undefined} key={item.href}>{item.label}</Link>)}
+        {mobileLinks.map((item) => <Link href={item.href} aria-current={item.active ? "page" : undefined} key={item.label}><CbtIcon name={item.icon} size={20} stroke={1.8} />{item.label}</Link>)}
       </nav>}
     </header>{store && <div className="store-mobile-switcher"><div className="container"><ServiceSwitcher /></div></div>}</>
   );
