@@ -18,9 +18,9 @@ function label(guide: PracticalGuide): string {
 }
 
 const GROUPS: { id: string; title: string; desc: string; match: (g: PracticalGuide) => boolean }[] = [
-  { id: "screen", title: "화면으로 연습", desc: "코스운전·결선·측정·프로그램 작업을 화면에서 해 보고 채점받아요.", match: (g) => ["forklift-course", "electric-wiring", "precision-measure", "tool-practice"].includes(g.simulator ?? "") },
-  { id: "written", title: "필답형·답안 연습", desc: "출제기준 범위의 연습 문제를 풀고 바로 채점해요.", match: (g) => ["written-answer", "stage-practice", "bake-process", "drawing-read"].includes(g.simulator ?? "") },
-  { id: "handwork", title: "작업형 점검표", desc: "준비물·작업 흐름·실격 기준을 점검하고, 정해진 절차의 순서와 과제 시간을 연습해요.", match: (g) => g.simulator === "handwork-checklist" },
+  { id: "screen", title: "화면으로 연습", desc: "", match: (g) => ["forklift-course", "electric-wiring", "precision-measure", "tool-practice"].includes(g.simulator ?? "") },
+  { id: "written", title: "필답형·답안 연습", desc: "", match: (g) => ["written-answer", "stage-practice", "bake-process", "drawing-read"].includes(g.simulator ?? "") },
+  { id: "handwork", title: "작업형 점검표", desc: "", match: (g) => g.simulator === "handwork-checklist" },
 ];
 
 export function practicalHubGroups(): PracticalHubGroup[] {

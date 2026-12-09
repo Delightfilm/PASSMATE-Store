@@ -30,7 +30,7 @@ export function OrderDrill({ drills }: { drills: Drill[] }) {
     {drills.length > 1 && <div className="cbt-chip-list" role="group" aria-label="연습할 절차">
       {drills.map((d, i) => <button type="button" key={d.title} className={i === index ? "is-active" : ""} aria-pressed={i === index} onClick={() => setIndex(i)}>{d.title}</button>)}
     </div>}
-    <p className="hw-drill__lead"><b>{drill.title}</b> — 첫 단계부터 차례로 누르세요. 잘못 놓은 것은 다시 누르면 빠집니다.</p>
+    <p className="hw-drill__lead"><b>{drill.title}</b></p>
     <ol className="hw-drill__answer" aria-label="내가 놓은 순서">
       {picked.map((step, i) => <li key={step} className={checked ? (step === i ? "is-good" : "is-bad") : ""}>
         <button type="button" onClick={() => unpick(step)} disabled={checked}><span className="hw-drill__no">{i + 1}</span>{drill.steps[step]}</button>

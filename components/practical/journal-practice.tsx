@@ -106,9 +106,8 @@ export function JournalPractice({ slug, backHref, grade }: { slug: string; backH
       ))}
     </nav>
     <p className="wsim-disclaimer">
-      거래를 읽고 차변·대변 계정과목과 금액을 입력한 뒤 채점하세요. 거래와 금액은 매번 새로 나와요. 실제 시험은 KcLep 일반전표입력 화면에 입력하고, 거래처·적요도 함께 확인해요.
-      {grade === "1급" ? " 부가가치세 분야는 매입매출전표의 하단 분개만 연습해요." : " 부가가치세는 고려하지 않는 거래예요."}
-      {total ? ` 누적 ${total.correct}/${total.tried} · 최고 연속 ${total.best}` : ""}
+      {grade === "1급" ? "부가가치세: 매입매출전표 하단 분개만" : "부가가치세 제외"}
+      {total ? ` · 누적 ${total.correct}/${total.tried} · 최고 연속 ${total.best}` : ""}
     </p>
 
     {question && <section className={`wsim-item lsim-card jsim-card${graded ? (result.correct ? " is-good" : " is-bad") : ""}`} aria-labelledby="jsim-deal">

@@ -16,8 +16,7 @@ export default function PracticalHome() {
   return <section className="learning-home practical-hub" aria-labelledby="practical-home-title">
     <div className="container learning-home-container">
       <div className="learning-hero">
-        <h1 id="practical-home-title">실기 시험,<br />화면으로 먼저 연습하기.</h1>
-        <p className="learning-home-description">{count}개 종목의 실기 안내와 연습을 Q-Net 공식 자료 기준으로 정리했어요.</p>
+        <h1 id="practical-home-title">실기 연습</h1>
       </div>
       <PracticalHub groups={groups} />
     </div>

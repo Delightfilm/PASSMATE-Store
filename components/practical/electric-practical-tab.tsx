@@ -34,24 +34,24 @@ export function ElectricPracticalTab({ guide }: { guide: PracticalGuide }) {
   const infoSource = guide.sources.find((source) => source.id === "qnet-info");
   const titleOf = (id: string) => ELECTRIC_TASKS.find((task) => task.id === id)?.title ?? id;
   const options: PracticeOption[] = [
-    { id: "practice", group: "모드", label: "연습", title: "제어판 결선 연습", desc: `제도 → 제어판 결선 → 회로시험기 점검 → 제출 순서로 진행합니다. 작품 실격 기준 ${ELECTRIC_RULES.length}가지 중 ${AUTO.size}가지를 자동 판정합니다.`, start: { href: electricWiringHref(guide.slug, { mode: "practice" }), label: "연습 시작" } },
-    { id: "exam", group: "모드", label: "실전", title: "실전 모드", desc: "전원 없이 회로시험기로만 점검하고 제출합니다. 큰 화면(PC)에서 쓰기 좋습니다.", start: { href: electricWiringHref(guide.slug, { mode: "exam" }), label: "실전 시작" } },
-    ...ELECTRIC_TASKS.map((task) => ({ id: `task-${task.id}`, group: "과제", label: `${task.level} ${task.title}`, title: task.title, desc: `${task.level} 과제를 연습 모드로 엽니다.`, start: { href: electricWiringHref(guide.slug, { task: task.id, mode: "practice" }), label: "연습 시작" } })),
+    { id: "practice", group: "모드", label: "연습", title: "제어판 결선 연습", desc: `제도 → 결선 → 점검 → 제출 · 실격 기준 ${ELECTRIC_RULES.length}가지 중 ${AUTO.size}가지 자동 판정`, start: { href: electricWiringHref(guide.slug, { mode: "practice" }), label: "연습 시작" } },
+    { id: "exam", group: "모드", label: "실전", title: "실전 모드", desc: "회로시험기로만 점검 후 제출", start: { href: electricWiringHref(guide.slug, { mode: "exam" }), label: "실전 시작" } },
+    ...ELECTRIC_TASKS.map((task) => ({ id: `task-${task.id}`, group: "과제", label: `${task.level} ${task.title}`, title: task.title, desc: "", start: { href: electricWiringHref(guide.slug, { task: task.id, mode: "practice" }), label: "연습 시작" } })),
   ];
 
   return <div className="ptab">
-    <PracticeChooser options={options} desc="시퀀스도를 보고 제어판 단자를 직접 잇습니다."
+    <PracticeChooser options={options}
       aside={<RecentRuns items={runs.map((run) => ({ key: run.at, label: <>{run.mode === "exam" ? "실전" : "연습"} {titleOf(run.task)} <b className={run.pass ? "is-good" : "is-bad"}>{run.pass ? "실격 없음" : `실격 ${run.fails.length}`}</b></> }))} />} />
 
     <InfoCard no="02" title="실기 시험 안내" desc={`${guide.examType} · ${guide.taskName}`}>
       <ExamFacts facts={guide.facts} />
     </InfoCard>
 
-    <InfoCard no="03" title="시험 진행 순서" desc="합격자·응시자 후기 10건에서 공통으로 나온 순서입니다. 공식 안내가 아니라 경험담이라 시험장마다 다를 수 있습니다.">
+    <InfoCard no="03" title="시험 진행 순서" desc="응시자 후기 10건 공통 · 비공식">
       <ol className="ptab-timeline">{EXAM_RUN.map((item) => <li key={item.title}><b>{item.title}</b>{item.time && <small>{item.time}</small>}<span>{item.text}</span></li>)}</ol>
     </InfoCard>
 
-    <InfoCard no="04" title="작업 규칙" desc="공개문제 유의사항의 작업 방법입니다. 4시간 30분 안에 배관과 제어판 배선을 모두 끝내야 합니다.">
+    <InfoCard no="04" title="작업 규칙">
       <div className="ptab-groups">{guide.steps.map((step) => <div key={step.title}><h3>{step.title}</h3><PlainList items={step.actions} /></div>)}</div>
     </InfoCard>
 
@@ -59,7 +59,7 @@ export function ElectricPracticalTab({ guide }: { guide: PracticalGuide }) {
       <dl className="ptab-numbers">{guide.numbers.map((item) => <div key={item.value + item.meaning}><dt>{item.value}</dt><dd>{item.meaning}</dd></div>)}</dl>
     </InfoCard>
 
-    <InfoCard no="06" title="실격 기준" desc="시간 안에 낸 작품이라도 하나라도 해당하면 채점하지 않습니다. 파란 항목은 결선 연습에서 자동 판정합니다.">
+    <InfoCard no="06" title="실격 기준" desc="파란 항목: 결선 연습에서 자동 판정">
       <div className="ptab-groups">{guide.disqualifications.map((group) => <div key={group.id}><h3>{group.title}</h3>
         <ul className="ptab-list">{group.rules.map((rule) => <li key={rule.id} className={AUTO.has(rule.id) ? "is-auto" : ""}>{rule.text}</li>)}</ul>
       </div>)}</div>
@@ -69,10 +69,10 @@ export function ElectricPracticalTab({ guide }: { guide: PracticalGuide }) {
       <PlainList items={guide.examDay} />
     </InfoCard>
 
-    <InfoCard no="08" title="후기에서 자주 나온 탈락 이유" desc="응시자 경험담입니다. 실격 기준은 공개문제를 따릅니다.">
+    <InfoCard no="08" title="후기에서 자주 나온 탈락 이유" desc="비공식">
       <PlainList items={REVIEW_FAILS} />
     </InfoCard>
 
-    <SourceLine sources={[openSource, infoSource]} checkedAt={practicalGuideCheckedAt} note="결선 연습 회로는 PASSMATE가 시험과 같은 기구·규칙으로 만든 연습용입니다. 공개문제 원문과 도면의 저작권은 한국산업인력공단에 있습니다" />
+    <SourceLine sources={[openSource, infoSource]} checkedAt={practicalGuideCheckedAt} note="공개문제 원문과 도면의 저작권은 한국산업인력공단에 있습니다" />
   </div>;
 }

@@ -212,7 +212,7 @@ export function CncPractice({ slug, backHref, machine }: { slug: string; backHre
       <div className="wsim-status" aria-live="polite"><span>푼 과제 {solved}/{tasks.length}</span></div>
     </header>
 
-    <p className="wsim-disclaimer">{info.note}. 코드 뜻은 원고가 예로 든 LinuxCNC 문서 기준이라 시험장 제어기의 코드표와 함께 확인해요. 도면은 연습용으로 새로 그렸어요.</p>
+    <p className="wsim-disclaimer">{info.note}. 코드 뜻은 LinuxCNC 문서 기준</p>
 
     <nav className="ptab-segments csim-filter" aria-label="과제 종류">
       {FILTERS.map((f) => <button key={f} type="button" className={filter === f ? "is-on" : ""} aria-pressed={filter === f} onClick={() => setFilter(f)}>{filterLabel(f)}</button>)}

@@ -59,10 +59,10 @@ export function ListenPractice({ slug, backHref, initialKind }: { slug: string; 
 
     <nav className="ptab-segments lsim-kinds" aria-label="문제 종류">{LISTEN_KINDS.map((k) => <Link key={k.kind} href={listenPracticeHref(slug, k.kind)} prefetch={false} className={k.kind === kind ? "is-on" : ""} aria-current={k.kind === kind ? "page" : undefined}>{k.label}</Link>)}</nav>
     <div className="wsim-audiohead">
-      <p>브라우저가 만든 합성음이에요. 헤드폰을 쓰고 <b>음량을 낮게 시작</b>하세요. 실제 시험은 녹음 음원을 스피커로 틀어 줘요.</p>
+      <p>헤드폰 <b>음량을 낮게 시작</b></p>
       <label>음량 <input type="range" min={0.1} max={1} step={0.05} defaultValue={0.7} onChange={(e) => setVolume(Number(e.target.value))} /></label>
     </div>
-    <p className="wsim-disclaimer">{info.detail}. 문제는 매번 새로 나와요.{total ? ` 누적 ${total.correct}/${total.tried} · 최고 연속 ${total.best}` : ""}</p>
+    <p className="wsim-disclaimer">{info.detail}{total ? ` · 누적 ${total.correct}/${total.tried} · 최고 연속 ${total.best}` : ""}</p>
 
     {question && <section className="wsim-item lsim-card" aria-live="polite">
       <p className="wsim-prompt">{question.prompt}</p>
@@ -77,7 +77,7 @@ export function ListenPractice({ slug, backHref, initialKind }: { slug: string; 
         <b className={picked === question.answer ? "lsim-ok" : "lsim-no"}>{picked === question.answer ? "정답이에요" : `정답은 ${answerOption?.label}`}</b>
         <p>{question.explain}</p>
         {picked !== question.answer && pickedOption?.note && <p>고른 {pickedOption.label}: {pickedOption.note}</p>}
-        <p className="lsim-hint">소리를 다시 들으며 차이를 확인해 보세요.</p>
+        
       </div>}
       <div className="lsim-actions">
         <button type="button" className="button button-primary" onClick={() => { stopAudio(); setRound((r) => r + 1); }}>{picked ? "다음 문제" : "건너뛰기"}</button>

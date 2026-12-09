@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
-export const CBT_RIGHTS_NOTICE = "허락 없는 복제·배포는 금지됩니다. 문제와 해설은 개인 학습용으로 이용해 주세요.";
+export const CBT_RIGHTS_NOTICE = "무단 복제·배포 금지";
 
 export function toggleAnswerSelection(answers: Record<string, number>, questionId: string, choice: number) {
   const next = { ...answers };
@@ -79,7 +79,7 @@ export function MockExamGuide({ name, onStart }: { name: string; onStart: () => 
     <div className="cbt-guide-content" aria-live="polite"><span className="eyebrow">{step + 1}/4</span><h3>{titles[step]}</h3>
       {step === 0 && <><p>표시 이름을 확인해 주세요.</p><div className="cbt-guide-identity"><span>수험자</span><strong>{name}</strong></div><p>응시 번호는 시험을 시작한 뒤 화면 상단에 표시됩니다.</p></>}
       {step === 1 && <ul><li>시험 시작을 확정하면 제한시간이 흐릅니다.</li><li>선택한 답안은 자동으로 저장됩니다.</li><li>제출 전에 미응답 문항과 다시 볼 문항을 점검할 수 있습니다.</li></ul>}
-      {step === 2 && <><p className="cbt-guide-notice">{CBT_RIGHTS_NOTICE}</p><ul><li>개인 학습용 연습 화면입니다.</li><li>시간이 종료되면 답안을 수정할 수 없으며, 결과 저장은 확인 후 진행됩니다.</li></ul></>}
+      {step === 2 && <><p className="cbt-guide-notice">{CBT_RIGHTS_NOTICE}</p><ul><li>시간이 종료되면 답안을 수정할 수 없으며, 결과 저장은 확인 후 진행됩니다.</li></ul></>}
       {step === 3 && <><div className="cbt-guide-sample" aria-label="화면 사용법 예시"><div><b>1</b> 남은 시간 · 보기 설정 · 제출</div><section><b>2</b> 문제 카드와 보기 선택</section><aside><b>3</b> 답안지 · 번호 이동과 답 선택</aside><footer><b>4</b> 이전 · 다음</footer></div><p>문제 카드와 답안지 양쪽에서 답을 선택할 수 있습니다. 모바일에서는 답안지를 하단 시트로 엽니다.</p></>}
     </div>
     <div className="cbt-guide-actions"><button type="button" className="button button-ghost" onClick={onStart}>건너뛰고 시험 시작</button><div><button type="button" className="button button-secondary" disabled={step === 0} onClick={() => setStep(step - 1)}>이전</button><button type="button" className="button button-primary" onClick={() => step === 3 ? onStart() : setStep(step + 1)}>{step === 3 ? "시험 시작" : "다음"}</button></div></div>

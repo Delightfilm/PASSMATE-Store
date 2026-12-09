@@ -132,9 +132,9 @@ export function WrittenPractice({ set, backHref, initialMode, part, area, retryW
   const eyebrow = label ?? (multi ? (mode === "exam" ? "실전 세트" : "실기 연습") : single ? `${single.name} 연습` : "필답형 답안 연습");
   const disclaimer = mode === "exam"
     ? multi
-      ? ` 실제 시험 순서대로 ${stages.map((s) => `${s.name} ${clock(s.seconds)}`).join(" → ")}로 진행해요. 부분마다 제출하면 다음 부분으로 넘어가요.`
-      : set.drill ? ` 제한 시간 ${clock(set.timeLimitSeconds)} 안에 모두 풀고 제출하세요. 실제 시험은 직접 만드는 작업형이에요.` : ` 실제 시험 시간 ${clock(set.timeLimitSeconds)} 안에 모두 풀고 제출하세요.`
-    : " 문항마다 답을 쓰고 채점하기를 누르세요.";
+      ? ` · ${stages.map((s) => `${s.name} ${clock(s.seconds)}`).join(" → ")}`
+      : ` · 제한 시간 ${clock(set.timeLimitSeconds)}`
+    : "";
 
   return <div className="wsim">
     <header className="esim-bar wsim-bar">
@@ -154,10 +154,10 @@ export function WrittenPractice({ set, backHref, initialMode, part, area, retryW
     </header>
 
     {mode === "exam" && multi && !finished && <ol className="wsim-stages" aria-label="실전 진행">{stages.map((s, i) => <li key={s.id} className={i === stage ? "is-current" : i < stage ? "is-done" : ""}><b>{i < stage ? "✓" : i + 1}</b> {s.name} <small>{clock(s.seconds)}{s.points ? ` · ${s.points}점` : ""}</small></li>)}</ol>}
-    <p className="wsim-disclaimer">PASSMATE가 출제기준 범위에서 새로 만든 연습 문제예요. 실제 시험의 문항 수·배점·채점과 다를 수 있어요.{disclaimer}</p>
+    <p className="wsim-disclaimer">PASSMATE 자체 제작 연습 문제{disclaimer}</p>
     {notice && <p className="wsim-notice">{notice}</p>}
     {hasAudio && <div className="wsim-audiohead">
-      <p>소리 문항은 브라우저가 만든 합성음이에요. 헤드폰을 쓰고 <b>음량을 낮게 시작</b>하세요.{mode === "exam" ? ` 실전에서는 소리마다 ${EXAM_PLAYS}번까지 들을 수 있어요.` : ""}</p>
+      <p>헤드폰 <b>음량을 낮게 시작</b>{mode === "exam" ? ` · 소리마다 ${EXAM_PLAYS}번까지` : ""}</p>
       <label>음량 <input type="range" min={0.1} max={1} step={0.05} defaultValue={0.7} onChange={(e) => setVolume(Number(e.target.value))} /></label>
     </div>}
 

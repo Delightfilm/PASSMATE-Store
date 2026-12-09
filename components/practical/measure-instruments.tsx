@@ -129,7 +129,7 @@ export function DialGauge({ reading, reveal }: { reading: number; reveal: boolea
 }
 
 export function InstrumentView({ view, reveal, zoom }: { view: MeasureView; reveal: boolean; zoom: number }) {
-  if (view.type === "vernier") return <><div className="msim-scroll"><VernierScale reading={view.reading} least={view.least} zoom={zoom} reveal={reveal} /></div><p className="msim-cap">위: 주척 (숫자는 cm, 작은 눈금 1 mm) · 아래: 부척. 확대해서 주척과 똑바로 이어지는 부척 눈금을 찾으세요</p></>;
+  if (view.type === "vernier") return <><div className="msim-scroll"><VernierScale reading={view.reading} least={view.least} zoom={zoom} reveal={reveal} /></div><p className="msim-cap">위: 주척 (숫자는 cm, 작은 눈금 1 mm) · 아래: 부척</p></>;
   if (view.type === "micrometer") return <MicrometerScale reading={view.reading} least={view.least} reveal={reveal} />;
   return <div className="msim-dialwrap"><DialGauge reading={view.reading} reveal={reveal} /></div>;
 }
