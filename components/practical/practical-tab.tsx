@@ -2,6 +2,7 @@
 
 import { findPracticalGuide, practicalGuideCheckedAt, practicalSimulatorHref, type PracticalGuide } from "@/lib/practical-guides";
 import { NOT_SIMULATED, PHASE_STEPS, SEGMENTS } from "@/lib/practical/forklift-sim";
+import { PracticalPcOnly } from "./pc-only";
 import { ElectricPracticalTab } from "./electric-practical-tab";
 import { WrittenPracticalTab } from "./written-practical-tab";
 import { MeasurePracticalTab } from "./measure-practical-tab";
@@ -20,7 +21,7 @@ const STEP_TITLES = Array.from(new Map(PHASE_STEPS.filter((p) => p.phase !== "do
 /** CBT 종목 페이지가 실기 탭을 열 때 불러오는 입구: 종목 이름으로 안내를 찾는다 (안내 자료가 첫 화면 번들에 들어가지 않게) */
 export function PracticalTabBySlug({ slug }: { slug: string }) {
   const guide = findPracticalGuide(slug);
-  return guide ? <PracticalTab guide={guide} /> : null;
+  return guide ? <PracticalPcOnly backHref={`/cbt/${encodeURIComponent(guide.slug)}/`} backLabel="필기 문제 풀기"><PracticalTab guide={guide} /></PracticalPcOnly> : null;
 }
 
 export function PracticalTab({ guide }: { guide: PracticalGuide }) {
