@@ -496,3 +496,11 @@ body:has(.cbt-settings-backdrop, .cbt-answer-backdrop) .cbt-toast { display: non
 .bk-review .result-number span { display: grid; place-items: center; height: 14px; }
 /* 결과 상세: 메모는 해설 상자 밖에 */
 .bk-review .result-detail > .cbt-question-memo { margin-top: 12px; }
+
+/* 비회원 기록 안내 */
+.cbt-guest-note { display: flex; align-items: center; justify-content: space-between; gap: 12px 20px; margin: 0 0 20px; padding: 14px 18px; border-radius: 12px; background: #eef3ff; color: #252d38; font-size: 14px; line-height: 1.55; }
+.cbt-guest-note p { margin: 0; }
+.cbt-guest-note b { color: #1f56e0; font-weight: 700; }
+.cbt-guest-note a { flex: none; display: inline-flex; align-items: center; min-height: 38px; padding: 0 16px; border-radius: 10px; background: #fff; box-shadow: inset 0 0 0 1px #c9d8fb; color: #1f56e0; font-size: 14px; font-weight: 700; text-decoration: none; }
+.cbt-guest-note a:hover { background: #f6f9ff; }
+@media (max-width: 767px) { .cbt-guest-note { align-items: flex-start; flex-direction: column; padding: 14px 16px; font-size: 13.5px; } }

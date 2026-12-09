@@ -650,7 +650,8 @@ function LearningScreen({ mode, dataset, store, saveStore, user, authReady }: { 
   const [deletingQuestionId, setDeletingQuestionId] = useState<string | null>(null);
   const title = mode === "wrong-notes" ? "오답노트" : mode === "bookmarks" ? "북마크" : "내 기록";
   if (!authReady) return <RecordsSkeleton />;
-  if (!user) return <PageShell><div className="question-bank-hero"><div><h1>{title}</h1></div></div><EmptyState title="로그인이 필요한 화면입니다." href={`/account/login/?next=${encodeURIComponent(`/cbt/${mode}/`)}`} action="로그인" /></PageShell>;
+  // 비회원 기록은 이 브라우저(localStorage)에만 있다. 서버로 보내거나 기기를 식별하지 않고 그대로 보여 준다.
+  const guestNote = user ? null : <div className="cbt-guest-note" role="note"><p>이 기록은 <b>이 브라우저에만</b> 저장돼요. 로그인하면 다른 기기에서도 이어서 볼 수 있어요</p><Link href={`/account/login/?next=${encodeURIComponent(`/cbt/${mode}/`)}`}>로그인</Link></div>;
 
   const cutoff = period === "all" ? 0 : Date.now() - Number(period) * 86400000;
   const filterQuestion = (question: Question) => (certId === "all" || question.certId === certId) && (subjectId === "all" || question.subjectId === subjectId);
@@ -685,6 +686,7 @@ function LearningScreen({ mode, dataset, store, saveStore, user, authReady }: { 
 
   return <PageShell>
     <div className="question-bank-hero"><div><h1>{title}</h1></div></div>
+    {guestNote}
     {(mode !== "bookmarks" || hasBookmarks) && <div className="cbt-learning-filters" aria-label="학습 필터">
       <select aria-label="종목 필터" value={certId} onChange={(event) => { setCertId(event.target.value); setSubjectId("all"); resetPage(); }}><option value="all">전체 종목</option>{dataset.certs.map((cert) => <option value={cert.id} key={cert.id}>{cert.name}</option>)}</select>
       {mode !== "history" && <select aria-label="단원 필터" value={subjectId} onChange={(event) => { setSubjectId(event.target.value); resetPage(); }}><option value="all">전체 단원</option>{dataset.subjects.filter((subject) => certId === "all" || subject.certId === certId).map((subject) => <option value={subject.id} key={subject.id}>{subject.name}</option>)}</select>}
