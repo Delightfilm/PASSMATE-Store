@@ -19,6 +19,7 @@ const paths = {
   book: <><path d="M4 5.5C6.5 4.5 9.5 4.5 12 6c2.5-1.5 5.5-1.5 8-.5V19c-2.5-1-5.5-1-8 .5-2.5-1.5-5.5-1.5-8-.5z" /><path d="M12 6v13.5" /></>,
   history: <><circle cx="12" cy="12" r="8" /><path d="M12 7.5V12l3 2" /></>,
   menu: <><circle cx="12" cy="5.5" r=".6" /><circle cx="12" cy="12" r=".6" /><circle cx="12" cy="18.5" r=".6" /></>,
+  bars: <><path d="M4 7h16" /><path d="M4 12h16" /><path d="M4 17h16" /></>,
 } as const;
 
 export type CbtIconName = keyof typeof paths;
