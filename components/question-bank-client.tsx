@@ -20,6 +20,7 @@ import { QuestionMemo, QuestionResponseStats } from "@/components/cbt-question-r
 import { recordQuestionResponses } from "@/lib/cbt-question-stats";
 import { recordInstantReview, saveQuestionMemo } from "@/lib/cbt-review-state";
 import { QuestionBankLoading } from "@/components/question-bank-loading";
+import { CatalogSkeleton, ExamSkeleton, PracticalSkeleton, RecordsSkeleton, SubjectSkeleton } from "@/components/skeleton";
 import type { LoadOptions, LoadProgress } from "@/lib/question-bank-download";
 import { HighlightQuery } from "@/components/highlight-query";
 import { trackAnalyticsEvent, recordLearningTransition, flushLearningEvents } from "@/lib/analytics";
@@ -30,7 +31,7 @@ import dynamic from "next/dynamic";
 import { PRACTICAL_SLUGS } from "@/lib/practical-slugs";
 
 // 실기 탭과 안내 자료는 탭을 열 때만 불러온다 (92종목 안내가 모든 종목 페이지의 첫 화면에 실리지 않게)
-const PracticalTabBySlug = dynamic(() => import("@/components/practical/practical-tab").then((mod) => mod.PracticalTabBySlug), { loading: () => <p className="ptab-loading">실기 안내를 불러오는 중이에요</p> });
+const PracticalTabBySlug = dynamic(() => import("@/components/practical/practical-tab").then((mod) => mod.PracticalTabBySlug), { loading: () => <PracticalSkeleton /> });
 import {
   certCategory, certSlug, EMPTY_STORE, findCert, hangulInitials, STORE_KEY,
   loadPublishedDataset, makeId, mergeAccountStore, readLocalStore, submitIssueReport, syncAccountStore, writeLocalStore,
@@ -133,8 +134,8 @@ export function QuestionBankClient({ mode = "home", certParam = "", attemptId = 
   }, [user, dataset, persistStore]);
   const withStorageNotice = (content: React.ReactNode) => <>{storageError && <div className="container" role="alert"><p>{storageError}</p></div>}{content}</>;
 
-  if (!hydrated) return <CbtSkeleton />;
-  if (dataState === "loading") return <PageShell><QuestionBankLoading key={loadSequence} displayName={loadingDisplayName(loadingProfile?.id === user?.id ? loadingProfile?.name : undefined, user?.user_metadata)} onCancel={cancelDataset} onRetry={retryDataset} progress={loadProgress} /></PageShell>;
+  if (!hydrated) return <ModeSkeleton mode={mode} />;
+  if (dataState === "loading") return <><div className="container sk-status"><QuestionBankLoading key={loadSequence} displayName={loadingDisplayName(loadingProfile?.id === user?.id ? loadingProfile?.name : undefined, user?.user_metadata)} onCancel={cancelDataset} onRetry={retryDataset} progress={loadProgress} /></div><ModeSkeleton mode={mode} /></>;
   if (dataState === "cancelled") return <PageShell><div className="cbt-load-error" role="status"><h1>데이터 불러오기를 취소했습니다.</h1><p>다시 시도하면 문제 데이터를 불러옵니다.</p><button type="button" className="button button-primary" onClick={retryDataset}>다시 시도</button></div></PageShell>;
   if (dataState === "error" || !dataset) return <PageShell><div className="cbt-load-error" role="alert"><h1>문제 데이터를 불러오지 못했습니다.</h1><p>잠시 후 다시 시도해 주세요. 문제가 계속되면 관리자에게 알려 주세요.</p><button type="button" className="button button-primary" onClick={retryDataset}>다시 시도</button></div></PageShell>;
   if (mode === "home") return withStorageNotice(<CbtHome dataset={dataset} />);
@@ -173,7 +174,7 @@ function writeTabState(value: TabValue | "exams") {
 }
 
 function PageShell({ children }: { children: React.ReactNode }) { return <section className="question-bank-page"><div className="container question-bank-container">{children}</div></section>; }
-function CbtSkeleton() { return <section className="question-bank-page"><div className="container question-bank-skeleton" aria-label="불러오는 중"><span /><strong /><i /><div><span /><span /></div></div></section>; }
+function ModeSkeleton({ mode }: { mode: Mode }) { return mode === "cert" ? <SubjectSkeleton /> : mode === "exam" ? <ExamSkeleton /> : mode === "home" ? <CatalogSkeleton /> : <RecordsSkeleton />; }
 
 function CbtHome({ dataset }: { dataset: Dataset }) {
   const [query, setQuery] = useState(""); const [category, setCategory] = useState("전체"); const [builder, setBuilder] = useState(false);
@@ -468,7 +469,7 @@ function LearningScreen({ mode, dataset, store, saveStore, user, authReady }: { 
   const [explanationQuestion, setExplanationQuestion] = useState<Question | null>(null);
   const [deletingQuestionId, setDeletingQuestionId] = useState<string | null>(null);
   const title = mode === "wrong-notes" ? "오답노트" : mode === "bookmarks" ? "북마크" : "내 기록";
-  if (!authReady) return <CbtSkeleton />;
+  if (!authReady) return <RecordsSkeleton />;
   if (!user) return <PageShell><div className="question-bank-hero"><div><h1>{title}</h1></div></div><EmptyState title="로그인이 필요한 화면입니다." href={`/account/login/?next=${encodeURIComponent(`/cbt/${mode}/`)}`} action="로그인" /></PageShell>;
 
   const cutoff = period === "all" ? 0 : Date.now() - Number(period) * 86400000;
@@ -503,7 +504,7 @@ function LearningScreen({ mode, dataset, store, saveStore, user, authReady }: { 
   }
 
   return <PageShell>
-    <div className="question-bank-hero"><div><span className="eyebrow">내 학습</span><h1>{title}</h1><p>{mode === "history" ? "응시 흐름과 약점 단원을 한눈에 확인하세요." : mode === "wrong-notes" ? "틀린 문제를 모아 다시 풀고 메모로 복습하세요." : "저장한 문제를 모아 다시 학습하세요."}</p></div></div>
+    <div className="question-bank-hero"><div><h1>{title}</h1></div></div>
     {(mode !== "bookmarks" || hasBookmarks) && <div className="cbt-learning-filters" aria-label="학습 필터">
       <select aria-label="종목 필터" value={certId} onChange={(event) => { setCertId(event.target.value); setSubjectId("all"); resetPage(); }}><option value="all">전체 종목</option>{dataset.certs.map((cert) => <option value={cert.id} key={cert.id}>{cert.name}</option>)}</select>
       {mode !== "history" && <select aria-label="단원 필터" value={subjectId} onChange={(event) => { setSubjectId(event.target.value); resetPage(); }}><option value="all">전체 단원</option>{dataset.subjects.filter((subject) => certId === "all" || subject.certId === certId).map((subject) => <option value={subject.id} key={subject.id}>{subject.name}</option>)}</select>}
