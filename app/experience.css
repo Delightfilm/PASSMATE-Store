@@ -88,3 +88,19 @@
   .sk-bone { animation: none; }
   .sk-root, .sk-status [data-question-bank-loading] { transition: none; animation: none; }
 }
+
+/* ============ 3. 시험 화면 사용성 ============ */
+/* 응답·미응답·북마크: 눌러서 답안지를 그 문항만 보기 */
+.cbt-summary-chip { min-height: 32px; padding: 4px 12px; border: 1px solid var(--line); border-radius: var(--radius-pill); background: var(--white); color: var(--muted); font: inherit; font-weight: 750; cursor: pointer; }
+.cbt-summary-chip.is-total { border-color: transparent; background: transparent; padding-left: 0; color: var(--ink); }
+.cbt-summary-chip:hover { border-color: var(--blue-line); color: var(--blue-dark); }
+.cbt-summary-chip[aria-pressed=true]:not(.is-total) { border-color: var(--blue); background: var(--blue-soft); color: var(--blue-dark); }
+.cbt-summary-chip:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.cbt-answer-filter { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 10px; padding: 8px 12px; border-radius: 10px; background: var(--blue-soft); color: var(--blue-dark); font-size: 13px; font-weight: 700; }
+.cbt-answer-filter button { border: 0; background: none; color: var(--blue); font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.cbt-answer-empty { margin: 16px 0; color: var(--muted); font-size: 14px; text-align: center; }
+/* 맞춤 시험지: 회차 빠른 선택 */
+.builder-quick { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-bottom: 10px; }
+.builder-quick button { min-height: 32px; padding: 0 12px; border: 1px solid var(--blue-line); border-radius: var(--radius-pill); background: var(--white); color: var(--blue-dark); font-size: 13px; font-weight: 700; cursor: pointer; }
+.builder-quick button:hover { background: var(--blue-soft); }
+.builder-quick span { margin-left: 4px; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
