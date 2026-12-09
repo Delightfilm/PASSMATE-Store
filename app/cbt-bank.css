@@ -309,7 +309,9 @@
   .cbt-public-intro.container .cbt-public-coverage { font-size: 13px; }
   .question-bank-page .question-bank-tabs { gap: 18px; margin-inline: -18px; padding-inline: 18px; }
   .question-bank-page .question-bank-tabs button { min-height: 42px; font-size: 13.5px; }
-  .bk-cert { display: block; padding-bottom: 130px; }
+  .bk-cert { display: block; }
+  /* 고정 시작 버튼 자리는 페이지 맨 끝에 둔다(회차 선택과 안내 사이가 비지 않게) */
+  body:has(.bk-cert .bk-cta) { padding-bottom: 156px; }
   .bk-label { margin: 22px 0 10px; font-size: 16px; }
   .bk-years { flex-wrap: nowrap; overflow-x: auto; margin-right: -18px; padding-right: 18px; scrollbar-width: none; }
   .bk-years::-webkit-scrollbar { display: none; }
@@ -428,3 +430,69 @@
 .cbt-public-intro.container:has(+ .question-bank-page .bk-cert) { padding-bottom: 8px; }
 .question-bank-page:has(.bk-cert) { padding-top: 8px; }
 .question-bank-page:has(.bk-cert) .cbt-guidance { margin-top: 0; color: var(--bk-ink3); font-size: 13px; }
+
+/* ============ 2차 다듬기 (운영 점검에서 찾은 것) ============ */
+/* 알림: 가운데 정렬 때문에 화면 절반 폭에서 줄이 넘어가던 문제 */
+.cbt-toast { width: max-content; max-width: calc(100% - 40px); }
+
+/* 문항 응답 통계: 상자 대신 번호 아래 한 줄 글자 */
+.bk-qmeta { flex-wrap: wrap; row-gap: 0; }
+.bk-qmeta .cbt-question-stats { order: 5; flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; margin-top: -4px; color: var(--bk-ink3); font-size: 12.5px; line-height: 1.5; }
+.bk-qmeta .cbt-question-stats > strong { display: inline-flex; align-items: baseline; gap: 6px; padding: 0; border-radius: 0; background: none !important; color: var(--bk-ink2) !important; font-size: 12.5px; font-weight: 800; }
+.bk-qmeta .cbt-question-stats > strong > span { color: var(--bk-ink3); font-size: 12.5px; font-weight: 500; }
+.bk-qmeta .cbt-question-stats > small { flex-basis: auto; font-size: 12.5px; }
+.bk-qmeta .cbt-question-stats > small::before { content: "·"; margin-right: 8px; }
+.bk-qmeta .cbt-question-stats.is-hard > strong { color: var(--bk-bad) !important; }
+.bk-qmeta .cbt-question-stats.is-high > strong, .bk-qmeta .cbt-question-stats.is-good > strong { color: var(--bk-ok) !important; }
+.bk-qmeta .cbt-question-stats.is-careful > strong { color: var(--bk-warn) !important; }
+.bk-qmeta + .bk-stem { margin-top: 10px; }
+
+/* 해설: 피드백 상자 안의 흰 상자를 걷어 낸다 */
+.bk-feedback .ai-question-explanation, .bk-review .ai-question-explanation { margin-top: 2px; padding: 0; border: 0; border-radius: 0; background: none; }
+.bk-feedback .ai-question-explanation > .button, .bk-review .ai-question-explanation > .button { min-height: 40px; margin: 10px 0 4px; padding: 0 16px; border: 0; border-radius: 10px; background: #fff; box-shadow: inset 0 0 0 1px var(--bk-line2); color: var(--bk-ink); font-size: 14px; font-weight: 800; }
+.bk-feedback .ai-question-explanation > .button:hover, .bk-review .ai-question-explanation > .button:hover { background: #f8fafc; }
+.bk-feedback .ai-explanation-notice, .bk-review .ai-explanation-notice { color: var(--bk-ink3) !important; }
+.bk-feedback .cbt-explanation-disclosure { margin-top: 4px; }
+
+/* 나의 메모: 회색 상자 대신 얇은 선 */
+.bk-q .cbt-question-memo, .bk-review .cbt-question-memo { padding: 4px 16px; border: 0; border-radius: 12px; background: #fff; box-shadow: inset 0 0 0 1px var(--bk-line); }
+.bk-q .cbt-question-memo[open], .bk-review .cbt-question-memo[open] { padding-bottom: 16px; }
+.bk-q .cbt-question-memo > summary > strong, .bk-review .cbt-question-memo > summary > strong { font-size: 14.5px; }
+.bk-q .cbt-question-memo > summary > span, .bk-review .cbt-question-memo > summary > span { background: var(--bk-fill); color: var(--bk-ink2); }
+
+/* 결과의 문항 상세: 바깥 상자 없이, 보기는 풀이 화면과 같은 모양 */
+.bk-review .result-detail { margin-top: 24px; padding: 20px 0 0; border: 0; border-top: 1px solid var(--bk-line); border-radius: 0; background: none; }
+.bk-review .result-detail-head strong { font-size: 14px; color: var(--bk-blue); font-variant-numeric: tabular-nums; }
+.bk-review .result-detail h3 { margin: 10px 0 16px; font-size: 18px; font-weight: 700; letter-spacing: -.02em; line-height: 1.6; }
+.bk-review .result-choice-list { gap: 8px; }
+.bk-review .result-choice-list li { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; align-items: start; gap: 12px; padding: 13px 16px 13px 14px; border: 0; border-radius: 12px; background: #fff; box-shadow: inset 0 0 0 1px var(--bk-line2); font-size: 16px; line-height: 1.6; }
+.bk-review .result-choice-heading { display: contents; }
+.bk-review .result-choice-list .choice-number { grid-column: 1; grid-row: 1; display: grid; place-items: center; width: 24px; height: 24px; margin-top: 1px; border: 0; border-radius: 7px; background: #f1f3f6; color: var(--bk-ink2); font-size: 12.5px; font-weight: 800; line-height: 1; }
+.bk-review .result-choice-list .question-choice-content { grid-column: 2; grid-row: 1; min-width: 0; }
+.bk-review .result-choice-badge { grid-column: 3; grid-row: 1; align-self: center; padding: 0; border: 0; background: none; font-size: 12px; font-weight: 800; }
+.bk-review .result-choice-list li.is-correct { background: var(--bk-ok-t); box-shadow: inset 0 0 0 1.5px var(--bk-ok); }
+.bk-review .result-choice-list li.is-correct .choice-number { background: var(--bk-ok-c); color: var(--bk-ok); }
+.bk-review .result-choice-list li.is-correct .result-choice-badge { color: var(--bk-ok); }
+.bk-review .result-choice-list li.is-wrong { background: var(--bk-bad-t); box-shadow: inset 0 0 0 1.5px var(--bk-bad); }
+.bk-review .result-choice-list li.is-wrong .choice-number { background: var(--bk-bad-c); color: var(--bk-bad); }
+.bk-review .result-choice-list li.is-wrong .result-choice-badge { color: var(--bk-bad); }
+.bk-review .result-explanation { margin-top: 16px; padding: 14px 16px 16px; border-radius: 12px; background: var(--bk-panel); }
+.bk-review .result-explanation > strong { font-size: 14px; font-weight: 800; }
+.bk-review .result-explanation .cbt-question-memo { margin-top: 12px; }
+@media (max-width: 767px) {
+  .bk-review .result-choice-list li { gap: 10px; padding: 11px 12px 11px 10px; font-size: 15px; line-height: 1.55; }
+  .bk-review .result-choice-list li.is-correct { box-shadow: inset 0 0 0 1px var(--bk-ok-l); }
+  .bk-review .result-choice-list li.is-wrong { box-shadow: inset 0 0 0 1px var(--bk-bad-l); }
+  .bk-review .result-choice-list .choice-number { width: 22px; height: 22px; border-radius: 6px; font-size: 12px; }
+  .bk-review .result-detail h3 { font-size: 17px; }
+  .bk-q .cbt-question-memo { padding: 2px 14px; }
+}
+
+/* ── 3차 다듬기: 화면 점검 ── */
+/* 알림: 시트·설정이 열려 있으면 숨기고, PC 풀이 화면에서는 아래쪽에 둔다 */
+body:has(.cbt-settings-backdrop, .cbt-answer-backdrop) .cbt-toast { display: none; }
+@media (min-width: 768px) { body:has(.bk-xnav) .cbt-toast { bottom: 28px; } }
+/* 결과 번호판 표시 아이콘 */
+.bk-review .result-number span { display: grid; place-items: center; height: 14px; }
+/* 결과 상세: 메모는 해설 상자 밖에 */
+.bk-review .result-detail > .cbt-question-memo { margin-top: 12px; }

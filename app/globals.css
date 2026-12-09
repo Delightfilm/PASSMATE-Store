@@ -931,7 +931,7 @@ body{word-break:keep-all}
 .cbt-review-progress i b{display:block;height:100%;border-radius:inherit;background:var(--blue)}
 .cbt-review-notice{padding:13px;border:1px solid var(--warning);border-radius:var(--radius-control);background:var(--warning-soft);color:var(--warning);font-size:var(--text-small);font-weight:800;line-height:var(--leading-small)}
 .cbt-review-actions{display:flex;justify-content:flex-end;gap:9px}
-.cbt-review-numbers{display:flex;flex-wrap:wrap;gap:7px;max-height:190px;overflow-y:auto}
+.cbt-review-numbers{display:flex;flex-wrap:wrap;gap:7px}
 .cbt-review-numbers button{min-width:44px;height:44px;border:1px solid var(--color-6b7280);border-radius:10px;background:var(--white);color:var(--blue-dark);font-size:var(--text-small);font-weight:800;cursor:pointer;line-height:var(--leading-small)}
 .exam-redesign button:focus-visible{outline:var(--focus-ring-width) solid var(--focus-ring-color);outline-offset:var(--focus-ring-offset)}
 .exam-redesign .result-page{width:min(1180px,calc(100% - 40px));max-width:none;margin:24px auto 80px;padding:0;background:transparent;box-shadow:none}
