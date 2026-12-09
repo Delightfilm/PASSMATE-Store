@@ -58,7 +58,7 @@ export function BakePractice({ slug, backHref, initialKind }: { slug: string; ba
     </header>
 
     <nav className="ptab-segments lsim-kinds" aria-label="문제 종류">{BAKE_KINDS.map((k) => <Link key={k.kind} href={bakeDrillHref(slug, k.kind)} prefetch={false} className={k.kind === kind ? "is-on" : ""} aria-current={k.kind === kind ? "page" : undefined}>{k.label}</Link>)}</nav>
-    <p className="wsim-disclaimer">{info.detail}. 숫자는 매번 새로 나와요. 실기 시험장에서는 배합표에 무게가 적혀 있지만, 필기와 현장 작업에 꼭 필요한 계산이에요.{total ? ` 누적 ${total.correct}/${total.tried} · 최고 연속 ${total.best}` : ""}</p>
+    <p className="wsim-disclaimer">{info.detail}{total ? ` · 누적 ${total.correct}/${total.tried} · 최고 연속 ${total.best}` : ""}</p>
 
     {question && <section className="wsim-item lsim-card" aria-live="polite">
       <p className="wsim-prompt">{question.prompt}</p>

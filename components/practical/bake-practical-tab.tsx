@@ -24,21 +24,21 @@ export function BakePracticalTab({ guide }: { guide: PracticalGuide }) {
 
   const options: PracticeOption[] = [];
   if (set) {
-    options.push({ id: "practice", group: "공정 확인 문제", label: "연습", title: "공정 확인 문제", desc: `과제별 반죽법·반죽온도·계량 시간, 분할·성형 수량, 실격·감점 기준을 묻는 ${set.count}문항입니다.`, start: { href: writtenPracticeHref(guide.slug, { mode: "practice" }), label: "연습 시작" }, more: lastWrong > 0 ? [{ href: writtenPracticeHref(guide.slug, { mode: "practice", retry: "wrong" }), label: `지난번 틀린 ${lastWrong}문항 다시` }] : [] });
-    options.push({ id: "exam", group: "공정 확인 문제", label: `제한 시간 ${Math.round(set.timeLimitSeconds / 60)}분`, title: `제한 시간 모드 (${Math.round(set.timeLimitSeconds / 60)}분)`, desc: "복습용 제한 시간 안에 모두 풀고 채점합니다. 실제 시험은 직접 만드는 작업형입니다.", start: { href: writtenPracticeHref(guide.slug, { mode: "exam" }), label: "시작" } });
+    options.push({ id: "practice", group: "공정 확인 문제", label: "연습", title: "공정 확인 문제", desc: `과제별 반죽법·반죽온도·계량 시간, 분할·성형 수량, 실격·감점 기준 ${set.count}문항`, start: { href: writtenPracticeHref(guide.slug, { mode: "practice" }), label: "연습 시작" }, more: lastWrong > 0 ? [{ href: writtenPracticeHref(guide.slug, { mode: "practice", retry: "wrong" }), label: `지난번 틀린 ${lastWrong}문항 다시` }] : [] });
+    options.push({ id: "exam", group: "공정 확인 문제", label: `제한 시간 ${Math.round(set.timeLimitSeconds / 60)}분`, title: `제한 시간 모드 (${Math.round(set.timeLimitSeconds / 60)}분)`, desc: "", start: { href: writtenPracticeHref(guide.slug, { mode: "exam" }), label: "시작" } });
   }
-  for (const k of kinds) options.push({ id: `calc-${k.kind}`, group: "배합·온도 계산", label: k.label, title: `${k.label} 계산`, desc: "숫자가 매번 새로 나옵니다. 틀리면 공식과 풀이를 보여 줍니다.", start: { href: bakeDrillHref(guide.slug, k.kind), label: "계산 연습 시작" } });
+  for (const k of kinds) options.push({ id: `calc-${k.kind}`, group: "배합·온도 계산", label: k.label, title: `${k.label} 계산`, desc: "", start: { href: bakeDrillHref(guide.slug, k.kind), label: "계산 연습 시작" } });
 
   return <div className="ptab">
-    <PracticeChooser options={options} desc="2026년 공개문제 요구사항을 바탕으로 새로 만든 복습 문제입니다."
+    <PracticeChooser options={options}
       aside={<RecentRuns items={runs.map((run) => ({ key: run.at, label: writtenRunLabel(run, "제한 시간") }))} />} />
 
     <InfoCard no="02" title="실기 시험 안내" desc={`${guide.examType} · ${guide.taskName}`}>
-      <p className="ptab-lead">{guide.introduction}</p>
+      
       <ExamFacts facts={guide.facts} />
     </InfoCard>
 
-    <InfoCard no="03" title={`2026년 공개과제 ${tasks.length}개`} desc="시험시간 · 계량 시간 · 반죽법 · 표준 반죽온도입니다. 누르면 기억할 요구사항이 나옵니다.">
+    <InfoCard no="03" title={`2026년 공개과제 ${tasks.length}개`}>
       <ol className="ptab-tasks">{tasks.map((task) => <li key={task.no}>
         <details>
           <summary>
@@ -60,6 +60,6 @@ export function BakePracticalTab({ guide }: { guide: PracticalGuide }) {
       <PlainList items={[...guide.examDay, ...(guide.notes ?? [])]} />
     </InfoCard>
 
-    <SourceLine sources={[info, open]} checkedAt={guide.checkedAt ?? ""} note="공개문제는 한국산업인력공단 저작물이라 원문을 옮기지 않고 사실만 정리했습니다. 배합표와 문제지 원문은 Q-Net 공개문제에서 확인하세요" />
+    <SourceLine sources={[info, open]} checkedAt={guide.checkedAt ?? ""} note="공개문제 원문의 저작권은 한국산업인력공단에 있습니다" />
   </div>;
 }

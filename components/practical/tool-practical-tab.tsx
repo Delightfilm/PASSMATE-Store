@@ -16,7 +16,7 @@ export function ToolPracticalTab({ guide }: { guide: PracticalGuide }) {
     <PracticeChooser options={options} title="연습 방법" desc={tool.title} body={tool.bullets.length > 1 ? <PlainList items={tool.bullets.slice(1)} /> : null} />
 
     <InfoCard no="02" title="실기 시험 안내" desc={`${guide.examType} · ${guide.taskName}`}>
-      <p className="ptab-lead">{guide.introduction}</p>
+      
       <ExamFacts facts={guide.facts} />
     </InfoCard>
 
@@ -28,6 +28,6 @@ export function ToolPracticalTab({ guide }: { guide: PracticalGuide }) {
       <PlainList items={guide.notes} />
     </InfoCard>}
 
-    <SourceLine sources={guide.sources} checkedAt={guide.checkedAt ?? ""} note="시험 전 시행기관 공지를 확인하세요" />
+    <SourceLine sources={guide.sources} checkedAt={guide.checkedAt ?? ""} />
   </div>;
 }

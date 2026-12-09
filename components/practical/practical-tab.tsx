@@ -2,6 +2,7 @@
 
 import { findPracticalGuide, practicalGuideCheckedAt, practicalSimulatorHref, type PracticalGuide } from "@/lib/practical-guides";
 import { NOT_SIMULATED, PHASE_STEPS, SEGMENTS } from "@/lib/practical/forklift-sim";
+import { PracticalPcOnly } from "./pc-only";
 import { ElectricPracticalTab } from "./electric-practical-tab";
 import { WrittenPracticalTab } from "./written-practical-tab";
 import { MeasurePracticalTab } from "./measure-practical-tab";
@@ -20,7 +21,7 @@ const STEP_TITLES = Array.from(new Map(PHASE_STEPS.filter((p) => p.phase !== "do
 /** CBT 종목 페이지가 실기 탭을 열 때 불러오는 입구: 종목 이름으로 안내를 찾는다 (안내 자료가 첫 화면 번들에 들어가지 않게) */
 export function PracticalTabBySlug({ slug }: { slug: string }) {
   const guide = findPracticalGuide(slug);
-  return guide ? <PracticalTab guide={guide} /> : null;
+  return guide ? <PracticalPcOnly backHref={`/cbt/${encodeURIComponent(guide.slug)}/`} backLabel="필기 문제 풀기"><PracticalTab guide={guide} /></PracticalPcOnly> : null;
 }
 
 export function PracticalTab({ guide }: { guide: PracticalGuide }) {
@@ -43,24 +44,24 @@ function ForkliftPracticalTab({ guide }: { guide: PracticalGuide }) {
   const infoSource = guide.sources.find((source) => source.id === "qnet-info");
   const course = guide.simulator === "forklift-course";
   const options: PracticeOption[] = [
-    { id: "practice", group: "모드", label: "연습", title: "코스 운전 연습", desc: `공개문제 도면 치수로 만든 코스에서 ${STEP_TITLES.length}단계를 연습합니다. 실격 기준 ${rules.length}가지 중 ${rules.length - manual.size}가지를 자동 판정합니다.`, start: { href: practicalSimulatorHref(guide.slug, { mode: "practice" }), label: "연습 시작" } },
-    { id: "exam", group: "모드", label: "실전", title: "실전 모드 (4분)", desc: "시험과 같은 4분 제한으로 처음부터 끝까지 운전합니다.", start: { href: practicalSimulatorHref(guide.slug, { mode: "exam" }), label: "실전 시작" } },
-    ...SEGMENTS.filter((s) => s.id !== "full").map((s) => ({ id: `seg-${s.id}`, group: "구간 연습", label: s.title, title: `${s.title} 구간`, desc: "이 구간만 반복해서 연습합니다.", start: { href: practicalSimulatorHref(guide.slug, { mode: "practice", segment: s.id }), label: "연습 시작" } })),
+    { id: "practice", group: "모드", label: "연습", title: "코스 운전 연습", desc: `${STEP_TITLES.length}단계 · 실격 기준 ${rules.length}가지 중 ${rules.length - manual.size}가지 자동 판정`, start: { href: practicalSimulatorHref(guide.slug, { mode: "practice" }), label: "연습 시작" } },
+    { id: "exam", group: "모드", label: "실전", title: "실전 모드 (4분)", desc: "4분 제한", start: { href: practicalSimulatorHref(guide.slug, { mode: "exam" }), label: "실전 시작" } },
+    ...SEGMENTS.filter((s) => s.id !== "full").map((s) => ({ id: `seg-${s.id}`, group: "구간 연습", label: s.title, title: `${s.title} 구간`, desc: "", start: { href: practicalSimulatorHref(guide.slug, { mode: "practice", segment: s.id }), label: "연습 시작" } })),
   ];
 
   return <div className="ptab">
-    {course && <PracticeChooser options={options} desc="PC는 3D 시험장, 휴대폰은 2D 평면도로 열립니다."
+    {course && <PracticeChooser options={options}
       aside={<RecentRuns items={runs.map((run) => ({ key: run.at, label: <>{run.mode === "exam" ? "실전" : "연습"} <b className={run.faults.length ? "is-bad" : "is-good"}>{run.faults.length ? `실격 ${run.faults.length}` : run.finished ? `완주 ${fmt(run.clock)}` : "중단"}</b></> }))} />} />}
 
     <InfoCard no={course ? "02" : "01"} title="실기 시험 안내" desc={`${guide.examType} · ${guide.taskName}`}>
       <ExamFacts facts={guide.facts} />
     </InfoCard>
 
-    <InfoCard no={course ? "03" : "02"} title={`작업 순서 ${STEP_TITLES.length}단계`} desc="출발해서 제자리로 돌아올 때까지 4분 안에 끝내야 합니다.">
+    <InfoCard no={course ? "03" : "02"} title={`작업 순서 ${STEP_TITLES.length}단계`} desc="제한 4분">
       <PlainList ordered items={STEP_TITLES} />
     </InfoCard>
 
-    <InfoCard no={course ? "04" : "03"} title={`실격 기준 ${rules.length}가지`} desc="하나라도 해당하면 채점하지 않습니다. 회색 항목은 시뮬레이션이 판정하지 않습니다.">
+    <InfoCard no={course ? "04" : "03"} title={`실격 기준 ${rules.length}가지`} desc="회색 항목: 시뮬레이션 미판정">
       <ul className="ptab-list">{rules.map((rule) => <li key={rule.id} className={manual.has(rule.id) ? "is-muted" : ""}>{rule.text}</li>)}</ul>
     </InfoCard>
 

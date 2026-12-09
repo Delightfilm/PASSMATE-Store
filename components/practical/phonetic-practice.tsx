@@ -141,7 +141,7 @@ function ResultView({ result, mode }: { result: GradeResult; mode: "send" | "rec
       </li>)}
     </ol>
     {result.extra.length > 0 && <p>남는 입력: {result.extra.join(" ")} (하나에 0.5자씩 감점)</p>}
-    <p className="lsim-hint">점수는 이 연습의 글자 일치율이에요. 실제 채점 방식은 공개되지 않았어요.</p>
+    <p className="lsim-hint">점수: 글자 일치율 (실제 채점 방식 비공개)</p>
   </div>;
 }
 
@@ -374,9 +374,7 @@ export function PhoneticPractice({ slug, backHref }: { slug: string; backHref: s
       {MODES.map((m) => <button key={m.id} type="button" className={m.id === mode ? "is-on" : ""} aria-pressed={m.id === mode} onClick={() => switchMode(m.id)}>{m.label}</button>)}
     </nav>
     <p className="wsim-disclaimer">
-      실기는 {PHONETIC_SOURCE.examText}이에요. 통화표는 {PHONETIC_SOURCE.tableName}를 따르며 숫자는 NADAZERO·UNAONE처럼 읽어요(필기 영어의 TREE·NINER 발음표와 달라요).
-      {mode === "send" && " 실제 시험은 말로 송신해요. 여기서는 단어를 입력해 철자를 확인해요."}
-      {mode === "receive" && " 소리는 브라우저 합성 음성이라 시험장 감독관의 발음·간격과 달라요."}
+      {PHONETIC_SOURCE.tableName} · 숫자는 NADAZERO·UNAONE (필기 영어의 TREE·NINER와 다름)
       {total ? ` 누적 ${total.correct}/${total.total}자(${pct(total)}%) · 최고 ${total.best}점` : ""}
       {mode === "cards" && stats.cards ? ` 누적 카드 ${stats.cards.known}/${stats.cards.seen}장 외움` : ""}
     </p>

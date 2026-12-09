@@ -406,7 +406,7 @@ export function ElectricWiring({ backHref, initialTask, initialMode }: { backHre
             {pending && !metering && <span className="esim-dot" />}
             <b>{refLabel(work, focus)}</b> <span className="esim-muted">{pinRole(work, focus)}</span>
             {pending && !metering && <span className="esim-muted"> · 이을 단자를 누르세요 (Esc 취소)</span>}
-          </p> : <p className="esim-status__text esim-muted">실제 시험처럼 소켓(베이스)만 배선해요. 릴레이·타이머 같은 채점용 기구는 동작 검사 때 감독위원이 꽂아요 · 단자에 마우스를 올리면 역할이 보여요</p>}
+          </p> : <p className="esim-status__text esim-muted">소켓(베이스)만 배선 · 단자에 마우스를 올리면 역할 표시</p>}
           {mode === "practice" && !metering && !drafting && <div className="esim-status__opts">
             <label className="esim-switch"><input type="checkbox" checked={hint} onChange={(event) => setHint(event.target.checked)} /><span />힌트</label>
             <label className="esim-switch"><input type="checkbox" checked={showAnswer} onChange={(event) => setShowAnswer(event.target.checked)} disabled={!assigned} /><span />정답 미리보기</label>
@@ -422,10 +422,10 @@ export function ElectricWiring({ backHref, initialTask, initialMode }: { backHre
         </div>
 
         {panel === "draft" && <div className="esim-card">
-          <p className="esim-note">실제 시험에서 가장 먼저 하는 일이에요. 받은 시퀀스도에 제어판 단자대 번호와 기구 핀 번호를 적어 두고, 그대로 배선해요.</p>
+          <p className="esim-note">시퀀스도에 제어판 단자대 번호와 기구 핀 번호 기입</p>
           <section className="esim-group">
             <div className="esim-headrow"><h3>1. 단자대 번호 매기기</h3><span className={`esim-count${assigned ? " is-done" : ""}`}>{Object.keys(assign).length}/{leads.length}</span></div>
-            <p className="esim-note">바깥 기구(전원·전동기·누름버튼·램프 등)의 리드를 제어판 단자대 TB5·TB6에 하나씩 배정하세요. 리드를 고르고 제어판의 빈 단자를 누르면 돼요.</p>
+            <p className="esim-note">바깥 기구 리드를 제어판 단자대 TB5·TB6에 배정</p>
             <div className="esim-leads">{task.externals.map((ext) => {
               const mine = leads.filter((l) => l.dev === ext.id);
               if (!mine.length) return null;
@@ -445,7 +445,7 @@ export function ElectricWiring({ backHref, initialTask, initialMode }: { backHre
 
           <section className="esim-group esim-outer">
             <div className="esim-headrow"><h3>2. 작업판 단자대 이름</h3><span className={`esim-count${outerDone ? " is-done" : ""}`}>{outerDone ? "완료" : "미완료"}</span></div>
-            <p className="esim-note">작업판에 붙이는 전원·전동기 단자대예요. 가로 단자대는 왼쪽부터 순서대로 적어요. 틀리면 실격이에요.</p>
+            <p className="esim-note">전원·전동기 단자대 · 가로 단자대는 왼쪽부터 순서대로 (틀리면 실격)</p>
             {task.outerTbs.map((outer) => <div key={outer.id} className="esim-outer__row">
               <span>{outer.id}<small>{outer.name.replace(" (가로)", "")}</small></span>
               <div>{outer.labels.map((_, i) => <select key={i} aria-label={`${outer.id} ${i + 1}번째 단자`} value={tbOrder[outer.id]?.[i] ?? ""} onChange={(event) => setTbOrder((prev) => { const list = [...(prev[outer.id] ?? outer.labels.map(() => ""))]; list[i] = event.target.value; return { ...prev, [outer.id]: list }; })}>
@@ -457,7 +457,7 @@ export function ElectricWiring({ backHref, initialTask, initialMode }: { backHre
 
           <section className="esim-group">
             <div className="esim-headrow"><h3>3. 시퀀스도에 핀 번호 적기</h3><span className={`esim-count${pinsFilled === quiz.length ? " is-done" : ""}`}>{mode === "practice" ? `맞음 ${pinsRight}/${quiz.length}` : `${pinsFilled}/${quiz.length}`}</span></div>
-            <p className="esim-note">기구 내부 결선도를 보고 접점·코일마다 소켓 핀 번호를 적어요. 여기 적은 번호가 도면 탭 시퀀스도에 표시돼요.{mode === "exam" ? " 맞았는지는 제출할 때 알려 줘요." : ""}</p>
+            <p className="esim-note">접점·코일마다 소켓 핀 번호 기입{mode === "exam" ? " · 제출 때 채점" : ""}</p>
             <div className="esim-ladder"><ElectricLadder task={task} snap={null} labels={pinLabel} focus={quizFocus} tbName={mapRef} /></div>
             <ul className="esim-pinquiz">{quiz.map((q) => {
               const device = task.devices.find((d) => d.id === q.el.a.split(".")[0]);
@@ -497,7 +497,7 @@ export function ElectricWiring({ backHref, initialTask, initialMode }: { backHre
         </div>}
 
         {panel === "meter" && <MeterPanel task={work} state={meterState.current} probes={probes} result={meterResult} setMeter={setMeter} clear={() => setProbes([])} />}
-        {panel === "run" && mode === "practice" && (assigned ? <RunPanel task={work} snap={snap} state={runState.current} act={act} /> : <div className="esim-card"><p className="esim-note">① 제도에서 단자대 번호를 다 매기면 동작 시험을 할 수 있어요.</p></div>)}
+        {panel === "run" && mode === "practice" && (assigned ? <RunPanel task={work} snap={snap} state={runState.current} act={act} /> : <div className="esim-card"><p className="esim-note">① 제도의 단자대 번호를 모두 매긴 뒤 동작 시험 가능</p></div>)}
 
         {panel === "check" && <div className="esim-card esim-check">
           <section className="esim-precheck">
@@ -517,7 +517,6 @@ export function ElectricWiring({ backHref, initialTask, initialMode }: { backHre
         </div>}
       </aside>
     </div>
-    <p className="esim-disclaimer">연습용 시뮬레이션이에요. PASSMATE가 시험과 같은 기구·규칙으로 만든 연습 회로이며 실제 시험의 공개도면·장비·채점과 다를 수 있어요. 실제 시험 4시간 30분에는 배관·입선·컨트롤박스 결선이 들어 있고, 화면에서는 다루지 않아요.</p>
   </div>;
 }
 
@@ -535,7 +534,6 @@ function Inspection({ report, shown }: { report: Report; shown: number }) {
   const otherFails = report.findings.length > 0;
   return <section className="esim-inspect" aria-live="polite">
     <h3>감독위원 동작 검사</h3>
-    <p className="esim-note">실제 시험에서는 제출하고 기다리면 감독위원이 채점용 기구를 소켓에 꽂고 전원을 넣어 확인해요.</p>
     <ol className="esim-steps">
       {shown >= 1 && <li className="is-good"><span>채점용 기구를 꽂고 전원 투입</span></li>}
       {steps.map((step, i) => <li key={i} className={step.ok ? "is-good" : "is-bad"}><span>{step.say}</span>{!step.ok && <small>{step.fault ?? step.mismatches.map((m) => `${m.key} ${m.expected === "blink" ? "깜빡임" : m.expected ? "동작" : "정지"} 기대 → ${m.actual}`).join(", ")}</small>}</li>)}
@@ -545,7 +543,7 @@ function Inspection({ report, shown }: { report: Report; shown: number }) {
       <strong>{workingOk ? "OK" : "실격"}</strong>
       <span>{workingOk ? (otherFails ? "동작은 정상이지만 아래 실격 사유가 있어요" : "동작 정상 · 화면에서 판정한 실격 사유 없음") : "동작 불량 · 작동하지 않아 실격으로 서명하게 돼요"}</span>
     </div>}
-    {done && workingOk && <p className="esim-note">정상 동작이 곧 합격은 아니에요. 외관·치수·소켓 방향·배관은 따로 채점돼요.</p>}
+    {done && workingOk && <p className="esim-note">외관·치수·소켓 방향·배관은 따로 채점</p>}
   </section>;
 }
 
@@ -612,7 +610,7 @@ function MeterPanel({ task, state, probes, result, setMeter, clear }: { task: El
         <button type="button" aria-pressed={state.ss === "A"} onClick={() => setMeter((s) => { s.ss = "A"; })}>SS 자동(A)</button>
       </div>}
     </section>
-    <p className="esim-note">실제 시험에서도 전원을 넣지 않고 회로시험기·벨시험기로만 점검해요. 합격자들은 제어판을 마친 뒤 한 번, 모두 마친 뒤 한 번 이상 점검했다고 해요. 예: R0와 T 사이를 재면서 PB1을 누르면 코일 저항이 읽혀야 하고, 0 Ω이면 단락이에요.</p>
+    <p className="esim-note">예: R0–T 사이를 재며 PB1을 누르면 코일 저항이 읽혀야 함 · 0 Ω이면 단락</p>
   </div>;
 }
 
@@ -661,6 +659,6 @@ function RunPanel({ task, snap, state, act }: { task: ElectricTask; snap: Snapsh
     </dl>
     {snap?.fault && <p className="esim-warn" role="alert">{snap.fault}</p>}
     {!snap?.live && state.mccb && !snap?.fault && <p className="esim-warn">퓨즈 2차 측에 전원이 오지 않아요. 전원 단자대 → MCCB → 퓨즈 결선과 퓨즈를 확인하세요.</p>}
-    <p className="esim-note">연습 모드에서만 전원을 넣어 볼 수 있어요. 실제 시험장에서는 수험자가 전원을 넣을 수 없고, 제출한 뒤 감독위원이 동작을 확인해요.</p>
+    <p className="esim-note">연습 모드 전용 (실제 시험은 수험자 전원 투입 불가)</p>
   </div>;
 }

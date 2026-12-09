@@ -168,7 +168,7 @@ export function ForkliftSimulator3D({ backHref, initialMode = "practice", initia
   };
 
   if (!running || !hud) return <SetupScreen backHref={backHref} mode={mode} setMode={setMode} segment={segment} setSegment={setSegment} showRoute={showRoute} setShowRoute={setShowRoute} runs={runs} onStart={() => start()}
-    title="지게차 코스운전 3D 시뮬레이션" lead="공개문제 도면대로 만든 시험장을 운전석·추적·측면·위 시점으로 보며 9단계 작업과 실격 기준을 연습해요. 핸들은 돌리고, 페달은 누른 만큼 밟히고, 레버는 미는 만큼 움직여요." extra={setupExtra} />;
+    title="지게차 코스운전 3D 시뮬레이션" extra={setupExtra} />;
 
   const over = hud.ended || hud.finished, practice = mode === "practice";
   const turns = view.wheelDeg / 360;

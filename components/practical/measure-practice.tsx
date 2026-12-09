@@ -94,7 +94,7 @@ export function MeasurePractice({ backHref, initialMode, initialKind }: { backHr
       </div>
     </header>
 
-    <p className="wsim-disclaimer">값은 매번 무작위로 바뀌어요. 공개문제 기록 규칙대로 mm 값은 소수 셋째 자리까지 쓰고, 계산이 필요한 값은 계산 과정(공식 포함)을 쓰세요. {mode === "exam" ? "실전은 규칙을 어기면 값이 맞아도 0점이에요." : "연습은 값이 맞으면 규칙 위반을 알려 주기만 해요."} 화면 눈금은 실제 기기와 모양이 다를 수 있어요.</p>
+    <p className="wsim-disclaimer">mm 값은 소수 셋째 자리까지, 계산값은 계산 과정(공식 포함)까지 · {mode === "exam" ? "규칙 위반 시 0점" : "규칙 위반은 표시만"}</p>
 
     {mode === "practice" && <div className="msim-kinds" role="tablist" aria-label="연습 종류">
       {(["read", "calc"] as const).map((group) => <div key={group}><b>{group === "read" ? "눈금 읽기" : "측정값 계산"}</b>

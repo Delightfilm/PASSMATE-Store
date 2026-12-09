@@ -127,7 +127,7 @@ export function SheetPractice({ slug, backHref, grade, initialTaskId }: { slug: 
       <div className="wsim-status" aria-live="polite"><span>이번 {session.correct}/{session.tried} · 연속 {streak}</span></div>
     </header>
 
-    <p className="wsim-disclaimer">컴퓨터활용능력 {grade} 실기의 계산작업처럼 표를 보고 수식을 써 보세요. 첫 칸에 쓴 수식을 아래로 채우기 한 것처럼 모든 칸을 채점하고, 요구한 함수를 썼는지도 함께 봐요. 표의 자료는 연습용으로 만든 예시예요.{total ? ` 누적 ${total.correct}/${total.tried} · 최고 연속 ${total.best} · 맞힌 문제 ${solved.size}/${tasks.length}` : ""}</p>
+    <p className="wsim-disclaimer">컴퓨터활용능력 {grade} 계산작업{total ? ` · 누적 ${total.correct}/${total.tried} · 최고 연속 ${total.best} · 맞힌 문제 ${solved.size}/${tasks.length}` : ""}</p>
 
     <div className="ptab-segments ssim-tools">
       <button type="button" onClick={pickRandom}>무작위 문제</button>
@@ -158,7 +158,7 @@ export function SheetPractice({ slug, backHref, grade, initialTaskId }: { slug: 
             placeholder="=SUM(A1:A5)" autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false} inputMode="text" lang="en" />
           <button type="submit" className="button button-primary" disabled={!formula.trim()}>채점</button>
         </div>
-        <p className="lsim-hint">{fill ? `[${first}]에 쓴 수식을 ${rangeText(task)}까지 채우기 한 결과로 채점해요. 고정할 범위에는 $를 붙이세요.` : `${rangeText(task)} 한 칸에 들어갈 수식이에요.`} 등호(=)는 빼도 돼요.</p>
+        <p className="lsim-hint">{fill ? `[${first}] 수식을 ${rangeText(task)}까지 채우기한 결과로 채점` : `${rangeText(task)} 한 칸 수식`}</p>
       </form>
 
       {result && <div className="wsim-explain" aria-live="polite">
@@ -170,7 +170,7 @@ export function SheetPractice({ slug, backHref, grade, initialTaskId }: { slug: 
         <p className="ssim-code">모범 수식 {first}: {task.model}{fill ? ` (→ ${task.target.col}${task.target.to}까지 채우기)` : ""}</p>
         <p>{task.tip}</p>
         {helpNames.length > 0 && <ul className="ssim-help">{helpNames.map((name) => <li key={name}>{FUNCTION_HELP[name]}</li>)}</ul>}
-        <p className="lsim-hint">같은 답이 나오는 다른 수식도 요구한 함수를 쓰면 정답으로 쳐요. 수식을 고쳐 다시 채점할 수 있어요.</p>
+        
       </div>}
 
       <div className="lsim-actions">

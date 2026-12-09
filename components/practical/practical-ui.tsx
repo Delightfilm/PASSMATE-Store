@@ -47,7 +47,7 @@ export function PracticeChooser({ options, desc, aside, body, title = "연습 �
   const groups = Array.from(new Set(options.map((option) => option.group)));
   return <div className="question-bank-grid ptab-chooser">
     <section className="question-library-card">
-      <CardHead no="01" title={title} desc={desc ?? "연습할 내용을 고르세요."} />
+      <CardHead no="01" title={title} />
       {body ?? groups.map((group) => <div key={group}>
         <h3 className="cbt-field-label">{group}</h3>
         <div className="cbt-chip-list">{options.filter((option) => option.group === group).map((option) => <button type="button" key={option.id} className={option.id === selected.id ? "is-active" : ""} aria-pressed={option.id === selected.id} onClick={() => setId(option.id)}>{option.label}</button>)}</div>
@@ -56,13 +56,12 @@ export function PracticeChooser({ options, desc, aside, body, title = "연습 �
     <aside className="question-selection-panel" aria-live="polite">
       <span className="eyebrow">선택한 연습</span>
       <h2>{selected.title}</h2>
-      <p>{selected.desc}</p>
+      {selected.desc && <p>{selected.desc}</p>}
       <div className="question-selection-actions">
         <Link className="button button-primary" href={selected.start.href} prefetch={false}>{selected.start.label}</Link>
         {selected.more?.map((link) => <Link key={link.href} className="button button-secondary" href={link.href} prefetch={false}>{link.label}</Link>)}
       </div>
       {aside}
-      <PracticalAccountSync note />
     </aside>
   </div>;
 }

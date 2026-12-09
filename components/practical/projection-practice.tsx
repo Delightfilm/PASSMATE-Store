@@ -89,7 +89,7 @@ export function ProjectionPractice({ slug, backHref, initialKind }: { slug: stri
     </header>
 
     <nav className="ptab-segments lsim-kinds" aria-label="문제 종류">{PROJECTION_KINDS.map((k) => <Link key={k.kind} href={projectionHref(slug, k.kind)} prefetch={false} className={k.kind === kind ? "is-on" : ""} aria-current={k.kind === kind ? "page" : undefined}>{k.label}</Link>)}</nav>
-    <p className="wsim-disclaimer">{info.detail}. 3각법 기준이고 숨은선은 그리지 않았어요. 입체는 매번 새로 나와요.{total ? ` 누적 ${total.correct}/${total.tried} · 최고 연속 ${total.best}` : ""}</p>
+    <p className="wsim-disclaimer">{info.detail} · 3각법, 숨은선 없음{total ? ` · 누적 ${total.correct}/${total.tried} · 최고 연속 ${total.best}` : ""}</p>
 
     {question && <section className="wsim-item lsim-card" aria-live="polite">
       <p className="wsim-prompt">화살표 방향을 정면으로 할 때 이 입체의 <b>{VIEW_LABEL[kind]}</b>를 고르세요.</p>

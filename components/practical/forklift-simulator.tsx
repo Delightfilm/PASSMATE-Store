@@ -296,10 +296,10 @@ export function SetupScreen({ backHref, mode, setMode, segment, setSegment, show
   return <div className="fsim-setup">
     <Link className="fsim-link" href={backHref} prefetch={false}>← 지게차운전기능사</Link>
     <h1>{title}</h1>
-    <p className="fsim-lead">{lead ?? "공개문제 도면대로 만든 코스를 위에서 내려다보며 9단계 작업 순서와 실격 기준을 연습해요."}</p>
+    {lead && <p className="fsim-lead">{lead}</p>}
     <fieldset className="fsim-choice"><legend>모드</legend>
-      <label className={mode === "practice" ? "is-on" : ""}><input type="radio" name="mode" checked={mode === "practice"} onChange={() => setMode("practice")} /><b>연습 모드</b><span>실격이 나와도 계속하고, 경로 안내와 코칭을 볼 수 있어요</span></label>
-      <label className={mode === "exam" ? "is-on" : ""}><input type="radio" name="mode" checked={mode === "exam"} onChange={() => setMode("exam")} /><b>실전 모드</b><span>4분 제한, 첫 실격에서 바로 끝나요. 경로 안내 없음</span></label>
+      <label className={mode === "practice" ? "is-on" : ""}><input type="radio" name="mode" checked={mode === "practice"} onChange={() => setMode("practice")} /><b>연습 모드</b><span>실격 후에도 계속 · 경로 안내</span></label>
+      <label className={mode === "exam" ? "is-on" : ""}><input type="radio" name="mode" checked={mode === "exam"} onChange={() => setMode("exam")} /><b>실전 모드</b><span>4분 제한 · 첫 실격에서 종료</span></label>
     </fieldset>
     {mode === "practice" && <fieldset className="fsim-choice fsim-choice--chips"><legend>연습할 구간</legend>
       {SEGMENTS.map((item) => <label key={item.id} className={segment === item.id ? "is-on" : ""}><input type="radio" name="segment" checked={segment === item.id} onChange={() => setSegment(item.id)} />{item.title}</label>)}
@@ -314,7 +314,6 @@ export function SetupScreen({ backHref, mode, setMode, segment, setSegment, show
         <li>공개문제 실격 기준 18가지 중 {18 - NOT_SIMULATED.length}가지를 자동 판정해요. 엔진 정지와 안전사고 우려는 실제 장비·시험위원 판단이라 판정하지 않아요.</li>
         <li>항목별 세부 배점은 공개되지 않아 점수는 계산하지 않고, 실격 여부와 시간만 보여 줘요.</li>
         <li>도면에 없는 값은 가정했어요: {ASSUMED.join(" · ")}.</li>
-        <li>연습용 시뮬레이션이에요. 실제 장비의 조작감과 시험위원의 판정은 다를 수 있으니 실제 장비 연습과 함께 쓰세요.</li>
       </ul>
     </details>
   </div>;
