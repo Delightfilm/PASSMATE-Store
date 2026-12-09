@@ -27,7 +27,7 @@ function ResponseStats({ question, refresh, prefetch }: { question: Question; re
   if (!stats || !display) return null;
   return <div className={`cbt-question-stats is-${display?.tone || "neutral"}`} aria-label="문항 응답 통계">
     <strong>{display.rate === null ? "첫 응답 통계" : `정답률 ${display.rate}%`}<span>{display.label}</span></strong>
-    <small>{stats.total ? `응답 ${stats.total.toLocaleString()}개 중 ${(stats.total - stats.correct).toLocaleString()}개 오답` : "아직 집계된 응답이 없습니다."}</small>
+    <small>{stats.total ? `응답 ${stats.total.toLocaleString()}개 중 ${(stats.total - stats.correct).toLocaleString()}개 오답` : "첫 번째 응답이 되어 주세요"}</small>
   </div>;
 }
 
