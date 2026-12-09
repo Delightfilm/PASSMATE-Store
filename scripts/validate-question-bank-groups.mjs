@@ -98,6 +98,15 @@ const customRequire = (name) => {
     return presentation.exports;
   }
   if (name === "@/lib/question-bank-groups") return groups;
+  if (name === "@/components/cbt-home-search") return { CbtHomeSearch: () => null };
+  if (name === "@/lib/cbt-catalog-layout") {
+    const layoutFile = resolve("lib/cbt-catalog-layout.ts");
+    const compiled = ts.transpileModule(fs.readFileSync(layoutFile, "utf8"), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText;
+    const layout = { exports: {} };
+    new Script(`(function(require,module,exports){${compiled}
+})`).runInThisContext()(createRequire(layoutFile), layout, layout.exports);
+    return layout.exports;
+  }
   if (name === "@/lib/question-bank") return { certCategory: () => "기타", certSlug: c => c.slug || c.name, hangulInitials: x => x };
   if (name === "next/navigation") return { useRouter: () => ({}) };
   if (name === "next/link") return { default: ({ children, ...props }) => React.createElement("a", props, children) };
@@ -106,7 +115,7 @@ const customRequire = (name) => {
 };
 new Script(`(function(require,module,exports){${code}\nexports.CbtHome=CbtHome;exports.CertDetail=CertDetail;})`).runInThisContext()(customRequire, module, module.exports);
 const markup = renderToStaticMarkup(React.createElement(module.exports.CbtHome, { dataset: { certs: certs.slice(0, 3), exams: [], subjects: [], questions: [], totalQuestions: 3114 } }));
-assert.equal((markup.match(/class="cbt-cert-card"/g) || []).length, 1);
+assert.equal((markup.match(/class="cbt-dir-item"/g) || []).length, 1);
 assert.match(markup, /감정평가사 1차/); assert.doesNotMatch(markup, /감정평가사 1차 1교시\(구\)/);
 assert.match(markup, /3,114/); assert.match(markup, /기출 시험지 34/);
 console.log(`Grouping OK: ${allCerts.length} source qualifications -> ${allGroups.length} cards; all counts and source IDs preserved; grade/authority/hiring boundaries, legacy URLs, periods/dates, exact saved-attempt hydration and one-card render passed. No DB writes.`);
