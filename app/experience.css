@@ -1,5 +1,5 @@
 /*
- * 화면 경험 (2026-12-09): PC 너비 반응형 · 스크롤·클릭 반응 · 로딩 스켈레톤.
+ * 화면 경험 (2026-12-09): PC 너비 반응형 · 로딩 스켈레톤.
  * 다른 CSS 뒤에 불러온다. 색은 사이트 토큰(파랑 #1d4ed8, 옅은 파랑)만 쓴다.
  */
 
@@ -40,42 +40,7 @@
   .practical-hub.learning-home .learning-home-container { max-width: none; }
 }
 
-/* ============ 2. 스크롤 반응 ============ */
-/* 머리말: 내리면 아래에 얇은 그림자 */
-.site-header { transition: box-shadow .2s ease, background-color .2s ease; }
-html[data-scrolled] .site-header { box-shadow: 0 6px 20px rgba(17, 24, 39, .06); }
-
-/* 화면 아래에서 들어오는 카드·섹션은 site-motion.tsx가 애니메이션 API로 떠오르게 한다 */
-
-/* 맨 위로 */
-.to-top { position: fixed; right: 28px; bottom: 28px; z-index: 40; display: grid; place-items: center; width: 48px; height: 48px; border: 1px solid var(--blue-line); border-radius: 50%; background: var(--white); color: var(--blue); cursor: pointer; opacity: 0; transform: translateY(12px) scale(.9); pointer-events: none; transition: opacity .25s ease, transform .25s cubic-bezier(.16, 1, .3, 1), background-color .15s ease; box-shadow: 0 8px 24px rgba(29, 78, 216, .14); }
-.to-top.is-shown { opacity: 1; transform: none; pointer-events: auto; }
-.to-top:hover { background: var(--blue-soft); }
-.to-top svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-@media (max-width: 767px) { .to-top { right: 16px; bottom: 84px; width: 44px; height: 44px; } }
-
-/* 탭을 바꾸면 새 내용이 부드럽게 들어온다 */
-.question-bank-grid, .mock-exam-layout, .custom-builder, .records-card, .ptab, .question-builder-grid { animation: panel-in .28s cubic-bezier(.16, 1, .3, 1); }
-@keyframes panel-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-
-/* ============ 3. 클릭 반응 ============ */
-/* 누르는 동안 살짝 눌림 */
-.button, .cbt-chip-list button, [role=tab], .cbt-cert-card, .learning-quick-grid a, .practical-hub__grid a, .service-switcher a, .question-bank-tabs button {
-  transition: transform .12s ease, background-color .15s ease, border-color .15s ease, color .15s ease, box-shadow .15s ease;
-}
-.button:active:not(:disabled), .cbt-chip-list button:active, [role=tab]:active, .service-switcher a:active, .question-bank-tabs button:active { transform: scale(.97); }
-.cbt-cert-card:active, .learning-quick-grid a:active, .practical-hub__grid a:active { transform: scale(.985); }
-/* 카드에 마우스를 올리면 파란 테두리 + 살짝 뜸 */
-@media (hover: hover) {
-  .cbt-cert-card:hover, .learning-quick-grid a:hover, .practical-hub__grid a:hover { border-color: var(--blue); transform: translateY(-2px); box-shadow: 0 10px 24px rgba(29, 78, 216, .10); }
-  .button-primary:hover:not(:disabled) { box-shadow: 0 6px 16px rgba(29, 78, 216, .22); }
-}
-/* 누른 자리에서 퍼지는 물결 */
-.ripple-layer { position: fixed; z-index: 9999; overflow: hidden; pointer-events: none; }
-.ripple-wave { position: absolute; border-radius: 50%; transform: scale(0); animation: ripple .55s cubic-bezier(.16, 1, .3, 1) forwards; }
-@keyframes ripple { to { transform: scale(1); opacity: 0; } }
-
-/* ============ 4. 로딩 스켈레톤 ============ */
+/* ============ 2. 로딩 스켈레톤 ============ */
 .sk-root { opacity: 0; transition: opacity .25s ease; }
 .sk-root.is-shown { opacity: 1; }
 .sk-page { padding: 32px 0 64px; }
@@ -109,7 +74,7 @@ html[data-scrolled] .site-header { box-shadow: 0 6px 20px rgba(17, 24, 39, .06);
 
 /* 문제 자료 내려받기 안내: 스켈레톤 위 한 줄 띠로 (돌아가는 문구·진행률·취소/다시 시도는 그대로) */
 .sk-status { padding-top: 24px; }
-.sk-status [data-question-bank-loading] { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 6px 16px; max-width: none; padding: 14px 20px; border-color: #dfe7f7; border-radius: 14px; text-align: left; animation: panel-in .3s ease; }
+.sk-status [data-question-bank-loading] { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 6px 16px; max-width: none; padding: 14px 20px; border-color: #dfe7f7; border-radius: 14px; text-align: left; }
 .sk-status [data-question-bank-loading] > div[role=status] { display: flex; align-items: center; gap: 14px; grid-column: 1 / 3; min-width: 0; }
 .sk-status [data-question-bank-loading] > div[role=status] > span[aria-hidden] { width: 22px; height: 22px; margin: 0; border-width: 3px; flex: none; }
 .sk-status [data-question-bank-loading] > div[role=status] > div { min-height: 0; margin: 0; }
@@ -121,7 +86,5 @@ html[data-scrolled] .site-header { box-shadow: 0 6px 20px rgba(17, 24, 39, .06);
 /* ============ 동작 줄이기 ============ */
 @media (prefers-reduced-motion: reduce) {
   .sk-bone { animation: none; }
-  .question-bank-grid, .mock-exam-layout, .custom-builder, .records-card, .ptab, .question-builder-grid, .sk-status [data-question-bank-loading] { animation: none; }
-  .to-top, .sk-root { transition: none; }
-  .button:active, .cbt-chip-list button:active, [role=tab]:active, .cbt-cert-card:active, .cbt-cert-card:hover, .learning-quick-grid a:hover, .practical-hub__grid a:hover { transform: none; }
+  .sk-root, .sk-status [data-question-bank-loading] { transition: none; animation: none; }
 }
