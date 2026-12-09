@@ -1,0 +1,144 @@
+/*
+ * 간격·배치 기준 (2026-12-09). 다른 CSS 뒤에 불러와 화면마다 달랐던 값을 한 체계로 맞춘다.
+ *
+ * 간격 단계 (4px 기준)          PC    휴대폰
+ *   stack-tight  묶음 안 작은 간격   8     8     (제목↔설명, 버튼↔보조 문구)
+ *   stack        같은 묶음 요소 사이 16    12    (카드 목록 간격, 제목↔첫 내용)
+ *   group        카드 안 하위 묶음   24    20
+ *   section      묶음과 묶음 사이   48    32    (섹션 제목 위)
+ *   page-top     머리말↔첫 내용     32    20
+ *   page-bottom  마지막 내용↔바닥글 64    40
+ * 제목 크기: 일반 화면 36/28, 첫 화면·실기 첫 화면만 48/32.
+ * 모서리: 큰 카드 16, 목록 행 12, 작은 조작부(칩·버튼)는 알약.
+ * 깊이: 카드는 선 하나로만 나눈다(선 + 넓은 그림자를 함께 쓰지 않는다).
+ */
+:root {
+  --stack-tight: 8px;
+  --stack: 16px;
+  --group: 24px;
+  --section: 48px;
+  --page-top: 32px;
+  --page-bottom: 64px;
+  --title-page: 36px;
+  --title-hero: 48px;
+  --radius-card: 16px;
+  --radius-row: 12px;
+}
+@media (max-width: 767px) {
+  :root { --stack: 12px; --group: 20px; --section: 32px; --page-top: 20px; --page-bottom: 40px; --title-page: 28px; --title-hero: 32px; }
+}
+
+/* ---------- 깊이: 선 + 넓은 그림자 함께 쓰지 않기 ---------- */
+.question-library-card, .question-selection-panel, .cbt-cert-card, .auth-card, .account-card, .wsim-item, .lsim-card, .wsim-result, .checkout-result-card, .question-setup-card, .question-preview-card, .mock-exam-card, .builder-card { box-shadow: none; }
+.button-primary, .button-primary:hover { box-shadow: none; }
+.auth-card, .account-card { border-radius: var(--radius-card); }
+
+/* ---------- 쪽 위·아래 여백과 제목 크기 ---------- */
+.learning-home { padding: calc(var(--page-top) + 8px) 0 var(--page-bottom); }
+.learning-home h1 { font-size: var(--title-hero); }
+.learning-home .learning-home-description { margin: 12px 0 var(--group); }
+
+.question-bank-page { min-height: 0; padding: var(--page-top) 0 var(--page-bottom); }
+.question-bank-page:has(.question-bank-container > .question-bank-tabs:first-child) { padding-top: var(--group); }
+.question-bank-hero { margin-bottom: var(--group); }
+.question-bank-hero h1 { margin: 8px 0 12px; font-size: var(--title-page); }
+.cbt-home-hero h1, .question-bank-hero h1 { font-size: var(--title-page); }
+
+.cbt-public-intro { padding-top: var(--page-top); padding-bottom: var(--group); }
+.cbt-public-intro nav { margin-bottom: 12px; }
+.cbt-public-intro h1 { margin: 0 0 var(--stack-tight); font-size: var(--title-page); }
+.cbt-public-intro .cbt-public-links { margin: var(--stack) 0 0; }
+.cbt-public-guide { padding-top: var(--section); padding-bottom: var(--page-bottom); }
+
+.practical-subject { padding-top: var(--page-top); padding-bottom: var(--page-bottom); }
+.practical-subject__head { margin-bottom: var(--group); }
+.practical-subject__head h1 { margin: 12px 0 0; font-size: var(--title-page); }
+.practical-subject__links { margin-top: var(--stack); }
+
+.learning-guide-page { padding-top: var(--page-top); padding-bottom: var(--page-bottom); line-height: 1.7; }
+.learning-guide-page h1 { margin: 12px 0 var(--stack); font-size: var(--title-page); }
+.learning-guide-page > section { margin-top: var(--section); }
+.learning-guide-page h2 { margin: 0 0 var(--stack); }
+.learning-guide-page h3 { margin: var(--group) 0 var(--stack-tight); }
+.learning-guide-page section > h3:first-child, .learning-guide-page .learning-example > h3:first-child { margin-top: 0; }
+.learning-guide-page li { margin-bottom: var(--stack-tight); }
+.learning-guide-page ol, .learning-guide-page ul { margin: 0; }
+
+.section:has(> .container > .account-shell) { padding: var(--page-top) 0 var(--page-bottom); }
+.account-shell .page-title, .page-title { margin: 0 0 var(--group); font-size: var(--title-page); color: var(--ink); }
+.auth-card, .account-card { margin-top: 0; }
+
+.store-unavailable { padding: calc(var(--page-top) * 2) 0 var(--page-bottom); }
+
+/* ---------- 섹션 제목: 앞 묶음보다 자기 내용에 가깝게 ---------- */
+.cbt-cert-group { margin-top: var(--section); }
+.cbt-section-head { justify-content: flex-start; align-items: baseline; gap: 8px; margin-bottom: var(--stack); }
+.cbt-section-head h2 { font-size: 22px; }
+.practical-hub__group { margin-top: var(--section); }
+.practical-hub h2 { margin-bottom: var(--stack-tight); }
+.practical-hub__desc { margin: 0 0 var(--stack); }
+
+/* ---------- 종목 목록 카드: 실기 종목 목록과 같은 체계 ---------- */
+.cbt-cert-grid { gap: 12px; }
+.cbt-cert-card { gap: 6px; min-height: 84px; padding: 16px 18px; border-radius: var(--radius-row); align-content: center; }
+.cbt-cert-card small { display: none; } /* 섹션 제목이 이미 분류를 말한다 */
+.cbt-cert-card strong { font-size: 16px; font-weight: 600; }
+.learning-quick-grid a, .practical-hub__grid a { border-radius: var(--radius-row); }
+@media (max-width: 767px) {
+  .cbt-cert-grid { gap: 8px; }
+  .cbt-cert-card { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 12px; min-height: 60px; padding: 12px 16px; }
+  .cbt-cert-card strong { flex: 1 1 60%; }
+  .cbt-cert-card strong .qualification-arrow { display: none; }
+  .cbt-cert-card > span { flex: 0 0 100%; font-size: 13px; }
+}
+
+/* ---------- 두 칸 화면: 오른쪽 선택 패널이 늘어나 빈 공간을 만들지 않게 ---------- */
+.question-bank-grid { align-items: start; }
+@media (min-width: 1024px) { .question-bank-grid > .question-selection-panel { position: sticky; top: 92px; } }
+.question-selection-actions + .ptab-account, .ptab-chooser .ptab-account { margin-top: var(--stack); }
+
+/* ---------- 칩·버튼 모양 맞추기 ---------- */
+.cbt-public-links a { min-height: 40px; padding: 0 16px; border-radius: var(--radius-pill); font-size: var(--text-small); font-weight: 600; }
+.learning-actions .learning-all { border-radius: var(--radius-pill); }
+.learning-actions { margin-top: var(--group); }
+
+/* ---------- 실기 화면 ---------- */
+.ptab { gap: var(--group); }
+.ptab-facts { border-width: 1px 0; border-radius: 0; }
+.ptab-facts > div { padding: 14px 16px 14px 0; }
+.ptab-facts > div + div { padding-left: 16px; }
+/* 점검표: 행마다 상자 대신 구분선 */
+.ptab-check { gap: 0; margin-bottom: var(--group); border-top: 1px solid var(--line); }
+.ptab-check label { min-height: 52px; padding: 13px 4px; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: none; }
+.ptab-check label.is-on { border-color: var(--line); background: none; }
+.ptab-check label.is-on span { text-decoration: line-through; text-decoration-color: var(--line); }
+.ptab-olist > li + li { margin-top: var(--stack); }
+.ptab-olist .ptab-list { margin-top: var(--stack-tight); }
+
+/* 연습 화면: 문제 사이가 문제 안쪽보다 넓게 */
+.wsim-items { gap: 28px; }
+@media (max-width: 767px) {
+  .wsim-items { gap: 20px; }
+  .wsim { padding-left: 16px; padding-right: 16px; }
+}
+
+/* ---------- 바닥글 ---------- */
+.site-footer .footer-seo-links a { min-height: 32px; }
+
+/* ---------- 빈 상태: 점선 상자 대신 다른 화면과 같은 선 ---------- */
+.cbt-empty { border: 1px solid var(--line); }
+
+/* 경로(breadcrumb) → 제목: 모든 화면에서 같은 간격 */
+.cbt-public-intro nav, .learning-guide-breadcrumb { margin: 0 0 12px; font-size: 13px; line-height: 20px; }
+.practical-subject__head h1, .learning-guide-page header h1 { margin-top: 0; }
+.practical-subject__head, .learning-guide-page > header { margin-top: 0; }
+
+/* 종목 화면: 위 소개·아래 학습 안내도 탭·카드와 같은 시작선(1180 컨테이너) */
+.cbt-public-intro, .cbt-public-guide { max-width: none; }
+/* 아래 학습 안내는 문제 풀이 영역 바로 뒤에 (빈 띠 없이) */
+.question-bank-page:has(+ .cbt-public-guide) { padding-bottom: var(--section); }
+.cbt-public-guide { padding-top: 0; }
+
+/* 깊이 마무리: 본문 카드는 선만, 떠 있는 메뉴는 그림자만 */
+.home-featured-product { box-shadow: none; }
+.auth-menu-panel { border-color: transparent; box-shadow: 0 8px 24px var(--color-alpha-24); }
