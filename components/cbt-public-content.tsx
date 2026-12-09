@@ -86,7 +86,8 @@ export function PriorityQualificationLinks({ embedded = false }: { embedded?: bo
 }
 
 export function CbtPublicIntro() {
-  return <section className="cbt-public-intro container"><h1>CBT 문제은행</h1></section>;
+  // 보이는 제목은 아래 검색 화면이 그린다. 검색엔진용 h1만 둔다
+  return <section className="sr-only"><h1>CBT 문제은행</h1></section>;
 }
 
 export function LearningGuideLinks({ embedded = false }: { embedded?: boolean } = {}) {

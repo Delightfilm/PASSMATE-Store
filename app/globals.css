@@ -1324,3 +1324,18 @@ body{word-break:keep-all}
 .site-footer .footer-seo-links a{display:inline-flex;align-items:center;min-height:36px;color:rgba(255,255,255,.58);font-size:13px;font-weight:400}
 .site-footer .footer-seo-links a:hover{color:#fff}
 .site-footer .footer-seo-links strong{font-size:13px;color:rgba(255,255,255,.82)}
+
+/* 배치·줄바꿈 정리 (2026-12-09) */
+.learning-guide-meta time{white-space:nowrap}
+@media (max-width:767px){
+  /* 학습 방식 탭: 옆으로 숨지 않게 3칸 격자 */
+  .question-bank-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;overflow:visible}
+  .question-bank-tabs button{min-width:0;padding:0 6px}
+}
+@media (max-width:767px){
+  /* 로그인·가입: 제목 위 빈 공간 줄이기 */
+  .section:has(> .container > .account-shell){padding-top:24px}
+}
+/* 종목 화면: 위 소개 바로 아래에서 학습 방식 탭이 시작하므로 윗 여백을 줄인다 */
+.question-bank-page:has(.question-bank-container > .question-bank-tabs:first-child){padding-top:36px}
+@media(max-width:767px){.question-bank-page:has(.question-bank-container > .question-bank-tabs:first-child){padding-top:24px}}
