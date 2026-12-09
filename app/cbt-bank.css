@@ -635,3 +635,14 @@ body:has(.cbt-settings-backdrop, .cbt-answer-backdrop) .cbt-toast { display: non
 
 /* 제출 전 점검: 왼쪽 카드가 오른쪽 높이만큼 늘어나 빈칸이 생기지 않게 */
 .cbt-review-grid { align-items: start; }
+
+/* 첫 화면 두 칸 정렬: "내 학습"과 "다른 시험 찾기" 제목을 같은 줄에, 첫 상자(이어서 풀기·오답노트 타일 ↔ 검색창) 윗선과 높이를 맞춘다 */
+@media (min-width: 768px) {
+  .bk-home .bk-finder > .bk-h2 { margin: 0 0 16px; font-size: 24px; line-height: 1.3; letter-spacing: -.03em; }
+  .bk-home .bk-my > .bk-h1 + .bk-tiles { margin-top: 0; }
+  .bk-home .bk-tile { min-height: 56px; }
+  .bk-home .bk-finder .cbt-hsearch-field input { height: 56px; }
+}
+/* "메뉴 ☰" 버튼: 아이콘이 글자보다 위로 뜨지 않게 가운데 정렬 */
+.auth-menu-icon { line-height: 0; }
+.auth-menu-icon svg { display: block; }
