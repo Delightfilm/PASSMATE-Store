@@ -1,6 +1,7 @@
 import type { Question } from "./question-bank";
 
-export const EXPLANATION_MODEL = "alibaba/qwen3.7-flash";
+/** lib/ai-claude.ts의 CLAUDE_MODEL과 같은 값. 해설 저장 키에 들어가므로 바꾸면 해설을 새로 만든다 */
+export const EXPLANATION_MODEL = "claude-sonnet-5-5";
 export const EXPLANATION_VERSION = "answer-locked-v1";
 export const VERIFICATION_VERSION = "answer-blind-v2";
 export const REPAIR_VERSION = "answer-repair-v2";

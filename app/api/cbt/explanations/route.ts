@@ -1,5 +1,6 @@
 import { createHash, randomBytes } from "node:crypto";
 import { generationIdentity, cacheConfig, cacheRequest, ExplanationError, fingerprint, generateExplanation, imageParts, trustedQuestion } from "@/lib/ai-explanation-server";
+import { ClaudeUnavailableError } from "@/lib/ai-claude";
 import { validateExplanation, hasAnswerVerification, REPAIR_VERSION, type ExplanationReply } from "@/lib/ai-explanation-contract";
 
 export const runtime = "nodejs";
@@ -86,17 +87,19 @@ export async function POST(request: Request) {
     // request, provider response, account, question, or credential.
     const diagnostic = error as { name?: unknown; statusCode?: unknown; message?: unknown } | null;
     const serializationName = "AI_SerializationError";
-    const names = ["GatewayInvalidRequestError", "GatewayAuthenticationError", "GatewayRateLimitError", "GatewayInternalServerError", "GatewayResponseError", "GatewayForbiddenError", "GatewayFailedDependencyError", "GatewayTimeoutError", "GatewayModelNotFoundError", "GatewayNotFoundError", "AI_APICallError", "AI_NoOutputGeneratedError", "AI_NoObjectGeneratedError", "AI_InvalidPromptError", "AI_InvalidArgumentError", "AI_TypeValidationError", "AI_InvalidDataContentError", "AI_DownloadError", "AI_UnsupportedFunctionalityError", "AI_LoadAPIKeyError", "AI_LoadSettingError", "AI_JSONParseError", "AI_InvalidResponseDataError", "AI_EmptyResponseBodyError", "TimeoutError", "AbortError", "TypeError", "ReferenceError", "RangeError", "SyntaxError", "Error"];
+    const names = ["ClaudeUnavailableError", "ClaudeRefusalError", "BadRequestError", "InternalServerError", "APIConnectionTimeoutError", "APIConnectionError", "APIUserAbortError", "GatewayInvalidRequestError", "GatewayAuthenticationError", "GatewayRateLimitError", "GatewayInternalServerError", "GatewayResponseError", "GatewayForbiddenError", "GatewayFailedDependencyError", "GatewayTimeoutError", "GatewayModelNotFoundError", "GatewayNotFoundError", "AI_APICallError", "AI_NoOutputGeneratedError", "AI_NoObjectGeneratedError", "AI_InvalidPromptError", "AI_InvalidArgumentError", "AI_TypeValidationError", "AI_InvalidDataContentError", "AI_DownloadError", "AI_UnsupportedFunctionalityError", "AI_LoadAPIKeyError", "AI_LoadSettingError", "AI_JSONParseError", "AI_InvalidResponseDataError", "AI_EmptyResponseBodyError", "TimeoutError", "AbortError", "TypeError", "ReferenceError", "RangeError", "SyntaxError", "Error"];
     console.error("ai_explanation_failed", {
       stage,
       kind: typeof diagnostic?.name === "string" && (names.includes(diagnostic.name) || diagnostic.name === serializationName) ? diagnostic.name : "other",
       status: typeof diagnostic?.statusCode === "number" && Number.isInteger(diagnostic.statusCode) && diagnostic.statusCode >= 400 && diagnostic.statusCode <= 599 ? diagnostic.statusCode : undefined,
       reason: typeof diagnostic?.message === "string" && ["explanation_invalid", "explanation_unsafe", "explanation_contradiction"].includes(diagnostic.message) ? diagnostic.message : undefined,
     });
+    // 키 없음·크레딧 소진·권한·요청 한도·과부하: Claude가 청구하지 않은 실패라 다시 생성할 수 있다
+    const unbilled = stage === "claim" || error instanceof ClaudeUnavailableError;
     if (key && lease) {
       // Retain the claim even if NAS is temporarily unreachable. Never silently re-bill.
-      await cacheRequest(key, "finish", { lease, payload: { status: "failed", ...(stage === "claim" ? { retryable: true } : {}),
-        message: stage === "claim" ? "생성 예약 응답을 받지 못했습니다. AI는 호출하지 않았으며 다시 생성할 수 있습니다." : "해설 생성 또는 저장에 실패했습니다. 중복 비용 방지를 위해 자동 재생성하지 않습니다." } }).catch(() => undefined);
+      await cacheRequest(key, "finish", { lease, payload: { status: "failed", ...(unbilled ? { retryable: true } : {}),
+        message: stage === "claim" ? "생성 예약 응답을 받지 못했습니다. AI는 호출하지 않았으며 다시 생성할 수 있습니다." : unbilled ? "AI 해설 서버를 잠시 사용할 수 없습니다. 비용은 청구되지 않았으며 다시 생성할 수 있습니다." : "해설 생성 또는 저장에 실패했습니다. 중복 비용 방지를 위해 자동 재생성하지 않습니다." } }).catch(() => undefined);
     }
     if (error instanceof ExplanationError) return reply({ error: error.message }, error.status);
     if (error instanceof SyntaxError) return reply({ error: "요청 형식이 올바르지 않습니다." }, 400);

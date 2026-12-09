@@ -80,6 +80,8 @@ Status (2026-10-04, Asia/Seoul): production deployment confirmed. PR #19 merged 
 
 ## Model and answer safety
 
+**2026-12-09 change:** explanations now call Anthropic directly with `claude-sonnet-5-5` (effort `medium`, adaptive thinking, structured JSON output) via `lib/ai-claude.ts`, so the owner's Max-plan monthly API credits apply. `EXPLANATION_MODEL` is part of the cache key, so earlier Qwen explanations stay on NAS but are no longer served; each question regenerates once on demand. No Qwen fallback (it would mislabel the cached model). SDK retries stay at 0. Model refusal → stored `refused`. Missing key, billing (402), auth, rate limit (429) and overload (529) → `failed` with `retryable: true` and an "unbilled" message, no automatic retry. The same client powers the practical written-answer AI re-check (`/api/practical/answer-check`, effort `low`, only raises scores, per-instance rate limit 30/10 min). The Qwen notes below are history.
+
 Selected from the live Vercel catalog on 2026-10-03: `alibaba/qwen3.7-flash`, image input and structured output. Price at <=32K input: USD 0.03/M input, 0.13/M output ([official model page](https://vercel.com/ai-gateway/models/qwen3.7-flash)). Higher input tiers can cost more; do not promise fixed per-image cost.
 
 No expensive model fallback; SDK retries disabled. One draft call (up to 1,600 output tokens), then one separate verifier call (up to 250). Verifier is also the same inexpensive model. That is **two model calls per accepted new explanation**, not two cache generations. This is a risk reduction, not proof of correctness or independent expert review.

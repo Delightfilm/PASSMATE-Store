@@ -5,7 +5,7 @@ import { PracticeBack } from "./practical-ui";
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
-import { blankAnswerText, formatMarks, parseChoice, SPOT_MARKS, gradeItem, gradeParts, gradeSet, matchSpots, parseMarks, PASS_PERCENT, type BlankAnswer, type ItemResult, type PartsResult } from "@/lib/practical/written-grade";
+import { aiCheckable, blankAnswerText, formatMarks, parseChoice, SPOT_MARKS, gradeItem, gradeParts, gradeSet, matchSpots, parseMarks, PASS_PERCENT, type BlankAnswer, type ItemResult, type PartsResult } from "@/lib/practical/written-grade";
 import { writtenPracticeHref, writtenRunsKey, type WrittenRun } from "@/lib/practical/written-sets";
 import type { WrittenBlank, WrittenItem, WrittenPart, WrittenScene, WrittenSet } from "@/lib/practical/written-types";
 import { AudioClips, setVolume, stopAudio } from "./audio-clips";
@@ -167,7 +167,7 @@ export function WrittenPractice({ set, backHref, initialMode, part, area, retryW
       : <> · 100점 환산 <b className={checkedSimple.pass ? "is-good" : "is-bad"}>{checkedSimple.percent}점</b></>}</div>}
 
     <ol className="wsim-items">
-      {visible.map((item, index) => <ItemCard key={item.id} no={index + 1} item={item} answers={answers[item.id] ?? []} work={work[item.id] ?? ""} playLimit={mode === "exam" && !finished ? EXAM_PLAYS : undefined}
+      {visible.map((item, index) => <ItemCard key={item.id} slug={set.slug} no={index + 1} item={item} answers={answers[item.id] ?? []} work={work[item.id] ?? ""} playLimit={mode === "exam" && !finished ? EXAM_PLAYS : undefined}
         locked={mode === "exam" ? finished : checked.has(item.id)} revealed={reveal(item.id)} result={reveal(item.id) ? gradeItem(item, answers[item.id]) : null}
         onBlank={(i, patch) => setBlank(item.id, i, patch)} onWork={(value) => setWork((prev) => ({ ...prev, [item.id]: value }))}
         onCheck={mode === "practice" ? () => check(item.id) : undefined} onRetry={mode === "practice" ? () => retry(item.id) : undefined} />)}
@@ -203,11 +203,11 @@ function ResultPanel({ graded, items }: { graded: PartsResult; items: WrittenIte
 }
 
 type CardProps = {
-  no: number; item: WrittenItem; answers: BlankAnswer[]; work: string; locked: boolean; revealed: boolean; result: ItemResult | null; playLimit?: number;
+  slug: string; no: number; item: WrittenItem; answers: BlankAnswer[]; work: string; locked: boolean; revealed: boolean; result: ItemResult | null; playLimit?: number;
   onBlank: (index: number, patch: Partial<BlankAnswer>) => void; onWork: (value: string) => void; onCheck?: () => void; onRetry?: () => void;
 };
 
-function ItemCard({ no, item, answers, work, locked, revealed, result, playLimit, onBlank, onWork, onCheck, onRetry }: CardProps) {
+function ItemCard({ slug, no, item, answers, work, locked, revealed, result, playLimit, onBlank, onWork, onCheck, onRetry }: CardProps) {
   const state = result ? (result.pending ? "is-pending" : result.score >= result.max ? "is-good" : result.score > 0 ? "is-part" : "is-bad") : "";
   const spotIndex = item.blanks.findIndex((blank) => blank.kind === "spot");
   const spotBlank = spotIndex >= 0 ? (item.blanks[spotIndex] as SpotBlank) : undefined;
@@ -226,6 +226,7 @@ function ItemCard({ no, item, answers, work, locked, revealed, result, playLimit
     {item.showWork && <label className="wsim-work"><span>풀이 과정 <small>채점하지 않아요</small></span><textarea value={work} onChange={(e) => onWork(e.target.value)} rows={3} disabled={locked && !revealed} placeholder="식 → 대입 → 답 순서로 적어 보세요" /></label>}
     <div className="wsim-blanks">{item.blanks.map((blank, i) => <BlankField key={i} blank={blank} answer={answers[i]} locked={locked} revealed={revealed} result={result?.blanks[i]} onChange={(patch) => onBlank(i, patch)} id={`${item.id}-${i}`} />)}</div>
     {onCheck && !revealed && <button type="button" className="button button-primary wsim-check" onClick={onCheck}>채점하기</button>}
+    {revealed && <AiRecheck slug={slug} item={item} answers={answers} onBlank={onBlank} />}
     {revealed && <div className="wsim-explain"><b>해설</b><p>{item.explanation}</p>{onRetry && <button type="button" className="wsim-link" onClick={onRetry}>이 문항 다시 풀기</button>}</div>}
   </li>;
 }
@@ -277,9 +278,35 @@ function BlankField({ blank, answer, locked, revealed, result, onChange, id }: {
       {mark && <span className="wsim-mark" aria-label={mark === "✓" ? "정답" : mark === "△" ? "부분 정답" : "오답"}>{mark}</span>}
     </div>
     {revealed && <div className="wsim-answer">{blank.kind === "self" ? "모범 답안" : blank.kind === "spot" ? "찾아야 할 곳" : "정답"}: <b>{blankAnswerText(blank)}</b></div>}
+    {revealed && answer?.ai && <p className={`wsim-ai is-${answer.ai.verdict}`}><b>AI 재확인 · {answer.ai.verdict === "correct" ? "정답으로 인정" : answer.ai.verdict === "partial" ? "부분 인정" : "오답 유지"}</b> {answer.ai.reason}</p>}
     {revealed && blank.kind === "self" && <div className="wsim-self" role="group" aria-label="스스로 채점">
       {(["full", "half", "none"] as const).map((grade) => <button key={grade} type="button" className={answer?.self === grade ? "is-on" : ""} aria-pressed={answer?.self === grade} onClick={() => onChange({ self: grade })}>{grade === "full" ? "맞음" : grade === "half" ? "부분" : "틀림"}</button>)}
     </div>}
+  </div>;
+}
+
+/** 자동 채점이 틀렸다고 본 답(표기·동의어·단위 차이)과 서술형 답을 AI(Claude)에게 다시 판정받는다. 결과는 점수를 올리기만 한다 */
+function AiRecheck({ slug, item, answers, onBlank }: { slug: string; item: WrittenItem; answers: BlankAnswer[]; onBlank: (index: number, patch: Partial<BlankAnswer>) => void }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const targets = item.blanks.map((blank, index) => ({ blank, index })).filter(({ blank, index }) => aiCheckable(blank, answers[index]) && !answers[index]?.ai);
+  if (!targets.length && !error) return null;
+  const run = async () => {
+    setBusy(true); setError("");
+    const response = await fetch("/api/practical/answer-check/", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ slug, itemId: item.id, checks: targets.map(({ index }) => ({ index, value: answers[index].value })) }) }).catch(() => null);
+    const body = response ? await response.json().catch(() => ({})) : {};
+    setBusy(false);
+    if (!response) { setError("연결이 끊겼어요. 다시 시도해 주세요"); return; }
+    if (!response.ok || !Array.isArray(body.results)) { setError(typeof body.error === "string" ? body.error : "AI 확인에 실패했어요"); return; }
+    for (const result of body.results) onBlank(result.index, { ai: { verdict: result.verdict, reason: result.reason } });
+  };
+  const selfOnly = targets.every(({ blank }) => blank.kind === "self");
+  return <div className="wsim-recheck">
+    {targets.length > 0 && <button type="button" className="button button-secondary" onClick={run} disabled={busy} aria-busy={busy}>
+      {busy ? "AI가 확인하는 중…" : selfOnly ? "서술형 답 AI로 채점" : "AI로 채점 다시 확인"}
+    </button>}
+    {error && <p className="wsim-recheck__error" role="alert">{error}</p>}
   </div>;
 }
 

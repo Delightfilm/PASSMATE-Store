@@ -211,3 +211,15 @@
 .psim-third__top { grid-area: top; }
 .psim-third__front { grid-area: front; }
 .psim-third__right { grid-area: right; }
+
+/* AI 재확인 (Claude): 자동 채점이 틀렸다고 본 답·서술형 답을 다시 판정 */
+.wsim-recheck { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 12px; }
+.wsim-recheck .button { min-height: 40px; }
+.wsim-recheck__error { margin: 0; color: var(--muted); font-size: 14px; }
+.wsim-ai { margin: 6px 0 0; padding: 8px 12px; border-radius: 8px; background: var(--soft); color: var(--ink); font-size: 14px; line-height: 1.55; }
+.wsim-ai b { margin-right: 6px; }
+.wsim-ai.is-correct { background: #e8f5ee; }
+.wsim-ai.is-correct b { color: #0e7a48; }
+.wsim-ai.is-partial { background: #fdf6e3; }
+.wsim-ai.is-partial b { color: #8a5a00; }
+.wsim-ai.is-incorrect b { color: var(--muted); }

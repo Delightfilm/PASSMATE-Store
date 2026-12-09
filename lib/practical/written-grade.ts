@@ -4,9 +4,12 @@
  */
 import type { WrittenBlank, WrittenItem, WrittenSet, WrittenSpot } from "./written-types";
 
-/** 한 칸에 적은 답. list는 줄마다 하나, self는 스스로 채점한 결과, spot은 "x,y;x,y" 표시 좌표, choice는 "0,2" 고른 보기 번호 */
-export type BlankAnswer = { value: string; self?: "full" | "half" | "none" };
-export type BlankResult = { score: number; max: number; correct: boolean; pending: boolean };
+/** AI 재확인 결과 (Claude가 모범 답안과 같은 뜻인지 판단). reason은 화면에 보여 주는 짧은 근거 */
+export type AiVerdict = { verdict: "correct" | "partial" | "incorrect"; reason: string };
+/** 한 칸에 적은 답. list는 줄마다 하나, self는 스스로 채점한 결과, spot은 "x,y;x,y" 표시 좌표, choice는 "0,2" 고른 보기 번호, ai는 AI 재확인 결과 */
+export type BlankAnswer = { value: string; self?: "full" | "half" | "none"; ai?: AiVerdict };
+/** ai: AI 재확인으로 점수가 올라간 칸 */
+export type BlankResult = { score: number; max: number; correct: boolean; pending: boolean; ai?: boolean };
 export type ItemResult = { id: string; score: number; max: number; blanks: BlankResult[]; pending: boolean };
 export type SetResult = { score: number; max: number; percent: number; pass: boolean; pending: number; items: ItemResult[] };
 
@@ -85,7 +88,29 @@ export function matchSpots(spots: WrittenSpot[], marks: { x: number; y: number }
   return Array.from(hit);
 }
 
+/** AI로 다시 확인할 수 있는 칸: 답을 적었고, 자동 채점이 만점이 아니거나 서술형인 숫자·단어·여러 개·서술형 칸 (위치·보기 고르기는 자동 채점이 정확해 제외) */
+export function aiCheckable(blank: WrittenBlank, answer: BlankAnswer | undefined) {
+  if (!answer?.value?.trim() || !["number", "text", "list", "self"].includes(blank.kind)) return false;
+  return blank.kind === "self" || !autoGrade(blank, answer, 1).correct;
+}
+
+/** 자동 채점에 AI 재확인을 더한다. AI는 점수를 올리기만 한다 (자동 채점이 맞힌 칸을 깎지 않는다).
+ *  서술형은 스스로 채점이 우선이고, 스스로 채점 전이면 AI 판단을 점수로 쓴다 */
 export function gradeBlank(blank: WrittenBlank, answer: BlankAnswer | undefined, max: number): BlankResult {
+  const base = autoGrade(blank, answer, max);
+  const ai = answer?.ai;
+  if (!ai || !aiCheckableKind(blank)) return base;
+  if (blank.kind === "self") {
+    if (answer?.self) return base;
+    const score = ai.verdict === "correct" ? max : ai.verdict === "partial" ? round1(max / 2) : 0;
+    return { score, max, correct: ai.verdict === "correct", pending: false, ai: true };
+  }
+  const aiScore = ai.verdict === "correct" ? max : ai.verdict === "partial" ? round1(max / 2) : 0;
+  return aiScore > base.score ? { score: aiScore, max, correct: ai.verdict === "correct", pending: false, ai: true } : base;
+}
+const aiCheckableKind = (blank: WrittenBlank) => blank.kind === "number" || blank.kind === "text" || blank.kind === "list" || blank.kind === "self";
+
+function autoGrade(blank: WrittenBlank, answer: BlankAnswer | undefined, max: number): BlankResult {
   const value = answer?.value ?? "";
   switch (blank.kind) {
     case "number": { const ok = numberMatches(blank, value); return { score: ok ? max : 0, max, correct: ok, pending: false }; }
