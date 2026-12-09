@@ -628,3 +628,7 @@ body:has(.cbt-settings-backdrop, .cbt-answer-backdrop) .cbt-toast { display: non
   .bk-rec .records-card > .cbt-section-head { display: grid; gap: 10px; }
   .bk-rec .records-card > .cbt-section-head .button { justify-content: center; width: 100%; }
 }
+/* 로그인 상태: 인사말(이름·👋)은 PC에서만, 휴대폰은 사람 아이콘 하나 */
+@media (max-width: 767px) {
+  body .site-header .auth-nav--signed-in .auth-menu-label { display: none; }
+}
