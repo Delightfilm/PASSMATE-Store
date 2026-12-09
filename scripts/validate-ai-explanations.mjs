@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import ts from "typescript";
 import sharp from "sharp";
-import { createGateway, generateText } from "ai";
+import Anthropic from "@anthropic-ai/sdk";
 const read = (path) => fs.readFileSync(new URL(path, import.meta.url), "utf8");
 const moduleFrom = (source) => import("data:text/javascript;base64," + Buffer.from(ts.transpile(source, { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 })).toString("base64"));
 const contract = await moduleFrom(read("../lib/ai-explanation-contract.ts"));
@@ -28,16 +28,20 @@ const calls = [];
 let outputs = [];
 const privateDiagnostics = []; const consoleInfo = console.info;
 console.info = (...args) => privateDiagnostics.push(args);
-globalThis.testGenerateText = async (options) => {
-  calls.push(options); assert.equal(options.maxRetries, 0); assert.equal(options.reasoning, "none");
-  assert.deepEqual(options.providerOptions.gateway.models, [contract.EXPLANATION_MODEL]);
-  assert.equal(options.model, contract.EXPLANATION_MODEL);
-  return { output: outputs.shift(), usage: { inputTokens: 100, outputTokens: 100 } };
-};
+// Claude 호출 대역: 실제 API를 부르지 않는다
+class TestClaudeRefusal extends Error { constructor(category) { super("claude_refusal"); this.category = category; } }
+globalThis.testClaude = { claudeJson: async (options) => {
+  calls.push(options); assert.equal(options.effort, "medium"); assert.ok(options.schema && options.schema.type === "object");
+  assert.ok(options.signal instanceof AbortSignal); assert.ok(options.maxTokens >= 4000 && options.timeoutMs <= 60_000);
+  const next = outputs.shift();
+  if (next === "refusal") throw new TestClaudeRefusal("general_harms");
+  return { output: next, usage: { inputTokens: 100, outputTokens: 100 } };
+}, ClaudeRefusalError: TestClaudeRefusal };
+assert.equal(contract.EXPLANATION_MODEL, "claude-sonnet-5-5");
 const serverSource = read("../lib/ai-explanation-server.ts")
   .replace(/import \{ createClient \} from "@supabase\/supabase-js";/, "const createClient = () => ({ auth: { getUser: async () => globalThis.testAuthUser } });")
-  .replace(/import \{ generateText, gateway, jsonSchema, Output, type UserContent \} from "ai";/,
-    "const generateText = globalThis.testGenerateText; const gateway = (id) => id; const jsonSchema = (s) => s; const Output = { object: (s) => s };")
+  .replace(/import \{ claudeJson, ClaudeRefusalError, type ClaudePart \} from "\.\/ai-claude";/,
+    "const { claudeJson, ClaudeRefusalError } = globalThis.testClaude;")
   .replace('import sharp from "sharp";', 'const sharp = globalThis.testSharp;')
   .replace(/import \{ getPublicSupabaseConfig \}[^;]+;/, 'const getPublicSupabaseConfig = () => ({});')
   .replace(/import \{ loadContentCatalog, loadContentBundle \}[^;]+;/, 'const loadContentCatalog = () => {}; const loadContentBundle = () => {};')
@@ -83,16 +87,16 @@ assert.equal(device.recordDeviceGeneration(deviceStorage, "f".repeat(64), { stat
 outputs = [{ ...good, supported: true, imagesReadable: true }, approved];
 assert.equal((await server.generateExplanation(question, [])).status, "ready"); assert.equal(calls.length, 2);
 assert.ok(calls[0].system.includes("옳지 않은 것")); assert.ok(calls[1].system.includes("거짓 원리"));
-const blindInput = JSON.parse(calls[1].messages[0].content[0].text);
+const blindInput = JSON.parse(calls[1].parts[0].text);
 assert.ok(!("answer" in blindInput.question)); assert.ok(!("correctAnswer" in blindInput.proposedExplanation));
-assert.deepEqual(calls[1].output.schema.properties.solvedChoice.enum, ["①", "②", "③", "④", "uncertain"]);
+assert.deepEqual(calls[1].schema.properties.solvedChoice.enum, ["①", "②", "③", "④", "uncertain"]);
 for (let answer = 1; answer < 4; answer++) {
   outputs = [{ ...good, correctAnswer: answer, supported: true, imagesReadable: true },
     { ...approved, solvedChoice: ["①", "②", "③", "④"][answer], explanationChoice: ["①", "②", "③", "④"][answer] }];
   const result = await server.generateExplanation({ ...question, answer }, []);
   assert.equal(result.status, "ready"); assert.equal(result.verification.solvedAnswer, answer);
   assert.equal(result.verification.explanationAnswer, answer);
-  const writerInput = calls.at(-2).messages[0].content[0].text;
+  const writerInput = calls.at(-2).parts[0].text;
   assert.ok(writerInput.includes(`"registeredAnswer":{"label":"${["①", "②", "③", "④"][answer]}"`));
 }
 const beforeUnsupported = calls.length;
@@ -118,8 +122,8 @@ assert.equal(repairedResult.status, "ready"); assert.equal(repairedResult.rounds
 assert.equal(repairedResult.repairVersion, contract.REPAIR_VERSION);
 assert.deepEqual(repairedResult.usage, { inputTokens: 400, outputTokens: 400 });
 assert.equal(calls.length - beforeRepair, 4);
-assert.ok(calls[beforeRepair + 2].messages[0].content[0].text.includes(rejected.feedback));
-const secondBlindInput = JSON.parse(calls[beforeRepair + 3].messages[0].content[0].text);
+assert.ok(calls[beforeRepair + 2].parts[0].text.includes(rejected.feedback));
+const secondBlindInput = JSON.parse(calls[beforeRepair + 3].parts[0].text);
 assert.ok(!("answer" in secondBlindInput.question)); assert.ok(!("correctAnswer" in secondBlindInput.proposedExplanation));
 assert.ok(!JSON.stringify(secondBlindInput).includes(rejected.feedback));
 outputs = [{ ...good, supported: false, imagesReadable: true }, { ...good, supported: true, imagesReadable: true }, approved];
@@ -128,6 +132,11 @@ const beforeProviderFailure = calls.length;
 outputs = [{ ...good, supported: true, imagesReadable: true }, undefined];
 await assert.rejects(server.generateExplanation(question, []));
 assert.equal(calls.length - beforeProviderFailure, 2); // No paid transport retries.
+// 안전 분류 거절: 다른 모델로 넘기지 않고 보류, 추가 호출 없음
+const beforeRefusal = calls.length;
+outputs = ["refusal"];
+const refusalResult = await server.generateExplanation(question, []);
+assert.equal(refusalResult.status, "refused"); assert.equal(refusalResult.diagnostics.reason, "model_refusal"); assert.equal(calls.length - beforeRefusal, 1);
 const fetchOriginal = globalThis.fetch;
 // NAS committed a claim, but its first HTTP response was lost. Retry only
 // the identical lease-bearing request; this is separate from paid generation.
@@ -149,9 +158,9 @@ globalThis.fetch = async () => new Response(gif);
 try {
   const images = await server.imageParts({ ...question, images: ["https://content.mypassmate.com/images/aa/" + "a".repeat(64) + ".gif"] });
   assert.equal(images[0].text, "문제 본문 이미지 1");
-  assert.equal(images[1].type, "file"); assert.equal(images[1].mediaType, "image/png"); assert.equal(typeof images[1].data, "string");
-  assert.equal((await sharp(Buffer.from(images[1].data, "base64")).metadata()).format, "png");
-  assert.equal((await server.imageParts({ ...question, images: ["https://img.comcbt.com/cbt/data/hp/hp20160124/hp20160124m1.gif"] }))[1].mediaType, "image/png");
+  assert.equal(images[1].type, "image"); assert.equal(typeof images[1].base64, "string");
+  assert.equal((await sharp(Buffer.from(images[1].base64, "base64")).metadata()).format, "png");
+  assert.equal((await server.imageParts({ ...question, images: ["https://img.comcbt.com/cbt/data/hp/hp20160124/hp20160124m1.gif"] }))[1].type, "image");
   const choiceImage = "https://content.mypassmate.com/images/aa/" + "a".repeat(64) + ".gif";
   const imageQuestion = { ...question, choices: question.choices.map((choice, index) => ({ ...choice, text: "", images: [choiceImage] })) };
   const choiceParts = await server.imageParts(imageQuestion);
@@ -160,22 +169,43 @@ try {
   await assert.rejects(server.imageParts({ ...imageQuestion, images: [choiceImage] }), /이미지가 많은/);
   outputs = [{ ...good, supported: true, imagesReadable: true }, approved];
   await server.generateExplanation(question, images);
-  assert.equal(calls.at(-1).messages[0].content[2].mediaType, "image/png");
-  // Exercise the real installed SDK's PNG encoding, but intercept transport:
-  // this is not a paid/provider call and needs no credentials.
-  let transported = 0;
-  const mockGateway = createGateway({ apiKey: "test-only-not-a-credential", fetch: async (_url, init) => {
+  assert.equal(calls.at(-1).parts[2].type, "image");
+  // 설치된 실제 Anthropic SDK로 요청 모양을 확인하되 전송은 가로챈다 (유료 호출 아님, 자격 증명 없음)
+  let transported = 0; let reply = null;
+  class TestAnthropic extends Anthropic { constructor(options) { super({ ...options, apiKey: "test-only-not-a-credential", fetch: async (_url, init) => {
     transported++;
     const payload = JSON.parse(init.body);
-    const part = payload.prompt[0].content[2];
-    assert.equal(part.type, "file"); assert.equal(part.mediaType, "image/png");
-    assert.equal(part.data.type, "data");
-    assert.equal((await sharp(Buffer.from(part.data.data, "base64")).metadata()).format, "png");
-    return new Response(JSON.stringify({ error: { type: "invalid_request_error", message: "test_transport_complete" } }), { status: 400, headers: { "Content-Type": "application/json" } });
-  } });
-  await assert.rejects(generateText({ model: mockGateway(contract.EXPLANATION_MODEL), maxRetries: 0,
-    messages: [{ role: "user", content: [{ type: "text", text: "transport fixture" }, ...images] }] }), /test_transport_complete/);
-  assert.equal(transported, 1);
+    assert.equal(payload.model, "claude-sonnet-5-5"); assert.equal(payload.output_config.effort, "medium");
+    assert.equal(payload.output_config.format.type, "json_schema"); assert.equal(payload.thinking, undefined); assert.equal(payload.temperature, undefined);
+    const part = payload.messages[0].content[2];
+    assert.equal(part.type, "image"); assert.equal(part.source.type, "base64"); assert.equal(part.source.media_type, "image/png");
+    assert.equal((await sharp(Buffer.from(part.source.data, "base64")).metadata()).format, "png");
+    return reply();
+  } }); } }
+  globalThis.TestAnthropic = TestAnthropic;
+  const claude = await moduleFrom(read("../lib/ai-claude.ts").replace('import Anthropic from "@anthropic-ai/sdk";', "const Anthropic = globalThis.TestAnthropic;"));
+  const keyOriginal = process.env.ANTHROPIC_API_KEY;
+  const json = (status, body) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json", "request-id": "req_test" } });
+  const message = (extra) => ({ id: "msg_test", type: "message", role: "assistant", model: "claude-sonnet-5-5", content: [{ type: "text", text: JSON.stringify({ ok: true }) }], stop_reason: "end_turn", stop_sequence: null, usage: { input_tokens: 10, output_tokens: 20 }, ...extra });
+  const callOnce = () => claude.claudeJson({ system: "s", parts: [{ type: "text", text: "a" }, { type: "text", text: "b" }, images[1]], schema: { type: "object" }, maxTokens: 100, timeoutMs: 5000 });
+  try {
+    delete process.env.ANTHROPIC_API_KEY;
+    await assert.rejects(callOnce(), (error) => error.name === "ClaudeUnavailableError" && error.kind === "no_key"); assert.equal(transported, 0, "키가 없으면 전송하지 않음");
+    process.env.ANTHROPIC_API_KEY = "test-only-not-a-credential";
+    reply = () => json(200, message());
+    assert.deepEqual(await callOnce(), { output: { ok: true }, usage: { inputTokens: 10, outputTokens: 20 } }); assert.equal(transported, 1);
+    reply = () => json(200, message({ content: [], stop_reason: "refusal", stop_details: { type: "refusal", category: "general_harms", explanation: null } }));
+    await assert.rejects(callOnce(), (error) => error.name === "ClaudeRefusalError" && error.category === "general_harms");
+    for (const [status, type, kind] of [[402, "billing_error", "billing"], [401, "authentication_error", "auth"], [429, "rate_limit_error", "rate_limit"], [529, "overloaded_error", "overloaded"]]) {
+      const before = transported;
+      reply = () => json(status, { type: "error", error: { type, message: "fixture" } });
+      await assert.rejects(callOnce(), (error) => error.name === "ClaudeUnavailableError" && error.kind === kind);
+      assert.equal(transported - before, 1, `${status}: 자동 재시도 없음`);
+    }
+    reply = () => json(400, { type: "error", error: { type: "invalid_request_error", message: "fixture" } });
+    await assert.rejects(callOnce(), (error) => error.name !== "ClaudeUnavailableError", "잘못된 요청은 청구 여부를 모르므로 재생성 가능으로 표시하지 않음");
+  } finally { if (keyOriginal === undefined) delete process.env.ANTHROPIC_API_KEY; else process.env.ANTHROPIC_API_KEY = keyOriginal; }
+  globalThis.testClaudeModule = claude;
   await assert.rejects(server.imageParts({ ...question, images: ["http://192.168.0.48/private.png"] }), /안전/);
   await assert.rejects(server.imageParts({ ...question, images: ["https://content.mypassmate.com/images/aa/" + "a".repeat(64) + ".gif?secret=yes"] }), /안전/);
   globalThis.fetch = async () => new Response("missing", { status: 404 });
@@ -194,6 +224,7 @@ globalThis.routeDependencies = { ...server, cacheConfig: () => ({}), trustedQues
 };
 const route = await moduleFrom(read("../app/api/cbt/explanations/route.ts")
   .replace(/import \{ generationIdentity,[^;]+;/, 'const { generationIdentity, cacheConfig, cacheRequest, ExplanationError, fingerprint, generateExplanation, imageParts, trustedQuestion } = globalThis.routeDependencies;')
+  .replace(/import \{ ClaudeUnavailableError \}[^;]+;/, 'const { ClaudeUnavailableError } = globalThis.testClaudeModule;')
   .replace(/import \{ validateExplanation,[^;]+;/, 'const { validateExplanation, hasAnswerVerification, REPAIR_VERSION } = globalThis.explanationContract;'));
 const request = (readOnly = false, extra = {}, headers = {}) => new Request("https://www.mypassmate.com/api/cbt/explanations/", { method: "POST", headers: { "Content-Type": "application/json", ...headers }, body: JSON.stringify({ questionId: question.id, qualificationCode: "kh", revision: server.fingerprint(question), readOnly, ...extra }) });
 const responses = await Promise.all(Array.from({ length: 12 }, () => route.POST(request())));
@@ -229,6 +260,7 @@ const generateOriginal = globalThis.routeDependencies.generateExplanation;
 globalThis.routeDependencies.generateExplanation = async () => { throw Object.assign(new Error("SECRET_PROVIDER_RESPONSE"), { name: "GatewayInvalidRequestError", statusCode: 400 }); };
 const failingRoute = await moduleFrom(read("../app/api/cbt/explanations/route.ts")
   .replace(/import \{ generationIdentity,[^;]+;/, 'const { generationIdentity, cacheConfig, cacheRequest, ExplanationError, fingerprint, generateExplanation, imageParts, trustedQuestion } = globalThis.routeDependencies;')
+  .replace(/import \{ ClaudeUnavailableError \}[^;]+;/, 'const { ClaudeUnavailableError } = globalThis.testClaudeModule;')
   .replace(/import \{ validateExplanation,[^;]+;/, 'const { validateExplanation, hasAnswerVerification, REPAIR_VERSION } = globalThis.explanationContract;') + "\n// diagnostic fixture");
 try {
   console.error = (...args) => diagnostics.push(args);
@@ -237,6 +269,18 @@ try {
   assert.deepEqual(diagnostics, [["ai_explanation_failed", { stage: "generation", kind: "GatewayInvalidRequestError", status: 400, reason: undefined }]]);
   assert.ok(!JSON.stringify(diagnostics).includes("SECRET_PROVIDER_RESPONSE"));
 } finally { console.error = consoleError; globalThis.routeDependencies.generateExplanation = generateOriginal; }
+cacheState = { status: "missing" };
+globalThis.routeDependencies.generateExplanation = async () => { const { ClaudeUnavailableError } = globalThis.testClaudeModule; throw new ClaudeUnavailableError("billing"); };
+const unbilledRoute = await moduleFrom(read("../app/api/cbt/explanations/route.ts")
+  .replace(/import \{ generationIdentity,[^;]+;/, 'const { generationIdentity, cacheConfig, cacheRequest, ExplanationError, fingerprint, generateExplanation, imageParts, trustedQuestion } = globalThis.routeDependencies;')
+  .replace(/import \{ ClaudeUnavailableError \}[^;]+;/, 'const { ClaudeUnavailableError } = globalThis.testClaudeModule;')
+  .replace(/import \{ validateExplanation,[^;]+;/, 'const { validateExplanation, hasAnswerVerification, REPAIR_VERSION } = globalThis.explanationContract;') + "\n// unbilled fixture");
+try {
+  console.error = () => undefined;
+  assert.equal((await unbilledRoute.POST(request())).status, 503);
+  assert.equal(cacheState.status, "failed"); assert.equal(cacheState.retryable, true, "청구되지 않은 실패는 다시 생성 가능");
+  assert.match(cacheState.message, /비용은 청구되지 않았으며/);
+} finally { console.error = consoleError; globalThis.routeDependencies.generateExplanation = generateOriginal; cacheState = { status: "missing" }; }
 const cacheRequestOriginal = globalThis.routeDependencies.cacheRequest;
 let loseClaim = true;
 globalThis.routeDependencies.cacheRequest = async (key, action, body) => {
@@ -249,6 +293,7 @@ globalThis.routeDependencies.cacheRequest = async (key, action, body) => {
 };
 const recoveryRoute = await moduleFrom(read("../app/api/cbt/explanations/route.ts")
   .replace(/import \{ generationIdentity,[^;]+;/, 'const { generationIdentity, cacheConfig, cacheRequest, ExplanationError, fingerprint, generateExplanation, imageParts, trustedQuestion } = globalThis.routeDependencies;')
+  .replace(/import \{ ClaudeUnavailableError \}[^;]+;/, 'const { ClaudeUnavailableError } = globalThis.testClaudeModule;')
   .replace(/import \{ validateExplanation,[^;]+;/, 'const { validateExplanation, hasAnswerVerification, REPAIR_VERSION } = globalThis.explanationContract;') + "\n// recovery fixture");
 cacheState = { status: "missing" };
 const billedBeforeRecovery = billed;
@@ -284,6 +329,7 @@ globalThis.routeDependencies.generateExplanation = async () => {
 };
 const upgradeRoute = await moduleFrom(read("../app/api/cbt/explanations/route.ts")
   .replace(/import \{ generationIdentity,[^;]+;/, 'const { generationIdentity, cacheConfig, cacheRequest, ExplanationError, fingerprint, generateExplanation, imageParts, trustedQuestion } = globalThis.routeDependencies;')
+  .replace(/import \{ ClaudeUnavailableError \}[^;]+;/, 'const { ClaudeUnavailableError } = globalThis.testClaudeModule;')
   .replace(/import \{ validateExplanation,[^;]+;/, 'const { validateExplanation, hasAnswerVerification, REPAIR_VERSION } = globalThis.explanationContract;') + "\n// refusal upgrade fixture");
 try {
   const before = billed;
