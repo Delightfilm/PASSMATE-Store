@@ -73,11 +73,21 @@ Browser
 
 ## Supabase Auth URL configuration
 
-Production 검증 전 Supabase Auth URL 설정에 최소 다음 경로가 허용되어야 한다.
+2026-12-10 대시보드(Authentication → URL Configuration)에서 확인·변경한 운영 설정이다.
 
-- Site URL: `https://passmate-store.vercel.app`
-- Redirect: `https://passmate-store.vercel.app/account/login/*`
-- Redirect: `https://passmate-store.vercel.app/account/reset-password/*`
+- Site URL: `https://www.mypassmate.com`
+- Redirect URLs:
+  - `https://www.mypassmate.com/**`
+  - `https://mypassmate.com/**`
+  - `https://passmate-store.vercel.app/account/oauth-callback/`
+  - `https://passmate-store.vercel.app/account/login/`
+  - `https://passmate-store.vercel.app/account/reset-password/`
+  - `https://passmate-store-*-cueits-projects.vercel.app/account/oauth-callback/` (Preview)
+  - `https://passmate-store-git-main-cueits-projects.vercel.app/account/oauth-callback/`
+
+로그인·가입 확인 메일·비밀번호 재설정의 돌아올 주소는 `window.location.origin`으로 만든다(`components/auth-form.tsx`). 사용자가 있는 도메인이 위 목록에 없으면 Supabase가 Site URL로 보내므로, 다른 도메인에서 로그인하고도 세션이 그 도메인에만 남는다. 2026-12-10 이전에는 Site URL이 `https://passmate-store.vercel.app`이고 www.mypassmate.com이 목록에 없어서, www에서 구글·카카오 로그인을 하면 vercel.app으로 넘어갔다.
+
+도메인을 추가하면 이 목록에도 같은 주소를 넣는다.
 
 ## Exit Gate
 
