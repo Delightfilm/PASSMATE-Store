@@ -309,7 +309,9 @@
   .cbt-public-intro.container .cbt-public-coverage { font-size: 13px; }
   .question-bank-page .question-bank-tabs { gap: 18px; margin-inline: -18px; padding-inline: 18px; }
   .question-bank-page .question-bank-tabs button { min-height: 42px; font-size: 13.5px; }
-  .bk-cert { display: block; padding-bottom: 130px; }
+  .bk-cert { display: block; }
+  /* 고정 시작 버튼 자리는 페이지 맨 끝에 둔다(회차 선택과 안내 사이가 비지 않게) */
+  body:has(.bk-cert .bk-cta) { padding-bottom: 156px; }
   .bk-label { margin: 22px 0 10px; font-size: 16px; }
   .bk-years { flex-wrap: nowrap; overflow-x: auto; margin-right: -18px; padding-right: 18px; scrollbar-width: none; }
   .bk-years::-webkit-scrollbar { display: none; }
@@ -485,3 +487,12 @@
   .bk-review .result-detail h3 { font-size: 17px; }
   .bk-q .cbt-question-memo { padding: 2px 14px; }
 }
+
+/* ── 3차 다듬기: 화면 점검 ── */
+/* 알림: 시트·설정이 열려 있으면 숨기고, PC 풀이 화면에서는 아래쪽에 둔다 */
+body:has(.cbt-settings-backdrop, .cbt-answer-backdrop) .cbt-toast { display: none; }
+@media (min-width: 768px) { body:has(.bk-xnav) .cbt-toast { bottom: 28px; } }
+/* 결과 번호판 표시 아이콘 */
+.bk-review .result-number span { display: grid; place-items: center; height: 14px; }
+/* 결과 상세: 메모는 해설 상자 밖에 */
+.bk-review .result-detail > .cbt-question-memo { margin-top: 12px; }

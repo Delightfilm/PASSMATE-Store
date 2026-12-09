@@ -99,7 +99,8 @@ function ExplanationPanel({ question, selectedAnswer, allowGenerate = true, coll
         const response = await fetch("/api/cbt/explanations/", { method: "POST", headers, cache: "no-store",
           signal: AbortSignal.any([abort.signal, AbortSignal.timeout(290_000)]),
           body: JSON.stringify({ questionId: question.id, qualificationCode: question.certId, revision, readOnly }) });
-        const body = await response.json();
+        const body = await response.json().catch(() => null);
+        if (!body) throw new Error(response.status === 429 ? "요청이 많아 잠시 쉬고 있어요. 조금 뒤에 다시 눌러 주세요." : "해설을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.");
         if (!response.ok) { setLoginRequired(response.status === 401); throw new Error(body.error || "해설을 불러오지 못했습니다."); }
         if (body.status === "ready") body.explanation = validateExplanation(body.explanation, question.answer);
         if (!["ready", "generating", "refused", "failed"].includes(body.status)) throw new Error("해설 저장 상태를 확인하지 못했습니다.");

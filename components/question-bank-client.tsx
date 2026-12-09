@@ -361,7 +361,11 @@ function RoundPicker({ tabPanel, exams, years, year, setYear, selectedId, setSel
   const lastOf = (exam: ExamItem) => attemptsOf(exam).filter((attempt) => attempt.status === "submitted").sort((a, b) => (b.submittedAt || "").localeCompare(a.submittedAt || ""))[0];
   const resume = selected ? resumeOf(selected) : undefined;
   const resumeDone = resume ? Object.keys(resume.answers).length : 0;
-  const ctaMode = GRADE_MODES.find(([value]) => value === (resume?.config.gradeMode || mode))?.[1];
+  const resumeMode = resume?.config.gradeMode;
+  useEffect(() => { if (resumeMode) setMode(resumeMode); }, [resume?.id, resumeMode, setMode]);
+  // 이어 풀기는 그 풀이의 방식일 때만 — 다른 방식을 고르면 새로 시작한다.
+  const active = resume && resumeMode === mode ? resume : undefined;
+  const ctaMode = GRADE_MODES.find(([value]) => value === mode)?.[1];
   return <div className="bk-cert" {...tabPanel}>
     <section className="bk-cert-main">
       <h2 className="bk-label">시행 연도</h2>
@@ -384,8 +388,8 @@ function RoundPicker({ tabPanel, exams, years, year, setYear, selectedId, setSel
         <div className="bk-opts" role="radiogroup" aria-label="풀이 방식">{GRADE_MODES.map(([value, label]) => <button type="button" role="radio" aria-checked={mode === value} className={`bk-opt${mode === value ? " is-on" : ""}`} onClick={() => setMode(value)} key={value}><i className="bk-rad" aria-hidden="true" /><span className="bk-opt-main"><b>{label}</b><small>{value === "instant" ? "답을 고르면 정답과 해설을 바로 확인해요" : `제한 시간 ${selected.durationMinutes.toLocaleString()}분 · 제출 후 채점`}</small></span></button>)}</div>
         <div className="bk-cta">
           <small className="bk-m">{selected.year}년 {examLabel(selected)} · {ctaMode}</small>
-          {resume ? <>
-            <button type="button" className="bk-btn" onClick={() => onResume(resume)}>{firstUnanswered(resume) + 1}번{resumeDone ? "부터" : ""} 이어 풀기<CbtIcon name="arrow" size={18} /></button>
+          {active ? <>
+            <button type="button" className="bk-btn" onClick={() => onResume(active)}>{firstUnanswered(active) + 1}번{resumeDone ? "부터" : ""} 이어 풀기<CbtIcon name="arrow" size={18} /></button>
             <button type="button" className="bk-text-btn" onClick={() => onStart(selected.id)}>처음부터 다시 풀기</button>
           </> : <button type="button" className="bk-btn" onClick={() => onStart(selected.id)}>시작하기<CbtIcon name="arrow" size={18} /></button>}
         </div>
@@ -626,9 +630,9 @@ function ResultScreen({ guest, displayName, dataset, cert, attempt, questions, r
         const index = resultStart + offset;
         if (gridFilter !== "all" && statusOf(question) !== gridFilter) return null;
         const status = attempt.answers[question.id] === undefined ? "미응답" : isCorrectAnswer(question, attempt.answers[question.id]) ? "정답" : "오답";
-        return <button type="button" className={`result-number is-${status === "정답" ? "correct" : status === "오답" ? "wrong" : "unanswered"}`} aria-label={`${index + 1}번 ${status} 상세 보기`} aria-pressed={selectedIndex === index} onClick={() => setSelectedIndex(index)} key={question.id}><b>{index + 1}</b><span aria-hidden="true">{status === "정답" ? "O" : status === "오답" ? "X" : "–"}</span></button>;
+        return <button type="button" className={`result-number is-${status === "정답" ? "correct" : status === "오답" ? "wrong" : "unanswered"}`} aria-label={`${index + 1}번 ${status} 상세 보기`} aria-pressed={selectedIndex === index} onClick={() => setSelectedIndex(index)} key={question.id}><b>{index + 1}</b><span aria-hidden="true">{status === "정답" ? <CbtIcon name="check" size={14} stroke={2.6} /> : status === "오답" ? <CbtIcon name="x" size={14} stroke={2.6} /> : "–"}</span></button>;
       })}</div>
-      {selected && <article className="result-detail"><div className="result-detail-head"><strong>{selectedIndex + 1}번 · {attempt.answers[selected.id] === undefined ? "미응답" : isCorrectAnswer(selected, attempt.answers[selected.id]) ? "정답" : "오답"}</strong><button className="cbt-report-link" onClick={() => onReport(selected)}>오류 신고</button></div><QuestionAnswerInfo question={selected} /><QuestionBody question={selected} heading="h3" /><ol className="result-choice-list">{selected.choices.map((choice, index) => <li className={`${isCorrectAnswer(selected, index) ? "is-correct" : ""}${index === attempt.answers[selected.id] && !isCorrectAnswer(selected, index) ? " is-wrong" : ""}`} key={`${choice.label}-${index}`}><div className="result-choice-heading"><b className="choice-number">{index + 1}</b>{isCorrectAnswer(selected, index) && <b className="result-choice-badge">{gradingAnswerLabel(selected)}</b>}{index === attempt.answers[selected.id] && !isCorrectAnswer(selected, index) && <b className="result-choice-badge">내 답</b>}</div><QuestionChoiceContent choice={choice} sourceImage={selected.displayMode === "source_image"} /></li>)}</ol><div className="result-explanation"><strong>해설</strong><AiQuestionExplanation question={selected} selectedAnswer={attempt.answers[selected.id]} onReport={() => onReport(selected)} />{<QuestionMemo questionId={selected.id} value={store.wrongNotes[selected.id]?.memo || ""} guest={guest} onSave={(memo) => saveStore(saveQuestionMemo(readLocalStore(), selected, memo))} />}</div></article>}
+      {selected && <article className="result-detail"><div className="result-detail-head"><strong>{selectedIndex + 1}번 · {attempt.answers[selected.id] === undefined ? "미응답" : isCorrectAnswer(selected, attempt.answers[selected.id]) ? "정답" : "오답"}</strong><button className="cbt-report-link" onClick={() => onReport(selected)}>오류 신고</button></div><QuestionAnswerInfo question={selected} /><QuestionBody question={selected} heading="h3" /><ol className="result-choice-list">{selected.choices.map((choice, index) => <li className={`${isCorrectAnswer(selected, index) ? "is-correct" : ""}${index === attempt.answers[selected.id] && !isCorrectAnswer(selected, index) ? " is-wrong" : ""}`} key={`${choice.label}-${index}`}><div className="result-choice-heading"><b className="choice-number">{index + 1}</b>{isCorrectAnswer(selected, index) && <b className="result-choice-badge">{gradingAnswerLabel(selected)}</b>}{index === attempt.answers[selected.id] && !isCorrectAnswer(selected, index) && <b className="result-choice-badge">내 답</b>}</div><QuestionChoiceContent choice={choice} sourceImage={selected.displayMode === "source_image"} /></li>)}</ol><div className="result-explanation"><strong>해설</strong><AiQuestionExplanation question={selected} selectedAnswer={attempt.answers[selected.id]} onReport={() => onReport(selected)} /></div>{<QuestionMemo questionId={selected.id} value={store.wrongNotes[selected.id]?.memo || ""} guest={guest} onSave={(memo) => saveStore(saveQuestionMemo(readLocalStore(), selected, memo))} />}</article>}
     </section><p className="cbt-rights-footer">{CBT_RIGHTS_NOTICE}</p></div>{reportQuestion && <ReportModal question={reportQuestion} attemptId={attempt.id} store={store} saveStore={saveStore} onClose={onReportClose} onDone={() => { onReportClose(); setToast("오류 신고를 접수했습니다."); }} />}<Toast message={toast} onDone={() => setToast("")} /></section>;
 }
 
