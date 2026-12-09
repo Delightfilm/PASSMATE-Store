@@ -1,0 +1,3 @@
+WAITING: no answer yet after 60s; run --wait --key 923265db again
+COMP SIDECAR MISSING: .impeccable/mocks/decision/r1-assigned.png, .impeccable/mocks/decision/r1-model-pick.png, .impeccable/mocks/decision/r1-catalog.png, .impeccable/mocks/decision/r1-lexicon.png, .impeccable/mocks/decision/canon.png landed with no prompt sidecar. Every decision comp records the exact prompt that produced it in its sidecar, the image's full file name plus .json (a.png gets a.png.json), as {"prompt": "..."} (generate-image writes it itself, a harness image tool does not), and that prompt is written under the comp rules in C:\Users\Delight\.claude\skills\impeccable\reference\visualize.md. Write each missing sidecar now, and read that file before the next comp prompt if you have not.
+EXIT=3

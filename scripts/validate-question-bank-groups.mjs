@@ -99,6 +99,7 @@ const customRequire = (name) => {
   }
   if (name === "@/lib/question-bank-groups") return groups;
   if (name === "@/components/cbt-home-search") return { CbtHomeSearch: () => null };
+  if (name === "@/components/cbt-my-study") return { hasMyStudy: () => false, CbtMyStudy: () => null };
   if (name === "@/lib/cbt-catalog-layout") {
     const layoutFile = resolve("lib/cbt-catalog-layout.ts");
     const compiled = ts.transpileModule(fs.readFileSync(layoutFile, "utf8"), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText;

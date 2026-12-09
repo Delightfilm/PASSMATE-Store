@@ -1,0 +1,116 @@
+{
+  "title": "문제은행 새 디자인 방향 고르기",
+  "question": "추첨으로 '고사실 배치표' 방향이 배정됐어요. 이대로 갈지, 다른 카드를 고를지, 다시 뽑을지 골라 주세요.",
+  "options": [
+    {
+      "id": "assigned",
+      "label": "고사실 배치표",
+      "kicker": "THE ROLL",
+      "lineage": "시험장 복도 문에 붙는 A4 고사실 배치표·좌석 배치도",
+      "thesis": "문제은행 전체를 시험장 문 앞 배치표처럼: 검은 괘선 표, 굵은 번호, 내 자리가 한눈에",
+      "palette": ["#fbfbf9", "#15181d", "#e9edf2", "#213f7a", "#d0342c", "#1d7a4c"],
+      "materials": ["검은 괘선 표", "굵은 고딕 번호", "도장 빨강"],
+      "viewport": "시험 화면: 왼쪽은 넓은 백지에 문제와 보기 4행, 오른쪽 답안지는 좌석 배치도 격자(번호 칸=문제, 칠한 칸=푼 문제, 빨간 빗금=오답, 굵은 테두리=지금 문제)",
+      "risk": "괘선이 과하면 관공서 서류처럼 딱딱하고 휴대폰에서 빽빽해질 수 있어요",
+      "raised": [
+        { "from": "challenger-splitflap", "raise": "문항 수·점수·시간은 고정 칸의 표 숫자로, 열 위치가 절대 움직이지 않음" },
+        { "from": "challenger-metro", "raise": "둥근 카드 상자를 지우고 괘선과 여백만으로 구역을 나눔" },
+        { "from": "challenger-transit", "raise": "과목마다 고정 색 하나를 답안지·결과·단원 화면에서 똑같이 사용" },
+        { "from": "challenger-timetable", "raise": "글자 크기는 4단계만, 위계는 굵기와 반전(검은 칸 흰 글자)으로" }
+      ],
+      "comp": ".impeccable/mocks/decision/assigned.png"
+    },
+    {
+      "id": "model-pick",
+      "label": "OMR 답안카드",
+      "kicker": "IMPECCABLE’S PICK",
+      "lineage": "컴퓨터용 사인펜으로 칠하는 OMR 카드",
+      "thesis": "답을 고르는 순간이 OMR 칸을 검게 칠하는 손맛이 되는 문제은행",
+      "palette": ["#fffaf7", "#e0566b", "#111111", "#f3d9de", "#1d4ed8"],
+      "materials": ["붉은 인쇄 격자", "검은 마킹 타원", "타이밍 마크"],
+      "viewport": "시험 화면 오른쪽 답안지가 진짜 OMR 세로 열(번호+①②③④ 타원), 보기를 고르면 해당 타원이 검게 칠해짐",
+      "risk": "가장 먼저 떠오르는 뻔한 선택이고, 붉은 인쇄색이 오답 빨강과 겹쳐 상태가 헷갈릴 수 있어요",
+      "comp": ".impeccable/mocks/decision/model-pick.png"
+    },
+    {
+      "id": "challenger-pass",
+      "label": "수험표 + 안내 전광판",
+      "verdict": "competitive",
+      "lineage": "탑승권과 게이트 안내판",
+      "thesis": "시험 머리말은 칸으로 나뉜 수험표, 회차 목록은 바뀐 칸만 불이 들어오는 안내판",
+      "palette": ["#ffffff", "#101820", "#eef1f4", "#ff7a00"],
+      "materials": ["칸 나뉜 수험표", "고정폭 숫자", "변경 알림 색 하나"],
+      "viewport": "시험 화면 머리에 수험표처럼 칸이 나뉜 줄(종목 | 회차 | 수험번호 | 남은 시간), 답이 바뀐 문항만 알림색 유지",
+      "case": "수험표는 수험생에게 익숙해 잘 녹아들지만, 항공권 문법이 문제 풀이 화면에는 다소 낯설어요",
+      "risk": "공항 느낌이 강해지면 시험과 상관없는 장식으로 읽혀요",
+      "comp": ".impeccable/mocks/decision/challenger-pass.png",
+      "hero": "https://impeccable.style/worlds/cards/vernacular-ephemera-boarding-pass-and-gate-board-hero.webp",
+      "board": "https://impeccable.style/worlds/cards/vernacular-ephemera-boarding-pass-and-gate-board.webp"
+    },
+    {
+      "id": "challenger-splitflap",
+      "label": "역 출발 안내판",
+      "verdict": "declined",
+      "lineage": "기차역 플랩 전광판",
+      "thesis": "회차 목록을 플랩이 넘어가는 출발 안내판으로",
+      "palette": ["#121212", "#f5f5f0", "#f2a900"],
+      "materials": ["검은 플랩", "흰 글자"],
+      "viewport": "회차가 출발 시각처럼 줄지어 넘어감",
+      "case": "수험생과 연결이 약하고 문제 읽기에 방해돼요",
+      "kept": "숫자를 고정 칸에 두는 규율",
+      "risk": "놀이공원처럼 보임"
+    },
+    {
+      "id": "challenger-transit",
+      "label": "지하철 노선도",
+      "verdict": "declined",
+      "lineage": "도시 철도 노선도",
+      "thesis": "과목을 노선처럼 색으로 잇기",
+      "palette": ["#0b1d3a", "#e2231a", "#0067b1", "#f5a200", "#00a84d"],
+      "materials": ["색 노선", "환승 원"],
+      "viewport": "과목 노선 위 문제 역",
+      "case": "문제 풀이와 관계가 멀어요",
+      "kept": "과목별 고정 색",
+      "risk": "장식 과다"
+    },
+    {
+      "id": "challenger-metro",
+      "label": "메트로 타일",
+      "verdict": "declined",
+      "lineage": "평면 타일 UI",
+      "thesis": "글자 자체가 인터페이스",
+      "palette": ["#000000", "#00aba9", "#ffffff"],
+      "materials": ["평면 타일", "큰 소문자"],
+      "viewport": "가로로 미는 타일 화면",
+      "case": "한글 시험 문제와 맞지 않아요",
+      "kept": "상자·테두리 장식 삭제",
+      "risk": "문제 읽기 방해"
+    },
+    {
+      "id": "challenger-timetable",
+      "label": "시간표 슬라이드",
+      "verdict": "declined",
+      "lineage": "항공 시간표 책자",
+      "thesis": "한 가지 글자 크기, 위계는 굵기로",
+      "palette": ["#e7b416", "#1f2a33", "#f4efe1"],
+      "materials": ["기울어진 유리판"],
+      "viewport": "기울어진 슬라이드 줄",
+      "case": "기울기·노랑 바닥이 읽기를 해쳐요",
+      "kept": "글자 크기 단계 최소화",
+      "risk": "가독성 손상"
+    }
+  ],
+  "reroll": { "registers": ["safer", "bolder"] },
+  "buildPath": { "value": "code", "toggle": true },
+  "canon": true,
+  "canonCard": {
+    "label": "업계 표준형",
+    "thesis": "다른 학습 사이트들이 쓰는 깔끔한 카드형 화면을 제대로 다듬은 것",
+    "palette": ["#ffffff", "#111827", "#2563eb"],
+    "materials": ["흰 카드", "파란 강조"],
+    "viewport": "익숙한 카드·버튼 배치를 높은 완성도로",
+    "risk": "지금처럼 다른 사이트와 구별이 안 될 수 있어요",
+    "comp": ".impeccable/mocks/decision/canon.png"
+  },
+  "steer": true
+}

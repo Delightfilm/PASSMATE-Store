@@ -61,6 +61,8 @@ const clientRequire = (name) => {
   if (name === "@/components/question-choice-content") return { QuestionChoiceContent: ({ choice }) => React.createElement("span", null, choice.text) };
   if (name === "@/components/practical/practical-tab") return { PracticalTab: () => null };
   if (name === "@/components/cbt-home-search") return { CbtHomeSearch: () => null };
+  if (name === "@/components/cbt-my-study") return { hasMyStudy: () => false, CbtMyStudy: () => null, VerdictText: () => null, firstUnanswered: () => 0, resumableAttempt: () => undefined };
+  if (name === "@/components/cbt-icons") return { CbtIcon: () => null };
   if (name.startsWith("@/lib/")) return { certSlug: (cert) => cert.name };
   return createRequire(clientPath)(name);
 };

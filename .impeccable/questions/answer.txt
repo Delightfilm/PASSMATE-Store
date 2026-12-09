@@ -1,0 +1,5 @@
+ANSWER: {"optionId":"canon","steer":"","comp":".impeccable/mocks/decision/canon.png","buildPath":"code","buildPathFlipped":false}
+CHOSEN COMP: the decision comp at that path is compositional option one. On a comp-led build the comp round adds two variations beside it; on a code-led build it returns at the finish review as the critique reference. Never regenerate it from scratch.
+CANON CHOSEN: the user picked the category standard on purpose. Ask once for two or three products this should sit alongside; their craft level becomes the quality bar. Execute the canon at full commitment, conventions embraced without irony or smuggled quirk.
+BUILD PATH: code (the round’s recorded default). Code-led: no comp is owed; a comp that already rendered rides at the finish review as the critique reference, and the ambition lives in the direction contract.
+EXIT=0

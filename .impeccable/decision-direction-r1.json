@@ -1,0 +1,83 @@
+{
+  "title": "문제은행 새 디자인 방향 고르기 (다시 뽑기 1)",
+  "question": "새로 뽑은 결과 '독서실 스탠드' 방향이 배정됐어요. 이대로 갈지, 다른 카드를 고를지, 또 뽑을지 골라 주세요.",
+  "options": [
+    {
+      "id": "assigned",
+      "label": "독서실 스탠드",
+      "kicker": "THE ROLL",
+      "lineage": "밤의 독서실 칸막이 책상과 스탠드 불빛",
+      "thesis": "지금 푸는 문제 하나에만 스탠드 불빛이 떨어지고 나머지는 한 톤 물러나는 집중형 문제은행",
+      "palette": ["#24272c", "#fbf7ee", "#f2b34a", "#1a1a1a", "#d8432f", "#2f7d55"],
+      "materials": ["짙은 칸막이 색 머리·옆판", "따뜻한 종이 흰색", "스탠드 호박색 한 점"],
+      "viewport": "시험 화면: 짙은 칸막이 색 상단 바와 오른쪽 답안지 판, 가운데 문제 종이만 밝게 떠 있고 지금 문제·고른 보기에만 호박색 불빛 테두리",
+      "risk": "짙은 바탕이 낮에는 무겁게 느껴질 수 있고, 호박색을 아끼지 않으면 분위기만 남아요",
+      "raised": [
+        { "from": "challenger-orienteering", "raise": "호박색 불빛은 '지금 문제' 하나에만 예약, 다른 곳엔 절대 안 씀" },
+        { "from": "challenger-darkroom", "raise": "회색은 한 계열 11단계만 써서 바탕·괘선·보조 글자를 정리" },
+        { "from": "challenger-cassette", "raise": "과목별 소요 시간·남은 시간을 오른쪽 정렬 고정폭 숫자로" },
+        { "from": "challenger-mono", "raise": "파란 주 버튼은 화면당 하나, 나머지 버튼은 글자형" }
+      ],
+      "comp": ".impeccable/mocks/decision/r1-assigned.png"
+    },
+    {
+      "id": "model-pick",
+      "label": "빨간 색연필 채점지",
+      "kicker": "IMPECCABLE’S PICK",
+      "lineage": "선생님이 빨간 색연필로 채점한 시험지와 형광펜 오답노트",
+      "thesis": "채점이 빨간 동그라미와 빗금으로 그어지고, 점수가 모서리에 크게 쓰이는 문제은행",
+      "palette": ["#ffffff", "#141414", "#d6332b", "#fff27a", "#1d4ed8"],
+      "materials": ["흰 시험지", "빨간 색연필 ○·／", "형광펜 줄"],
+      "viewport": "즉시 채점하면 문제 번호에 빨간 동그라미(정답) 또는 빗금(오답)이 손으로 긋듯 그려지고, 결과 화면 모서리에 점수를 크게 동그라미",
+      "risk": "한국식 빨간 동그라미=정답이 웹의 빨강=오류와 충돌해서 모양으로만 구분해야 해요. 시험지 느낌이 흔한 편이에요",
+      "comp": ".impeccable/mocks/decision/r1-model-pick.png"
+    },
+    {
+      "id": "challenger-catalog",
+      "label": "행사장 카탈로그",
+      "verdict": "competitive",
+      "lineage": "만화 행사 부스 카탈로그 (번호 격자 + 볼펜 동그라미)",
+      "thesis": "종목·회차를 번호 붙은 촘촘한 격자로, 고른 칸엔 볼펜 동그라미, 푼 칸엔 줄",
+      "palette": ["#f2f0ea", "#111111", "#2a6fdb"],
+      "materials": ["한 색 인쇄 격자", "볼펜 동그라미"],
+      "viewport": "종목 첫 화면이 번호 붙은 촘촘한 칸 격자, 이미 푼 회차는 줄이 그어짐",
+      "case": "727개 종목·1만 회차를 한눈에 훑기엔 강하지만, 수험생에겐 낯선 세계예요",
+      "risk": "칸이 너무 작으면 휴대폰에서 누르기 어려워요",
+      "comp": ".impeccable/mocks/decision/r1-catalog.png",
+      "hero": "https://impeccable.style/worlds/cards/pop-culture-shelf-doujin-event-catalog-hero.webp",
+      "board": "https://impeccable.style/worlds/cards/pop-culture-shelf-doujin-event-catalog.webp"
+    },
+    {
+      "id": "challenger-lexicon",
+      "label": "사전 지면",
+      "verdict": "competitive",
+      "lineage": "옛 사전의 고정 행폭 본문과 머리 안내어",
+      "thesis": "문제·보기를 읽기 좋은 고정 행폭으로, 화면 머리엔 지금 보이는 범위(문제 21–40)를 표시",
+      "palette": ["#faf6ec", "#161412", "#b8402a"],
+      "materials": ["고정 행폭 본문", "머리 안내어", "바깥 여백 색인"],
+      "viewport": "문제 본문 한 줄 55~72자 고정, 바깥 여백에 과목 색인, 머리 줄에 현재 범위",
+      "case": "긴 문제를 읽기엔 가장 좋지만, 크림색 바탕+명조는 흔한 'AI 감성'에 가까워질 위험",
+      "risk": "책처럼 보여 조작 화면 느낌이 약해질 수 있어요",
+      "comp": ".impeccable/mocks/decision/r1-lexicon.png",
+      "hero": "https://impeccable.style/worlds/cards/rw-lexicon-shoulder-and-plate-hero.webp",
+      "board": "https://impeccable.style/worlds/cards/rw-lexicon-shoulder-and-plate.webp"
+    },
+    { "id": "challenger-darkroom", "label": "암실 노출 기록", "verdict": "declined", "lineage": "사진 암실 기록지", "thesis": "겹친 반투명 판과 해칭", "palette": ["#1b1b1b", "#d9d9d9", "#c0399a"], "materials": ["반투명 판", "해칭"], "viewport": "겹친 판 사이 이동", "case": "수험생과 무관하고 읽기를 해쳐요", "kept": "회색 한 계열 단계만 쓰는 규율", "risk": "난해함" },
+    { "id": "challenger-orienteering", "label": "오리엔티어링 지도", "verdict": "declined", "lineage": "산악 지도와 보라색 코스", "thesis": "지형 위 보라 코스", "palette": ["#ffffff", "#8a3ab9", "#b5651d"], "materials": ["등고선", "코스선"], "viewport": "지도 위 코스", "case": "문제 풀이와 관계가 멀어요", "kept": "지금 위치 하나에만 예약된 색", "risk": "장식 과다" },
+    { "id": "challenger-mono", "label": "단색 제품 소개", "verdict": "declined", "lineage": "소프트웨어 마케팅 페이지", "thesis": "거의 무채색, 강조색 몇 번", "palette": ["#fafafa", "#111111", "#4f46e5"], "materials": ["무채색 단계"], "viewport": "주장과 화면 증거", "case": "업계 표준과 거의 같아 새로움이 없어요", "kept": "강조색을 아끼는 규율", "risk": "평범" },
+    { "id": "challenger-cassette", "label": "카세트 J카드", "verdict": "declined", "lineage": "믹스테이프 손글씨 목록", "thesis": "A면·B면 손글씨 목록", "palette": ["#ffffff", "#1f3fbf", "#c8102e"], "materials": ["볼펜 손글씨"], "viewport": "접힌 카드", "case": "시험과 연결이 약해요", "kept": "시간을 오른쪽 정렬 숫자로 맞추는 규율", "risk": "장난스러움" }
+  ],
+  "reroll": { "registers": ["safer", "bolder"] },
+  "buildPath": { "value": "code", "toggle": true },
+  "canon": true,
+  "canonCard": {
+    "label": "업계 표준형",
+    "thesis": "다른 학습 사이트들이 쓰는 깔끔한 카드형 화면을 제대로 다듬은 것",
+    "palette": ["#ffffff", "#111827", "#2563eb"],
+    "materials": ["흰 카드", "파란 강조"],
+    "viewport": "익숙한 카드·버튼 배치를 높은 완성도로",
+    "risk": "지금처럼 다른 사이트와 구별이 안 될 수 있어요",
+    "comp": ".impeccable/mocks/decision/canon.png"
+  },
+  "steer": true
+}
