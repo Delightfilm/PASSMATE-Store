@@ -63,7 +63,7 @@ const clientRequire = (name) => {
   if (name === "@/components/cbt-home-search") return { CbtHomeSearch: () => null };
   if (name === "@/components/cbt-my-study") return { hasMyStudy: () => false, CbtMyStudy: () => null, VerdictText: () => null, firstUnanswered: () => 0, resumableAttempt: () => undefined };
   if (name === "@/components/cbt-icons") return { CbtIcon: () => null };
-  if (name.startsWith("@/lib/")) return { certSlug: (cert) => cert.name };
+  if (name.startsWith("@/lib/")) return { certSlug: (cert) => cert.name, readAttemptMeta: () => ({}), writeAttemptMeta: () => {} };
   return createRequire(clientPath)(name);
 };
 new Script(`(function(require,module,exports){${clientOutput}\nexports.LearningScreen=LearningScreen;})`).runInThisContext()(clientRequire, client, client.exports);
