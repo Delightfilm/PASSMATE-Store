@@ -15,21 +15,24 @@ export function SiteFooter({ links }: { links?: ReactNode } = {}) {
     <footer className="site-footer site-footer--business">
       <div className="footer-container">
         <div className="footer-topline">
-          <p className="footer-copyright">© 2026 PASSMATE</p>
+          <p className="footer-brand">PASSMATE</p>
           <nav className="footer-navigation" aria-label="하단 메뉴">
             <Link href="/cbt/" prefetch={false}>문제은행</Link>
             <Link href="/practical/" prefetch={false}>실기</Link>
             <Link href="/store/" prefetch={false}>스토어</Link>
             <Link href="/library/" prefetch={false}>내 자료</Link>
+          </nav>
+        </div>
+        {links}
+        <div className="footer-business-block">
+          <nav className="footer-legal" aria-label="약관 및 문의">
             <Link href="/terms/" prefetch={false}>이용약관</Link>
             <Link href="/privacy/" prefetch={false}><strong>개인정보처리방침</strong></Link>
             {(analyticsAvailable || firstPartyAnalyticsAvailable) && <Link href="/analytics-settings/" prefetch={false}>분석 설정</Link>}
             {businessInfo.email && <a href={`mailto:${businessInfo.email}`}>문의</a>}
           </nav>
-        </div>
-        {links}
-        <div className="footer-business-block">
           <BusinessInformation />
+          <p className="footer-copyright">© 2026 PASSMATE</p>
         </div>
       </div>
     </footer>
