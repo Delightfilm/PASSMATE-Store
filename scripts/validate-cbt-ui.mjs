@@ -55,6 +55,7 @@ const clientRequire = (name) => {
   if (name === "@/components/ai-question-explanation") return { AiQuestionExplanation: () => null };
   if (name === "@/components/cbt-question-review") return { QuestionResponseStats: () => null, QuestionMemo: () => null };
   if (name === "@/components/question-bank-loading") return { QuestionBankLoading: () => null };
+  if (name === "@/components/skeleton") return { CatalogSkeleton: () => null, SubjectSkeleton: () => null, ExamSkeleton: () => null, RecordsSkeleton: () => null, PracticalSkeleton: () => null, AccountSkeleton: () => null };
   if (name === "@/components/question-answer-info") return { QuestionAnswerInfo: () => null };
   if (name === "@/components/question-body") return { QuestionBody: ({ question }) => React.createElement("h1", null, question.stem) };
   if (name === "@/components/question-choice-content") return { QuestionChoiceContent: ({ choice }) => React.createElement("span", null, choice.text) };
