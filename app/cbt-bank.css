@@ -632,3 +632,6 @@ body:has(.cbt-settings-backdrop, .cbt-answer-backdrop) .cbt-toast { display: non
 @media (max-width: 767px) {
   body .site-header .auth-nav--signed-in .auth-menu-label { display: none; }
 }
+
+/* 제출 전 점검: 왼쪽 카드가 오른쪽 높이만큼 늘어나 빈칸이 생기지 않게 */
+.cbt-review-grid { align-items: start; }

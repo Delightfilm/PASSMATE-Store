@@ -421,7 +421,15 @@ function ExamScreen({ dataset, store, saveStore, certParam, attemptId, user }: {
   useEffect(() => { document.body.classList.toggle("cbt-exam-active", attempt?.status === "in_progress"); return () => document.body.classList.remove("cbt-exam-active"); }, [attempt?.status]);
   useEffect(() => { try { const saved = localStorage.getItem("cbt-answer-position"); if (saved === "a" || saved === "b") setLayoutMode(saved); } catch { /* Storage can be disabled. */ } }, []);
   function setAnswerPosition(position: "a" | "b") { setLayoutMode(position); setSheetOpen(false); try { localStorage.setItem("cbt-answer-position", position); } catch { /* Keep the in-memory preference. */ } }
-  useEffect(() => { document.querySelector<HTMLElement>('.cbt-answer-row.is-current')?.scrollIntoView({ block: "nearest", inline: "nearest" }); }, [selected, sheetOpen, layoutMode]);
+  useEffect(() => {
+    const row = document.querySelector<HTMLElement>('.cbt-answer-row.is-current');
+    const box = row?.closest<HTMLElement>('.cbt-answer-scroll');
+    if (!row) return;
+    if (!box || box.scrollHeight <= box.clientHeight) { row.scrollIntoView({ block: "nearest", inline: "nearest" }); return; }
+    // 페이지는 건드리지 않고 답안지 목록만 움직인다. 위아래 한 줄 여유 안에 있으면 그대로 둔다.
+    const r = row.getBoundingClientRect(), b = box.getBoundingClientRect();
+    if (r.top < b.top + r.height || r.bottom > b.bottom - r.height) box.scrollTop += r.top - b.top - (box.clientHeight - r.height) / 2;
+  }, [selected, sheetOpen, layoutMode]);
   useEffect(() => { if (!attempt || attempt.status !== "in_progress") return; const beforeUnload = (event: BeforeUnloadEvent) => { event.preventDefault(); event.returnValue = ""; }; const back = () => { window.history.pushState({ cbtGuard: true }, "", window.location.href); setModal("exit"); }; window.history.pushState({ cbtGuard: true }, "", window.location.href); window.addEventListener("beforeunload", beforeUnload); window.addEventListener("popstate", back); return () => { window.removeEventListener("beforeunload", beforeUnload); window.removeEventListener("popstate", back); }; }, [attempt?.id, attempt?.status]);
   const finish = useCallback(async () => {
     if (!attempt || attempt.status !== "in_progress" || finishedIds.current.has(attempt.id)) return;
