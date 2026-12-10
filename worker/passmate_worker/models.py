@@ -16,6 +16,7 @@ class IssuanceJob:
     product_version: str
     edition_year: int | None
     artifact_code: str
+    master_key: str | None = None
 
     @classmethod
     def from_payload(cls, payload: dict) -> "IssuanceJob":
@@ -58,6 +59,11 @@ class IssuanceJob:
                 else None
             ),
             artifact_code=str(payload["artifact_code"]),
+            master_key=(
+                str(payload["master_key"])
+                if payload.get("master_key")
+                else None
+            ),
         )
 
 

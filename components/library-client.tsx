@@ -21,8 +21,20 @@ type LibraryRow = LibraryGrant & {
   product_versions: {
     version: string;
     edition_year: number | null;
+    artifact_codes: string[] | null;
   } | null;
 };
+
+const NOTE_COMPONENT_LABELS: Record<string, string> = {
+  core: "핵심개념 요약노트",
+  sheet: "공식·수치 한눈표",
+  check: "시험 직전 체크리스트",
+};
+
+function noteComponents(row: LibraryRow) {
+  const codes = row.product_versions?.artifact_codes ?? [];
+  return ["core", "sheet", "check"].filter((code) => codes.includes(code));
+}
 
 export function LibraryClient() {
   const router = useRouter();
@@ -52,7 +64,7 @@ export function LibraryClient() {
       const { data, error: queryError } = await supabase
         .from("entitlements")
         .select(
-          "id,status,granted_at,product_id,product_version_id,source_order_id,products(title,slug,display_year),product_versions(version,edition_year)"
+          "id,status,granted_at,product_id,product_version_id,source_order_id,products(title,slug,display_year),product_versions(version,edition_year,artifact_codes)"
         )
         .eq("status", "active")
         .order("granted_at", { ascending: false });
@@ -154,10 +166,22 @@ export function LibraryClient() {
             </div>
 
             <div className="library-item-action">
-              <DownloadButton
-                entitlementId={row.id}
-                ready={ready}
-              />
+              {noteComponents(row).length > 0 ? (
+                noteComponents(row).map((code) => (
+                  <DownloadButton
+                    key={code}
+                    entitlementId={row.id}
+                    ready={ready}
+                    artifactCode={code}
+                    label={NOTE_COMPONENT_LABELS[code]}
+                  />
+                ))
+              ) : (
+                <DownloadButton
+                  entitlementId={row.id}
+                  ready={ready}
+                />
+              )}
             </div>
           </article>
         );

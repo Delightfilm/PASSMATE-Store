@@ -14,6 +14,7 @@ class ConfigError(ValueError):
 _WORKER_ID_RE = re.compile(r"^[A-Za-z0-9._:-]{3,128}$")
 _BUCKET_RE = re.compile(r"^[A-Za-z0-9._-]{3,63}$")
 _PROCESSOR_MODES = {"disabled", "reference", "production"}
+_STORAGE_MODES = {"nas", "supabase"}
 
 
 def _required(name: str) -> str:
@@ -70,6 +71,7 @@ class Settings:
     work_root: Path
     output_root: Path
     processor_mode: str = "disabled"
+    storage_mode: str = "nas"
     storage_bucket: str = "passmate-artifacts"
     poll_seconds: int = 10
     lease_seconds: int = 300
@@ -102,6 +104,15 @@ class Settings:
             raise ConfigError(
                 "PASSMATE_PROCESSOR_MODE must be one of "
                 "disabled, reference, production"
+            )
+
+        storage_mode = os.getenv(
+            "PASSMATE_STORAGE_MODE",
+            "nas",
+        ).strip().lower()
+        if storage_mode not in _STORAGE_MODES:
+            raise ConfigError(
+                "PASSMATE_STORAGE_MODE must be one of nas, supabase"
             )
 
         server_key, legacy_server_key = _server_key()
@@ -164,6 +175,7 @@ class Settings:
                 os.getenv("PASSMATE_OUTPUT_ROOT", "/data/output")
             ),
             processor_mode=processor_mode,
+            storage_mode=storage_mode,
             storage_bucket=storage_bucket,
             poll_seconds=_positive_int(
                 "PASSMATE_POLL_SECONDS",

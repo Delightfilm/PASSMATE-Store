@@ -81,6 +81,8 @@ class LocalArtifactStore(ArtifactStore):
                 temp_path = Path(temp.name)
 
             shutil.copyfile(source, temp_path)
+            # The NAS download server runs as a different user and needs read.
+            temp_path.chmod(0o644)
             temp_path.replace(target)
             digest = sha256_file(target)
             size = target.stat().st_size

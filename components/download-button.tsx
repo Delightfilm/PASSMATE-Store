@@ -7,9 +7,13 @@ import { getSupabaseBrowserClient } from "@/lib/supabase-browser";
 export function DownloadButton({
   entitlementId,
   ready,
+  artifactCode,
+  label = "PDF 다운로드",
 }: {
   entitlementId: string;
   ready: boolean;
+  artifactCode?: string;
+  label?: string;
 }) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
@@ -38,7 +42,9 @@ export function DownloadButton({
           apikey: key,
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ entitlementId }),
+        body: JSON.stringify(
+          artifactCode ? { entitlementId, artifactCode } : { entitlementId }
+        ),
       });
 
       if (response.status === 409) {
@@ -69,11 +75,11 @@ export function DownloadButton({
         className="library-download-button"
         onClick={download}
         disabled={!ready || busy}
-        aria-label={!ready ? "자료 준비 중" : busy ? "PDF 다운로드 준비 중" : "PDF 다운로드"}
+        aria-label={!ready ? label + " 준비 중" : busy ? label + " 준비 중" : label}
       >
-        {busy ? "준비 중..." : ready ? "PDF 다운로드" : "준비 중"}
+        {busy ? "준비 중..." : ready ? label : "준비 중"}
       </button>
-      {!ready && <span className="library-download-note">준비가 끝나면 여기서 내려받을 수 있어요</span>}
+      {!ready && !artifactCode && <span className="library-download-note">준비가 끝나면 여기서 내려받을 수 있어요</span>}
       {message && <span className="library-download-note">{message}</span>}
     </div>
   );

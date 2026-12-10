@@ -5,7 +5,7 @@ from pathlib import Path
 import tempfile
 
 from .errors import WorkerError
-from .manifest import MasterManifest
+from .manifest import NOTE_COMPONENTS, MasterManifest, NoteMasterManifest
 from .models import ArtifactResult, IssuanceJob
 from .processor import _safe_segment, sha256_file
 from .storage import ArtifactStore
@@ -59,7 +59,41 @@ class ProductionPdfProcessor:
             f"{job.order_id}/{job.job_id}-g{job.generation}.pdf"
         )
 
-    def process(self, job: IssuanceJob) -> ArtifactResult:
+    def _master_key_directory(self, master_key: str) -> Path:
+        parts = master_key.split("/")
+        if not parts or any(not part for part in parts):
+            raise WorkerError(
+                "INVALID_JOB",
+                "master_key is malformed",
+                retryable=False,
+            )
+        directory = self.master_root
+        for part in parts:
+            directory = directory / _safe_segment(part, "master_key")
+        directory = directory.resolve()
+        if self.master_root not in directory.parents:
+            raise WorkerError(
+                "INVALID_JOB",
+                "resolved MASTER version path escaped root",
+                retryable=False,
+            )
+        return directory
+
+    def _resolve_master(self, job: IssuanceJob) -> Path:
+        if job.artifact_code in NOTE_COMPONENTS:
+            if not job.master_key:
+                raise WorkerError(
+                    "INVALID_JOB",
+                    "component jobs require master_key",
+                    retryable=False,
+                )
+            version_dir = self._master_key_directory(job.master_key)
+            return NoteMasterManifest.load(version_dir).file_for(
+                artifact_code=job.artifact_code,
+                version=job.product_version,
+                directory=version_dir,
+            )
+
         if job.artifact_code != "bundle":
             raise WorkerError(
                 "INVALID_JOB",
@@ -69,12 +103,15 @@ class ProductionPdfProcessor:
 
         version_dir = self._version_directory(job)
         manifest = MasterManifest.load(version_dir)
-        master = manifest.validate_for_job(
+        return manifest.validate_for_job(
             product_code=job.product_code,
             product_version=job.product_version,
             edition_year=job.edition_year,
             directory=version_dir,
         )
+
+    def process(self, job: IssuanceJob) -> ArtifactResult:
+        master = self._resolve_master(job)
 
         self.work_root.mkdir(parents=True, exist_ok=True)
 

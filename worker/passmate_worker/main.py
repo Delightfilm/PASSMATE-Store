@@ -8,7 +8,7 @@ from .client import SupabaseRpcClient
 from .config import ConfigError, Settings
 from .final_processor import ProductionPdfProcessor
 from .processor import ReferenceCopyProcessor
-from .storage import SupabaseArtifactStore
+from .storage import ArtifactStore, LocalArtifactStore, SupabaseArtifactStore
 from .transformer import PypdfRewriteTransformer
 from .version import WORKER_VERSION
 from .worker import PassmateWorker
@@ -29,17 +29,23 @@ def build_worker(settings: Settings) -> PassmateWorker:
             enabled=settings.allow_reference_copy,
         )
     elif settings.processor_mode == "production":
-        store = SupabaseArtifactStore(
-            settings.supabase_url,
-            settings.server_key,
-            bucket=settings.storage_bucket,
-            timeout_seconds=max(settings.request_timeout_seconds, 60),
-        )
+        store: ArtifactStore
+        if settings.storage_mode == "nas":
+            # Issued PDFs stay on the NAS; the download server streams them
+            # with short-lived signed links.
+            store = LocalArtifactStore(settings.output_root)
+        else:
+            store = SupabaseArtifactStore(
+                settings.supabase_url,
+                settings.server_key,
+                bucket=settings.storage_bucket,
+                timeout_seconds=max(settings.request_timeout_seconds, 60),
+            )
         processor = ProductionPdfProcessor(
             master_root=settings.master_root,
             work_root=settings.work_root,
             store=store,
-            transformer=PypdfRewriteTransformer(),
+            transformer=PypdfRewriteTransformer(stamp_order=True),
             require_output_differs_from_master=True,
         )
     else:
@@ -90,9 +96,10 @@ def main() -> int:
 
     if args.check_config:
         logging.info(
-            "configuration OK worker_id=%s mode=%s bucket=%s key_type=%s version=%s",
+            "configuration OK worker_id=%s mode=%s storage=%s bucket=%s key_type=%s version=%s",
             settings.worker_id,
             settings.processor_mode,
+            settings.storage_mode,
             settings.storage_bucket,
             "legacy" if settings.legacy_server_key else "secret",
             WORKER_VERSION,

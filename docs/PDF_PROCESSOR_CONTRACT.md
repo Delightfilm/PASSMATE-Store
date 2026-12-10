@@ -94,3 +94,10 @@ V5 선행작업에서 \`SupabaseArtifactStore\`가 추가되었다.
 - object key는 기존 PII-free \`issued/...pdf\` 규칙 유지
 - public URL을 생성하거나 DB에 저장하지 않음
 - 고객 다운로드 URL 생성은 Worker가 아니라 \`download-url\` Edge Function 책임
+
+## Note component addendum (2026-12-10)
+
+- Jobs with `artifact_code` `core|sheet|check` require `master_key` (e.g. `notes/gas/2026-v1.1`). The directory holds `CORE.pdf`, `SHEET.pdf`, `CHECK.pdf` and `MASTER_MANIFEST.json` (`schema: passmate-note-master/1`, sha256 per file).
+- The version in the manifest must equal the job's product version; every file hash is checked before use.
+- Production transformer stamps `PASSMATE ORDER <order_id>` (6pt grey, bottom-left) on every page and sets `/PassmateOrder`, `/PassmateJob` metadata. No name, email or phone.
+- `PASSMATE_STORAGE_MODE=nas` (default) writes to `LocalArtifactStore(PASSMATE_OUTPUT_ROOT)` with mode 0644 so the download server can read it.

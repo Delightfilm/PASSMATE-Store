@@ -332,3 +332,9 @@ loop:
 ## P0 stale-worker safety addendum
 
 When `renew_issuance_lease()` reports `false`, the Worker must not complete the job and must leave any deterministic published final object untouched. `discard()` is reserved for unpublished local temporary output; it must never delete a shared final Storage key. Cleanup of an orphaned shared key requires an ownership-aware server lifecycle, separate from stale-worker error handling.
+
+## Note component addendum (2026-12-10)
+
+- `enqueue_order_issuance` creates one job per `product_versions.artifact_codes` entry. Existing products keep `['bundle']`.
+- Claim payload adds `master_key` (nullable). Workers ignore it for `bundle`.
+- Order fulfillment is `ready` only when every component job's latest generation succeeded (existing `refresh_order_fulfillment` rule).
