@@ -144,14 +144,15 @@ Deno.serve(async (req: Request) => {
   }
 
   if (
-    payment.paymentId !== paymentId ||
+    // PortOne V2 GET /payments/{id} returns the payment id as `id`.
+    (payment.id ?? payment.paymentId) !== paymentId ||
     payment.storeId !== expectedStoreId ||
     payment.currency !== "KRW" ||
     attempt.currency !== "KRW"
   ) {
     console.error("PortOne authoritative payment identity mismatch", {
       paymentId,
-      providerPaymentId: payment.paymentId ?? null,
+      providerPaymentId: payment.id ?? payment.paymentId ?? null,
       providerStoreId: payment.storeId ?? null,
       providerCurrency: payment.currency ?? null,
     });
