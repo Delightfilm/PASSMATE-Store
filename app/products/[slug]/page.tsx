@@ -9,6 +9,8 @@ import { ProductPurchaseOptions } from "@/components/product-purchase-options";
 import { getServerProductPrices } from "@/lib/server-product-prices";
 import { getPackageSlug } from "@/lib/cart";
 import { ProductSectionNav } from "@/components/product-section-nav";
+import { coverTitleLines } from "@/components/product-thumbnail";
+import { getProductPreviews } from "@/lib/product-previews";
 import {
   getCoreProductTitle,
   getCustomerCopy,
@@ -32,7 +34,12 @@ export default async function ProductPage({
   const { slug } = await params;
   const product = await getProduct(slug);
   if (!product) notFound();
-  const prices = await getServerProductPrices([getPackageSlug(slug, "core"), getPackageSlug(slug, "pass")]);
+  const passSlug = getPackageSlug(slug, "pass");
+  const prices = await getServerProductPrices([getPackageSlug(slug, "core"), passSlug]);
+  // Price lookup failure keeps both packages; a successful lookup without the pass slug means core only.
+  const packages = prices[passSlug] !== undefined || prices[slug] === undefined ? (["core", "pass"] as const) : (["core"] as const);
+  const [coverImage, ...previewPages] = getProductPreviews(product.code);
+  const description = getCustomerCopy(product.description);
 
   const isStageSoundCore = product.code === "PM-SS3-CORE";
   const displayTitle = getCoreProductTitle(product.title);
@@ -45,23 +52,21 @@ export default async function ProductPage({
           <ProductGallery
             theme={isStageSoundCore ? "light" : "dark"}
             year={product.year}
-            titleLines={
-              isStageSoundCore
-                ? ["무대음향", "3급"]
-                : ["컴퓨터활용능력", "2급"]
-            }
+            titleLines={coverTitleLines(product.title)}
             series={isStageSoundCore ? "STAGE SOUND" : "PASSMATE"}
+            coverImage={coverImage}
+            pages={previewPages}
           />
         </div>
         <div className="product-info">
           <span className="pill">핵심노트</span>
-          <h1>{product.year}<br/>{displayTitle}</h1>
-          <p>{getCustomerCopy(product.description)}</p>
+          <h1>{product.year ? <>{product.year}<br/></> : null}{displayTitle}</h1>
+          {description ? <p>{description}</p> : null}
           <div className="price-row">
             <h2 id="product-package">패키지 선택</h2>
             <span>디지털 PDF</span>
           </div>
-          <ProductPurchaseOptions slug={product.slug} title={displayTitle} initialPrices={prices} />
+          <ProductPurchaseOptions slug={product.slug} title={displayTitle} initialPrices={prices} packages={packages} />
         </div>
       </div>
     </section>
