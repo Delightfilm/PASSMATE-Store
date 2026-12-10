@@ -1,0 +1,44 @@
+# PASSMATE 핵심노트 발행본 다운로드 (files.mypassmate.com → Cloudflare Tunnel → 이 컨테이너)
+# 링크는 Supabase download-url 이 만든다: /issued/...pdf?md5=..&expires=..&name=..
+# 서명 = base64url(md5("<expires><uri><name> <NAS_DOWNLOAD_SECRET>"))
+
+log_format passmate_nolink '$remote_addr [$time_local] "$request_method $uri" $status $body_bytes_sent';
+
+server {
+    listen 8080;
+    server_name _;
+    root /data/issued;
+
+    access_log /dev/stdout passmate_nolink;
+    server_tokens off;
+    autoindex off;
+    disable_symlinks on;
+
+    location = /health {
+        access_log off;
+        default_type text/plain;
+        return 200 "ok\n";
+    }
+
+    location ~ ^/issued/[A-Za-z0-9._/-]+\.pdf$ {
+        limit_except GET HEAD { deny all; }
+
+        secure_link $arg_md5,$arg_expires;
+        secure_link_md5 "$secure_link_expires$uri$arg_name ${NAS_DOWNLOAD_SECRET}";
+
+        if ($secure_link = "") { return 403; }
+        if ($secure_link = "0") { return 410; }
+
+        types { }
+        default_type application/pdf;
+        add_header Content-Disposition "attachment; filename*=UTF-8''$arg_name" always;
+        add_header Cache-Control "private, no-store" always;
+        add_header X-Content-Type-Options "nosniff" always;
+        add_header Referrer-Policy "no-referrer" always;
+        add_header X-Robots-Tag "noindex" always;
+    }
+
+    location / {
+        return 404;
+    }
+}

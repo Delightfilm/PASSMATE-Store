@@ -145,3 +145,111 @@ class MasterManifest:
             )
 
         return master_path
+
+
+NOTE_COMPONENTS = {"core": "CORE", "sheet": "SHEET", "check": "CHECK"}
+
+
+@dataclass(frozen=True)
+class NoteMasterManifest:
+    """MASTER_MANIFEST.json written by passmate-store-pdf upload_masters.py."""
+
+    code: str
+    version: str
+    files: dict[str, tuple[str, str]]  # component -> (file name, sha256)
+
+    @classmethod
+    def load(cls, directory: Path) -> "NoteMasterManifest":
+        path = directory / "MASTER_MANIFEST.json"
+        try:
+            payload = json.loads(path.read_text(encoding="utf-8"))
+        except FileNotFoundError as exc:
+            raise WorkerError(
+                "MASTER_NOT_FOUND",
+                f"MASTER manifest not found: {path}",
+                retryable=False,
+            ) from exc
+        except (OSError, json.JSONDecodeError) as exc:
+            raise WorkerError(
+                "INVALID_JOB",
+                f"invalid MASTER manifest: {exc}",
+                retryable=False,
+            ) from exc
+
+        if payload.get("schema") != "passmate-note-master/1":
+            raise WorkerError(
+                "MASTER_VERSION_MISMATCH",
+                f"unsupported MASTER manifest schema: {payload.get('schema')}",
+                retryable=False,
+            )
+
+        files: dict[str, tuple[str, str]] = {}
+        for entry in payload.get("files") or []:
+            component = str(entry.get("component", ""))
+            name = str(entry.get("file", ""))
+            digest = str(entry.get("sha256", ""))
+            if (
+                component not in NOTE_COMPONENTS.values()
+                or Path(name).name != name
+                or not name
+                or not _SHA256_RE.fullmatch(digest)
+                or component in files
+            ):
+                raise WorkerError(
+                    "INVALID_JOB",
+                    "MASTER manifest has an invalid file entry",
+                    retryable=False,
+                )
+            files[component] = (name, digest)
+
+        return cls(
+            code=str(payload.get("code", "")),
+            version=str(payload.get("version", "")),
+            files=files,
+        )
+
+    def file_for(self, *, artifact_code: str, version: str, directory: Path) -> Path:
+        component = NOTE_COMPONENTS.get(artifact_code)
+        if component is None:
+            raise WorkerError(
+                "INVALID_JOB",
+                f"unsupported artifact_code: {artifact_code}",
+                retryable=False,
+            )
+
+        if self.version != version:
+            raise WorkerError(
+                "MASTER_VERSION_MISMATCH",
+                "MASTER version does not match job",
+                retryable=False,
+            )
+
+        if component not in self.files:
+            raise WorkerError(
+                "MASTER_NOT_FOUND",
+                f"MASTER manifest has no {component} file",
+                retryable=False,
+            )
+
+        name, digest = self.files[component]
+        root = directory.resolve()
+        path = (directory / name).resolve()
+        if root not in path.parents:
+            raise WorkerError(
+                "INVALID_JOB",
+                "MASTER file escaped version directory",
+                retryable=False,
+            )
+        if not path.is_file():
+            raise WorkerError(
+                "MASTER_NOT_FOUND",
+                f"MASTER file not found: {name}",
+                retryable=False,
+            )
+        if sha256_file(path) != digest:
+            raise WorkerError(
+                "MASTER_VERSION_MISMATCH",
+                "MASTER sha256 does not match manifest",
+                retryable=False,
+            )
+        return path

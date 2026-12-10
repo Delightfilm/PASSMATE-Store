@@ -93,3 +93,12 @@ NAS 접근 가능 시:
 5. 60초 signed URL 생성
 6. 브라우저 PDF 다운로드
 7. 환불 후 새 URL 발급 차단
+
+## NAS direct download addendum (2026-12-10)
+
+- Note products (`artifact_codes = core,sheet,check`) are served from the NAS, not Supabase Storage.
+- `download-url` body: `{ entitlementId, artifactCode }`. `artifactCode` in `core|sheet|check` → `resolve_download_artifact(user, entitlement, code)` → 60s nginx `secure_link` URL on `NAS_DOWNLOAD_BASE_URL`.
+- Signature: `base64url(md5("<expires><uri><name> <NAS_DOWNLOAD_SECRET>"))`. The filename is signed, so it cannot be changed.
+- Gates are unchanged (active entitlement, paid order, ready fulfillment, succeeded job for that component).
+- Download server access log records method, path, status and size only; never the query string.
+- Without `artifactCode` the legacy bundle path (private Storage) is unchanged.
