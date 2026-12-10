@@ -31,17 +31,21 @@ export function ProductPurchaseOptions({
   slug,
   title,
   initialPrices = {},
+  packages = ["core", "pass"],
 }: {
   slug: string;
   title: string;
   initialPrices?: LiveProductPriceMap;
+  packages?: readonly PackageType[];
 }) {
   const [kind, setKind] = useState<PackageType>("core");
   const [notice, setNotice] = useState("");
   const familyTitle = getProductFamilyTitle(title);
   const coreSlug = getPackageSlug(slug, "core");
   const passSlug = getPackageSlug(slug, "pass");
-  const { prices, loading: priceLoading, failed, retry } = useProductPrices([coreSlug, passSlug], initialPrices);
+  const hasPass = packages.includes("pass");
+  const { prices, loading: priceLoading, failed, retry } = useProductPrices(hasPass ? [coreSlug, passSlug] : [coreSlug], initialPrices);
+  const rows = packageRows.filter(([, core, pass]) => core || (hasPass && pass));
   const selectedSlug = getPackageSlug(slug, kind);
   const selectedPrice = prices[selectedSlug];
 
@@ -82,7 +86,7 @@ export function ProductPurchaseOptions({
           <span className="package-tab-heading">핵심노트<span className="package-selected-check" aria-hidden="true">✓</span></span>
           <small>{priceText(prices[coreSlug], priceLoading)}</small>
         </button>
-        <button
+        {hasPass && <button
           type="button"
           className={kind === "pass" ? "package-tab package-tab--active" : "package-tab"}
           onClick={() => { setKind("pass"); setNotice(""); }}
@@ -90,24 +94,24 @@ export function ProductPurchaseOptions({
         >
           <span className="package-tab-heading">시험대비 완성패키지<span className="package-selected-check" aria-hidden="true">✓</span></span>
           <small>{priceText(prices[passSlug], priceLoading)}</small>
-        </button>
+        </button>}
       </div>
 
-      <div className={`package-compare package-compare--${kind}`} aria-label="상품 구성 비교">
+      <div className={`package-compare package-compare--${kind}${hasPass ? "" : " package-compare--single"}`} aria-label="상품 구성 비교">
         <div className="package-compare-row package-compare-head">
-          <b>구성품</b><b>핵심노트</b><b>완성패키지</b>
+          <b>구성품</b><b>핵심노트</b>{hasPass && <b>완성패키지</b>}
         </div>
-        {packageRows.map(([label, core, pass]) => (
+        {rows.map(([label, core, pass]) => (
           <div className="package-compare-row" key={label}>
             <span>{label}</span>
             <span aria-label={core ? "포함" : "미포함"}>{core ? "✓" : "—"}</span>
-            <span aria-label={pass ? "포함" : "미포함"}>{pass ? "✓" : "—"}</span>
+            {hasPass && <span aria-label={pass ? "포함" : "미포함"}>{pass ? "✓" : "—"}</span>}
           </div>
         ))}
       </div>
 
       <ScrollReveal as="div" className="mobile-package-checklists" label="패키지별 구성">
-        {(["core", "pass"] as const).map((pack) => <article className={`mobile-package-card${kind === pack ? " is-selected" : ""}`} key={pack}>
+        {packages.map((pack) => <article className={`mobile-package-card${kind === pack ? " is-selected" : ""}`} key={pack}>
           <h3><button type="button" aria-pressed={kind === pack} onClick={() => { setKind(pack); setNotice(""); }}>{PACKAGE_LABELS[pack]}<span aria-hidden="true">{kind === pack ? "✓" : "+"}</span></button></h3>
           <ul>{packageRows.filter((row) => row[pack === "core" ? 1 : 2]).map(([label]) => <li key={label}><span aria-hidden="true">✓</span> {label}</li>)}</ul>
         </article>)}

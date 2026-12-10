@@ -10,9 +10,10 @@ type ProductGalleryProps = {
   titleLines: string[];
   series: string;
   pages?: readonly { src: string; alt: string }[];
+  coverImage?: { src: string; alt: string };
 };
 
-export function ProductGallery({ theme, year, titleLines, series, pages = [] }: ProductGalleryProps) {
+export function ProductGallery({ theme, year, titleLines, series, pages = [], coverImage }: ProductGalleryProps) {
   const [selected, setSelected] = useState(0);
   const [outgoing, setOutgoing] = useState<number | null>(null);
   const [fading, setFading] = useState(false);
@@ -23,9 +24,11 @@ export function ProductGallery({ theme, year, titleLines, series, pages = [] }: 
   const pointerFrame = useRef(0);
   const availablePages = pages.filter((page) => page.src && !page.src.includes("placeholder"));
   const page = availablePages[selected - 1];
-  const cover = (small = false) => <ProductCover small={small} theme={theme} year={year} titleLines={titleLines} label="핵심노트" subtitle="핵심개념 · 공식·수치 · 시험 직전 체크" series={series} />;
+  const cover = (small = false) => coverImage
+    ? <Image className={small ? undefined : "product-gallery-page"} src={coverImage.src} alt={small ? "" : coverImage.alt} width={small ? 90 : 900} height={small ? 127 : 1273} priority={!small} />
+    : <ProductCover small={small} theme={theme} year={year || undefined} titleLines={titleLines} label="핵심노트" subtitle="핵심개념 · 공식·수치 · 시험 직전 체크" series={series} />;
   const surface = (index: number, hidden = false) => index && availablePages[index - 1]
-    ? <Image className="product-gallery-page" src={availablePages[index - 1].src} alt={hidden ? "" : availablePages[index - 1].alt} width={900} height={1200} onLoad={() => { loadedPages.current.add(index); if (!hidden && index === selected && outgoing !== null) beginFade(); }} onError={() => { if (!hidden) { clearTimeout(resetTimer.current); setSelected(0); setOutgoing(null); setFading(false); } }} />
+    ? <Image className="product-gallery-page" src={availablePages[index - 1].src} alt={hidden ? "" : availablePages[index - 1].alt} width={900} height={1273} onLoad={() => { loadedPages.current.add(index); if (!hidden && index === selected && outgoing !== null) beginFade(); }} onError={() => { if (!hidden) { clearTimeout(resetTimer.current); setSelected(0); setOutgoing(null); setFading(false); } }} />
     : cover();
   const resetTilt = () => { cancelAnimationFrame(pointerFrame.current); pointerFrame.current = 0; frame.current?.style.removeProperty("--cover-rotate-x"); frame.current?.style.removeProperty("--cover-rotate-y"); };
   useEffect(() => {
@@ -70,7 +73,7 @@ export function ProductGallery({ theme, year, titleLines, series, pages = [] }: 
     </div>
     {availablePages.length > 0 && <div className="product-gallery-thumbnails" aria-label="상품 이미지 선택">
       <button type="button" className={`product-gallery-thumb${!page ? " product-gallery-thumb--active" : ""}`} onClick={event => select(0, event.detail === 0)} aria-label="상품 표지 보기" aria-pressed={!page}>{cover(true)}</button>
-      {availablePages.map((item, index) => <button type="button" className={`product-gallery-thumb${selected === index + 1 ? " product-gallery-thumb--active" : ""}`} onClick={event => select(index + 1, event.detail === 0)} aria-label={item.alt} aria-pressed={selected === index + 1} key={item.src}><Image src={item.src} alt="" width={90} height={120} /></button>)}
+      {availablePages.map((item, index) => <button type="button" className={`product-gallery-thumb${selected === index + 1 ? " product-gallery-thumb--active" : ""}`} onClick={event => select(index + 1, event.detail === 0)} aria-label={item.alt} aria-pressed={selected === index + 1} key={item.src}><Image src={item.src} alt="" width={90} height={127} /></button>)}
     </div>}
   </div>;
 }

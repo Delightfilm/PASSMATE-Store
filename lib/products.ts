@@ -1,5 +1,6 @@
 import catalog from "@/data/catalog.json";
 import { getPublicSupabaseConfig } from "@/lib/public-supabase-config";
+import { getProductPreviews } from "@/lib/product-previews";
 
 export type Product = {
   slug: string;
@@ -11,6 +12,7 @@ export type Product = {
   badge: string;
   description: string;
   features: string[];
+  coverSrc?: string;
 };
 
 type ProductRow = {
@@ -56,6 +58,7 @@ function mapRow(row: ProductRow): Product {
     features: Array.isArray(row.features)
       ? row.features.filter((item): item is string => typeof item === "string")
       : [],
+    coverSrc: getProductPreviews(row.code)[0]?.src,
   };
 }
 

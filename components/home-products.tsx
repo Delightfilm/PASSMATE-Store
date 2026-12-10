@@ -7,7 +7,7 @@ import type { LiveProductPriceMap } from "@/lib/live-product-prices";
 import { useProductPrices } from "@/lib/use-product-prices";
 import { ProductPrice } from "./product-price";
 import { getProductFamilyTitle } from "@/lib/product-display";
-import { ProductCover } from "./product-cover";
+import { ProductThumbnail } from "./product-thumbnail";
 import { ScrollReveal } from "./scroll-reveal";
 
 export function HomeProducts({ product, initialPrices = {} }: { product: Product | null; initialPrices?: LiveProductPriceMap }) {
@@ -19,8 +19,9 @@ export function HomeProducts({ product, initialPrices = {} }: { product: Product
   if (!product) return <section className="home-empty section"><div className="container"><h1>판매 중인 상품을 확인하고 있습니다.</h1><p>잠시 후 다시 방문해 주세요.</p></div></section>;
 
   const family = getProductFamilyTitle(product.title);
-  const coreTitle = `${product.year} ${family} 핵심노트`;
-  const passTitle = `${product.year} ${family} 시험대비 완성패키지`;
+  const yearPrefix = product.year ? `${product.year} ` : "";
+  const coreTitle = `${yearPrefix}${family} 핵심노트`;
+  const passTitle = `${yearPrefix}${family} 시험대비 완성패키지`;
   const href = `/products/${product.slug}`;
   const priceText = (slug: string) => <ProductPrice price={prices[slug]} failed={failed} retry={retry} />;
 
@@ -32,7 +33,7 @@ export function HomeProducts({ product, initialPrices = {} }: { product: Product
           <p>시험에 필요한 핵심만, 더 빠르게.</p>
         </div>
         <article className="home-featured-product" aria-label="대표 상품">
-          <div className="home-featured-cover"><ProductCover small year={product.year} titleLines={["컴퓨터활용능력", "2급"]} label="핵심노트" subtitle="핵심개념 · 공식·수치 · 시험 직전 체크" series="PASSMATE" /></div>
+          <div className="home-featured-cover"><ProductThumbnail product={product} /></div>
           <div className="home-featured-info">
             <h2>{coreTitle}</h2>
             <p>핵심개념 요약노트 · 공식·수치 한눈표 · 시험 직전 체크리스트</p>

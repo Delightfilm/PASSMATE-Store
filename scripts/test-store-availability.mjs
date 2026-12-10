@@ -26,6 +26,7 @@ function load(file, enabled, calls) {
     "@/components/home-products":{HomeProducts:component},"@/components/product-card":{ProductCard:component},
     "@/components/product-gallery":{ProductGallery:component},"@/components/product-purchase-options":{ProductPurchaseOptions:component},
     "@/components/scroll-reveal":{ScrollReveal:component},"@/components/product-section-nav":{ProductSectionNav:component},
+    "@/components/product-thumbnail":{coverTitleLines:t=>[t]},"@/lib/product-previews":{getProductPreviews:()=>[]},
     "@/components/cart-client":{CartClient:component},"@/components/checkout-client":{CheckoutClient:component},
   };
   const code=ts.transpileModule(read(file),{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX}}).outputText;

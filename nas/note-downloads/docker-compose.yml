@@ -14,6 +14,8 @@ services:
     volumes:
       - ./default.conf.template:/etc/nginx/templates/default.conf.template:ro
       - /volume2/PASSMATE/02_ISSUED:/data/issued:ro
+      # 스토어 상품 미리보기(공개). 생성: passmate-store-pdf/_shared/store_previews/build_previews.py
+      - /volume2/PASSMATE/store-previews:/data/store-previews:ro
     tmpfs:
       - /etc/nginx/conf.d:size=1m,mode=0755,uid=1000,gid=10
       - /var/cache/nginx:size=16m,mode=0755,uid=1000,gid=10
