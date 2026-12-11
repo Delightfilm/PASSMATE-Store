@@ -66,7 +66,10 @@ for (const dynamicField of [
 if (
   !client.includes('type="checkbox"') ||
   !client.includes("checked={confirmed}") ||
-  !client.includes("disabled={!confirmed || busy}") ||
+  !client.includes("checked={refundAgreed}") ||
+  !client.includes("disabled={!confirmed || !refundAgreed || busy}") ||
+  !client.includes("if (!payment || !confirmed || !refundAgreed || busy || !email) return;") ||
+  !client.includes('href="/refund/"') ||
   !client.includes("onClick={confirmPayment}")
 ) {
   throw new Error("Checkout must require explicit confirmation before payment.");

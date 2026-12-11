@@ -11,6 +11,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${SITE_URL}/practical/` },
     { url: `${SITE_URL}/terms/` },
     { url: `${SITE_URL}/privacy/` },
+    { url: `${SITE_URL}/refund/` },
     ...publicQualifications.map(item => ({ url: `${SITE_URL}${qualificationHref(item.slug)}` })),
     ...learningGuides.map(item => ({ url: `${SITE_URL}${learningGuideHref(item.slug)}`, lastModified: item.checkedAt ?? learningGuideCheckedAt })),
     ...practicalGuides.map(item => ({ url: `${SITE_URL}${practicalGuideHref(item.slug)}`, lastModified: item.checkedAt ?? practicalGuideCheckedAt })),

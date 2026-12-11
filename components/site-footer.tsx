@@ -28,6 +28,7 @@ export function SiteFooter({ links }: { links?: ReactNode } = {}) {
           <nav className="footer-legal" aria-label="약관 및 문의">
             <Link href="/terms/" prefetch={false}>이용약관</Link>
             <Link href="/privacy/" prefetch={false}><strong>개인정보처리방침</strong></Link>
+            <Link href="/refund/" prefetch={false}>환불정책</Link>
             {(analyticsAvailable || firstPartyAnalyticsAvailable) && <Link href="/analytics-settings/" prefetch={false}>분석 설정</Link>}
             {businessInfo.email && <a href={`mailto:${businessInfo.email}`}>문의</a>}
           </nav>

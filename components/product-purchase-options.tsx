@@ -142,6 +142,7 @@ export function ProductPurchaseOptions({
         )}
       </div>
 
+      <p className="package-refund-note">내려받기 전 7일 이내 전액 환불 · 내려받은 뒤에는 자료 오류만 환불 <Link href="/refund/" prefetch={false}>환불정책</Link></p>
       {notice ? <p className="package-cart-notice" role="status">{notice}</p> : null}
       <div className="mobile-purchase-bar" aria-label="선택한 패키지 구매">
         {notice && <p className="mobile-cart-notice" role="status">{notice}</p>}

@@ -125,6 +125,7 @@ export function CheckoutClient() {
   const [phase, setPhase] = useState<"idle" | "preparing" | "paying">("idle");
   const [payment, setPayment] = useState<PaymentStart | null>(null);
   const [confirmed, setConfirmed] = useState(false);
+  const [refundAgreed, setRefundAgreed] = useState(false);
   const [statusKind, setStatusKind] = useState<"info" | "error" | "success">("info");
   const [statusText, setStatusText] = useState(
     "결제할 상품과 금액을 서버에서 확인해주세요."
@@ -270,7 +271,7 @@ export function CheckoutClient() {
   }
 
   async function confirmPayment() {
-    if (!payment || !confirmed || busy || !email) return;
+    if (!payment || !confirmed || !refundAgreed || busy || !email) return;
 
     setPhase("paying");
     setStatusKind("info");
@@ -374,10 +375,25 @@ export function CheckoutClient() {
               위 상품과 {formatKrw(payment.amountKrw)} 결제에 동의합니다.
             </label>
 
+            <p className="checkout-refund-note">
+              디지털 자료는 결제 후 바로 내려받을 수 있으며, 내려받은 뒤에는 단순 변심 환불이 제한됩니다. 자료가 설명과 다르거나 파일 오류가 있으면 환불됩니다.{" "}
+              <Link href="/refund/" prefetch={false} target="_blank" rel="noopener">환불정책</Link>
+            </p>
+
+            <label>
+              <input
+                type="checkbox"
+                checked={refundAgreed}
+                onChange={(event) => setRefundAgreed(event.target.checked)}
+                disabled={busy}
+              />{" "}
+              위 내용을 확인했으며 즉시 제공에 동의합니다.
+            </label>
+
             <button
               type="button"
               onClick={confirmPayment}
-              disabled={!confirmed || busy}
+              disabled={!confirmed || !refundAgreed || busy}
               className="checkout-pay-button"
             >
               {phase === "paying"
