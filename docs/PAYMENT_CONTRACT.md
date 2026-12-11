@@ -150,3 +150,12 @@ provider-specific secret / webhook signing key는 server/Edge Function secret로
 - 결제 실패/취소 정상 기록
 - 전액 환불 → refunded/revoked
 - 결제 성공 → entitlement + issuance queue
+
+## 결제 동의 기록 (2026-12-12)
+
+- 결제 화면은 금액 동의와 별도로 환불 제한·즉시 제공 동의를 받는다. 결제창을 열기 직전 `order-consent` Edge 함수가 동의를 저장하고, 저장에 실패하면 결제창을 열지 않는다.
+- `order-consent`는 로그인 세션의 사용자만 쓰고, 요청 필드는 `orderId`·`policyKey`·`policyVersion`뿐이다. 서비스 역할 전용 `record_order_policy_consent()`가 주문 소유자·결제 대기 상태(`pending`·`payment_pending`·`failed`)를 확인한다.
+- `order_policy_consents`에는 주문·사용자·동의 종류·고지 버전·고지 원문·SHA-256·서버 시각을 남긴다. 같은 주문·버전은 한 건이다. IP·기기 정보는 받지 않는다. 브라우저 역할은 테이블·함수에 접근할 수 없다. 주문 삭제는 동의 기록이 막는다(`on delete restrict`).
+- 고지 문구·버전은 `lib/legal-config.ts`와 migration 함수가 같아야 하며 `scripts/validate-order-consent.mjs`가 검사한다. 문구를 바꾸면 버전을 새로 만들고 함수·Edge 허용 목록을 함께 바꾼다.
+- 한계: 화면을 거치지 않고 PortOne을 직접 호출한 결제까지 동의를 강제하지는 않는다. 동의 기록이 없는 결제는 환불 판단에서 동의가 없는 것으로 본다.
+- DB 검사: `supabase/tests/order_policy_consents.sql`.

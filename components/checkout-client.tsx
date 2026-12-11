@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { getPublicSupabaseConfig } from "@/lib/public-supabase-config";
 import { getSupabaseBrowserClient } from "@/lib/supabase-browser";
 import { getFamilySlug } from "@/lib/cart";
+import { REFUND_CONSENT } from "@/lib/legal-config";
 
 type PaymentItem = {
   slug: string;
@@ -184,6 +185,7 @@ export function CheckoutClient() {
     setPhase("preparing");
     setPayment(null);
     setConfirmed(false);
+    setRefundAgreed(false);
     setStatusKind("info");
     setStatusText(
       "서버에서 최신 상품과 결제 금액을 확인하고 있습니다."
@@ -270,6 +272,39 @@ export function CheckoutClient() {
     }
   }
 
+  async function recordRefundConsent(orderId: string) {
+    const supabase = getSupabaseBrowserClient();
+    const { data: sessionData } = await supabase.auth.getSession();
+    const token = sessionData.session?.access_token;
+    if (!token) return false;
+
+    const { url, key } = getPublicSupabaseConfig();
+    const response = await fetch(url + "/functions/v1/order-consent", {
+      method: "POST",
+      headers: {
+        Authorization: "Bearer " + token,
+        apikey: key,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        orderId,
+        policyKey: REFUND_CONSENT.policyKey,
+        policyVersion: REFUND_CONSENT.policyVersion,
+      }),
+    });
+    if (!response.ok) return false;
+
+    const recorded: unknown = await response.json();
+    if (!recorded || typeof recorded !== "object") return false;
+    const consent = recorded as Record<string, unknown>;
+    return (
+      consent.orderId === orderId &&
+      consent.policyKey === REFUND_CONSENT.policyKey &&
+      consent.policyVersion === REFUND_CONSENT.policyVersion &&
+      typeof consent.consentedAt === "string"
+    );
+  }
+
   async function confirmPayment() {
     if (!payment || !confirmed || !refundAgreed || busy || !email) return;
 
@@ -280,6 +315,15 @@ export function CheckoutClient() {
     try {
       if (!window.PortOne) {
         throw new Error("portone-sdk-not-ready");
+      }
+
+      const consentRecorded = await recordRefundConsent(payment.orderId);
+      if (!consentRecorded) {
+        setStatusKind("error");
+        setStatusText(
+          "동의 내용을 저장하지 못해 결제를 시작하지 않았습니다. 다시 시도해주세요."
+        );
+        return;
       }
 
       const result = await window.PortOne.requestPayment({
@@ -376,7 +420,7 @@ export function CheckoutClient() {
             </label>
 
             <p className="checkout-refund-note">
-              디지털 자료는 결제 후 바로 내려받을 수 있으며, 내려받은 뒤에는 단순 변심 환불이 제한됩니다. 자료가 설명과 다르거나 파일 오류가 있으면 환불됩니다.{" "}
+              {REFUND_CONSENT.notice}{" "}
               <Link href="/refund/" prefetch={false} target="_blank" rel="noopener">환불정책</Link>
             </p>
 
@@ -387,7 +431,7 @@ export function CheckoutClient() {
                 onChange={(event) => setRefundAgreed(event.target.checked)}
                 disabled={busy}
               />{" "}
-              위 내용을 확인했으며 즉시 제공에 동의합니다.
+              {REFUND_CONSENT.checkbox}
             </label>
 
             <button
