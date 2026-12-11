@@ -23,7 +23,7 @@ const joju=learningGuides.find(g=>g.slug==='조주기능사');
 assert.ok(joju,'The actually crawled but unindexed qualification needs its own sourced learning guide');
 assert.equal(joju.checkedAt,'2026-12-01');
 const practicalPages=sitemap.filter(item=>/\/practical\/$/.test(item.url)).length;
-assert.equal(sitemap.length,508+practicalPages,'Existing URLs + authored learning guides + one practical guide page per practical guide (/cbt/<slug>/practical/)');
+assert.equal(sitemap.length,509+practicalPages,'Existing URLs (incl. /refund/) + authored learning guides + one practical guide page per practical guide (/cbt/<slug>/practical/)');
 assert.ok(practicalPages>=48);
 assert.ok(joju.sources.some(s=>s.href.startsWith('https://www.q-net.or.kr/')));
 const {AppRouterContext}=await import('next/dist/shared/lib/app-router-context.shared-runtime.js');

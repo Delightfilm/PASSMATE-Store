@@ -1339,3 +1339,5 @@ body{word-break:keep-all}
 /* 종목 화면: 위 소개 바로 아래에서 학습 방식 탭이 시작하므로 윗 여백을 줄인다 */
 .question-bank-page:has(.question-bank-container > .question-bank-tabs:first-child){padding-top:36px}
 @media(max-width:767px){.question-bank-page:has(.question-bank-container > .question-bank-tabs:first-child){padding-top:24px}}
+
+.package-refund-note{margin:12px 0 0;color:var(--muted);font-size:var(--text-small);line-height:var(--leading-small)}.package-refund-note a{color:var(--blue);white-space:nowrap}.checkout-refund-note{margin:4px 0 0;color:var(--muted);font-size:var(--text-small);line-height:var(--leading-small)}.checkout-refund-note a{color:var(--blue)}

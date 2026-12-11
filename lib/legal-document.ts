@@ -21,3 +21,7 @@ export function parseLegalDocument(text: string) {
 export function getAutomationTerms() {
   return parseLegalDocument(fs.readFileSync(path.join(process.cwd(), "content/legal/terms.md"), "utf8"));
 }
+
+export function getRefundPolicy() {
+  return parseLegalDocument(fs.readFileSync(path.join(process.cwd(), "content/legal/refund.md"), "utf8"));
+}
