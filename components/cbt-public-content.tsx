@@ -18,7 +18,7 @@ export function QualificationIntro({ qualification }: { qualification: Qualifica
 
 export function QualificationStudyGuide({ qualification }: { qualification: Qualification }) {
   const guide = qualificationGuide(qualification.slug);
-  if (!guide) return null;
+  if (!guide) return <QualificationBasicGuide qualification={qualification} />;
   const stageField = qualification.title.match(/^무대(음향|기계|조명)/)?.[0];
   const stageGrade = qualification.slug.match(/-([123]급)$/)?.[1];
   const related = priorityQualifications.filter(item => item.slug !== qualification.slug && (stageField ? item.title.startsWith(stageField) || item.slug.endsWith(`-${stageGrade}`) : !item.title.startsWith("무대")));
@@ -54,6 +54,46 @@ export function QualificationStudyGuide({ qualification }: { qualification: Qual
         <h2>학습 전에 확인하세요</h2>
         <p>이 페이지는 현재 제공 중인 {guide.years}년 기출 자료를 안내합니다. 수록된 기출 전체가 최신 출제기준과 일치한다는 뜻은 아닙니다. 시험 일정·응시 요건·현재 출제기준은 해당 시험의 공식 안내에서 확인하세요.</p>
         <p><a href={guide.authority.href}>{guide.authority.label}</a>에서 준비하는 종목·급수와 적용 기간을 확인하세요.</p>
+        <nav className="cbt-public-links" aria-label="관련 문제은행">
+          <Link href="/cbt/">전체 자격증·시험 문제은행</Link>
+          {related.map(item => <Link key={item.slug} href={qualificationHref(item.slug)} prefetch={false}>{item.title}</Link>)}
+        </nav>
+      </div>
+    </details>
+  </section>;
+}
+
+// 종목 이름에서 등급 표기를 떼어 같은 분야 종목을 묶는다 (대기환경기사 ↔ 대기환경산업기사, 바리스타 1급 ↔ 2급).
+const GRADE_SUFFIX = /(기술사|기능장|산업기사|기사|기능사|\s*[1-3]급)$/;
+function qualificationField(title: string) { return title.replace(GRADE_SUFFIX, "").trim(); }
+export function relatedQualifications(qualification: Qualification, limit = 8) {
+  const field = qualificationField(qualification.title);
+  if (!field || field === qualification.title) return [];
+  return publicQualifications.filter(item => item.slug !== qualification.slug && qualificationField(item.title) === field).slice(0, limit);
+}
+
+/**
+ * 학습 안내가 따로 없는 종목의 서버 HTML 안내.
+ * 문제 화면은 브라우저에서 그려지므로, 이 부분이 없으면 검색엔진이 받는 본문은 제목과 회차 수뿐이라
+ * 빈 페이지(Soft 404)로 분류되기 쉽다. 카탈로그 숫자와 사이트 기능만 적고, 기출 범위·출제 경향 같은 사실은 지어내지 않는다.
+ */
+function QualificationBasicGuide({ qualification }: { qualification: Qualification }) {
+  const related = relatedQualifications(qualification);
+  const exams = qualification.exams.toLocaleString("ko-KR");
+  const questions = qualification.questions.toLocaleString("ko-KR");
+  return <section className="cbt-public-guide container" aria-label={`${qualification.title} 문제은행 안내`}>
+    <details className="cbt-study-details">
+      <summary>학습 안내 및 자료 범위<DisclosureArrow /></summary>
+      <div className="cbt-study-content">
+        <h2>{qualification.title} 문제은행 안내</h2>
+        <p>PASSMATE CBT 문제은행에는 {qualification.title} 기출 {exams}회차, {questions}문항이 수록돼 있습니다. 회차를 골라 문제를 풀고 정답을 확인할 수 있습니다.</p>
+        <ol>
+          <li><strong>회차별 기출:</strong> 학습 화면에서 연도와 회차를 선택해 문제를 풉니다.</li>
+          <li><strong>CBT 모의시험:</strong> 수록 문항에서 과목별로 무작위 출제해 실전처럼 연습합니다. 사이트의 모의시험 설정은 실제 시험의 운영 방식과 다를 수 있습니다.</li>
+          <li><strong>오답 복습:</strong> 틀린 문제와 북마크한 문제를 모아 다시 풉니다.</li>
+        </ol>
+        <h2>학습 전에 확인하세요</h2>
+        <p>PASSMATE는 수록된 과거 기출로 연습하는 학습 서비스입니다. 수록된 기출 전체가 최신 출제기준과 일치한다는 뜻은 아닙니다. 시험 일정·응시 요건·현재 출제기준은 해당 시험의 공식 안내에서 확인하세요.</p>
         <nav className="cbt-public-links" aria-label="관련 문제은행">
           <Link href="/cbt/">전체 자격증·시험 문제은행</Link>
           {related.map(item => <Link key={item.slug} href={qualificationHref(item.slug)} prefetch={false}>{item.title}</Link>)}
