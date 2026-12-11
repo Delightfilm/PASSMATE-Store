@@ -20,7 +20,7 @@
     "check:seo-delivery": "node scripts/verify-seo-delivery.mjs",
     "check:public-assets": "node scripts/verify-public-assets.mjs",
     "check:payments": "node scripts/validate-payment-contract.mjs",
-    "check:checkout": "node scripts/validate-checkout-shell.mjs",
+    "check:checkout": "node scripts/validate-checkout-shell.mjs && node scripts/validate-order-consent.mjs",
     "check:downloads": "node scripts/validate-download-contract.mjs && node scripts/test-nas-download-link.mjs",
     "check:admin": "node scripts/validate-admin-contract.mjs && node --test scripts/test-admin-members.mjs",
     "check:issuance": "node scripts/validate-issuance-registry.mjs",
