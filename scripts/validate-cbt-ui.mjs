@@ -84,3 +84,29 @@ assert.doesNotMatch(guestList, /로그인이 필요한 화면/);
 assert.match(guestList, /class="cbt-guest-note"/);
 assert.doesNotMatch(list, /class="cbt-guest-note"/, "Signed-in users do not see the guest note");
 console.log("CBT UI OK: answer selection/change/deselect, isolation, counters, radio semantics, locked controls, guide identity, 20-row paging, collapsed memos, sort controls; no DB writes");
+
+const { loadAnalyticsTs } = await import("./helpers/load-analytics-ts.mjs");
+const { reviewGroups } = loadAnalyticsTs("lib/question-bank-answers.ts");
+const paper = Array.from({ length: 100 }, (_, i) => ({ id: String(i), answer: 0 }));
+paper[61].acceptedAnswers = [0, 2];
+const review = reviewGroups(paper, { 0: 0, 4: 3, 61: 2, 90: 1 });
+assert.deepEqual([...review.wrong], [4, 90]);
+assert.equal(review.unanswered.length, 96);
+assert.equal(review.unanswered[60], 63, "Filtered pages keep original question numbers");
+assert.equal(review.all.length, 100);
+
+const { CbtMyStudy, firstUnanswered, resumableAttempt } = loadAnalyticsTs("components/cbt-my-study.tsx", {}, {
+  "@/lib/question-bank": { certSlug: cert => cert.name },
+  "next/link": ({ href, children }) => React.createElement("a", { href }, children),
+});
+const expired = { id: "prior", config: { certId: "test" }, startedAt: "2020-01-01", endAt: "2020-01-02", status: "in_progress", questionIds: ["a", "b"], answers: { a: 0 } };
+assert.equal(resumableAttempt([expired]), undefined);
+assert.equal(firstUnanswered(expired), 1);
+const expiredOnly = renderToStaticMarkup(React.createElement(CbtMyStudy, {
+  dataset: { certs: [{ id: "test", name: "검증용 종목" }] },
+  store: { attempts: [expired], bookmarks: [], wrongNotes: {} },
+  finder: "종목 검색",
+}));
+assert.match(expiredOnly, /종목 검색/);
+assert.match(expiredOnly, /시간 종료/);
+assert.doesNotMatch(expiredOnly, /이어 풀기/);

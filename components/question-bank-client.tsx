@@ -1,7 +1,7 @@
 "use client";
 
 import { QuestionAnswerInfo } from "@/components/question-answer-info";
-import { acceptedAnswers, isCorrectAnswer, gradingAnswerLabel } from "@/lib/question-bank-answers";
+import { acceptedAnswers, isCorrectAnswer, gradingAnswerLabel, reviewGroups } from "@/lib/question-bank-answers";
 import { QuestionChoiceContent } from "@/components/question-choice-content";
 import { QuestionBody } from "@/components/question-body";
 import { CbtMateLogo } from "@/components/logo";
@@ -30,7 +30,7 @@ import { belongsToQualification, examSelectionLabel, isHistoricalTitle, qualific
 import { loadingDisplayName } from "@/lib/question-bank-loading";
 import dynamic from "next/dynamic";
 import { PRACTICAL_SLUGS } from "@/lib/practical-slugs";
-import { byName, matchItems, normalizeWord, orderCategories, popularItems, PREVIEW_COUNT, sortSearchResults, topByQuestions } from "@/lib/cbt-catalog-layout";
+import { byName, matchItems, normalizeWord, searchFields, orderCategories, popularItems, PREVIEW_COUNT, sortSearchResults, topByQuestions } from "@/lib/cbt-catalog-layout";
 import { CbtHomeSearch } from "@/components/cbt-home-search";
 import { CbtMyStudy, firstUnanswered, hasMyStudy, resumableAttempt, VerdictText } from "@/components/cbt-my-study";
 import { CbtIcon } from "@/components/cbt-icons";
@@ -40,7 +40,7 @@ import { formatScore, judgeAttempt } from "@/lib/cbt-pass-rule";
 // 실기 탭과 안내 자료는 탭을 열 때만 불러온다 (92종목 안내가 모든 종목 페이지의 첫 화면에 실리지 않게)
 const PracticalTabBySlug = dynamic(() => import("@/components/practical/practical-tab").then((mod) => mod.PracticalTabBySlug), { loading: () => <PracticalSkeleton /> });
 import {
-  certCategory, certSlug, EMPTY_STORE, findCert, hangulInitials, STORE_KEY,
+  certCategory, certSlug, EMPTY_STORE, findCert, STORE_KEY,
   loadPublishedDataset, makeId, mergeAccountStore, readLocalStore, submitIssueReport, syncAccountStore, writeLocalStore,
   type Cert, type Dataset, type GradeMode, type IssueReport, type LocalAttempt,
   type LocalStore, type Question, type QuestionTarget,
@@ -146,7 +146,7 @@ export function QuestionBankClient({ mode = "home", certParam = "", attemptId = 
   if (dataState === "cancelled") return <PageShell><div className="cbt-load-error" role="status"><h1>데이터 불러오기를 취소했습니다.</h1><p>다시 시도하면 문제 데이터를 불러옵니다.</p><button type="button" className="button button-primary" onClick={retryDataset}>다시 시도</button></div></PageShell>;
   if (dataState === "error" || !dataset) return <PageShell><div className="cbt-load-error" role="alert"><h1>문제 데이터를 불러오지 못했습니다.</h1><p>잠시 후 다시 시도해 주세요. 문제가 계속되면 관리자에게 알려 주세요.</p><button type="button" className="button button-primary" onClick={retryDataset}>다시 시도</button></div></PageShell>;
   if (mode === "home") return withStorageNotice(<CbtHome dataset={dataset} store={store} />);
-  if (mode === "exam") return withStorageNotice(<ExamScreen dataset={dataset} store={store} saveStore={saveStore} certParam={certParam} attemptId={attemptId} user={user} />);
+  if (mode === "exam") return withStorageNotice(<ExamScreen key={attemptId} dataset={dataset} store={store} saveStore={saveStore} certParam={certParam} attemptId={attemptId} user={user} />);
   if (mode === "wrong-notes" || mode === "bookmarks" || mode === "history") return withStorageNotice(<LearningScreen mode={mode} dataset={dataset} store={store} saveStore={saveStore} user={user} authReady={authReady} />);
   const cert = findCert(dataset, certParam);
   if (!cert) return <PageShell><EmptyState title="종목을 찾을 수 없습니다." href="/cbt/" action="종목 선택으로" /></PageShell>;
@@ -190,6 +190,7 @@ function CbtHome({ dataset, store }: { dataset: Dataset; store: LocalStore }) {
   useEffect(() => subscribeToLearningLocation(() => {
     const search = new URLSearchParams(window.location.search);
     setCategory(search.get("cat") || "전체");
+    setQuery((search.get("q") || "").trim().slice(0, 80));
     setBuilder(readTabState() === "builder");
   }), []);
   const certs = useMemo(() => qualificationGroups(dataset.certs).map((cert) => ({ ...cert, category: cert.category || certCategory(cert.name) })), [dataset]);
@@ -197,10 +198,14 @@ function CbtHome({ dataset, store }: { dataset: Dataset; store: LocalStore }) {
   const examCount = (cert: (typeof certs)[number]) => cert.examCount ?? dataset.exams.filter((exam) => belongsToQualification(cert, exam.certId)).length;
   const questionCount = (cert: (typeof certs)[number]) => cert.questionCount ?? dataset.questions.filter((question) => belongsToQualification(cert, question.certId)).length;
   const href = (cert: (typeof certs)[number]) => `/cbt/${encodeURIComponent(certSlug(cert))}/${builder ? "#builder" : ""}`;
-  const searchItems = useMemo(() => certs.map((cert) => { const haystack = normalizeWord([cert.name, ...cert.sourceNames].join(" ")); return { id: cert.id, name: cert.name, href: href(cert), category: cert.category!, questions: questionCount(cert), haystack, initials: hangulInitials(haystack) }; }), [certs, builder]);
+  const searchItems = useMemo(() => certs.map(cert => ({
+    id: cert.id, name: cert.name, href: href(cert), category: cert.category!, questions: questionCount(cert),
+    ...searchFields(cert.name, cert.sourceNames, cert.memberIds),
+  })), [certs, builder]);
   const word = normalizeWord(query);
   const matchedIds = useMemo(() => new Set(matchItems(searchItems, query).map((item) => item.id)), [searchItems, query]);
-  const filtered = certs.filter((cert) => (category === "전체" || cert.category === category) && (!word || matchedIds.has(cert.id)));
+  const matching = word ? certs.filter(cert => matchedIds.has(cert.id)) : certs;
+  const filtered = category === "전체" ? matching : matching.filter(cert => cert.category === category);
   const groups = categories.map((item) => ({ name: item, certs: filtered.filter((cert) => cert.category === item), total: certs.filter((cert) => cert.category === item).length })).filter((group) => group.certs.length);
   const popular = popularItems(searchItems);
   // 전체(검색어 없음): 분류마다 문제 많은 종목만 먼저. 분류를 고르면 그 분류 전부. 검색 결과면 맞는 종목 전부
@@ -213,9 +218,12 @@ function CbtHome({ dataset, store }: { dataset: Dataset; store: LocalStore }) {
     if (bar && chip && bar.scrollWidth > bar.clientWidth) bar.scrollLeft = Math.max(0, chip.offsetLeft - (bar.clientWidth - chip.offsetWidth) / 2);
   }, [category, certs.length]);
   const scrollToList = () => requestAnimationFrame(() => listTop.current?.scrollIntoView({ block: "start" }));
-  function chooseCategory(value: string, scroll = false) {
+  function chooseCategory(value: string, scroll = false, term = query) {
+    setQuery(term);
     setCategory(value);
     const url = new URL(window.location.href);
+    if (term) url.searchParams.set("q", term);
+    else url.searchParams.delete("q");
     if (value === "전체") url.searchParams.delete("cat");
     else url.searchParams.set("cat", value);
     window.history.replaceState({}, "", `${url.pathname}${url.search}${url.hash}`);
@@ -225,7 +233,9 @@ function CbtHome({ dataset, store }: { dataset: Dataset; store: LocalStore }) {
   const sorted = (list: typeof certs) => sort === "name" ? [...list].sort(byName) : topByQuestions(list, list.length);
   const multi = certs.length > 1;
   const finder = <>
-    <CbtHomeSearch items={searchItems} onShowAll={(value) => { setQuery(value); chooseCategory("전체"); scrollToList(); }} />
+    <CbtHomeSearch key={query} items={searchItems} initialQuery={query}
+      onClear={() => chooseCategory(category, false, "")}
+      onShowAll={value => chooseCategory("전체", true, value)} />
     {popular.length > 0 && <nav className="cbt-home-popular" aria-label="많이 찾는 종목"><span>많이 찾는 종목</span>{popular.map((entry) => <Link key={entry.id} href={entry.href} prefetch={false}>{entry.name}</Link>)}</nav>}
   </>;
   const mine = hasMyStudy(store);
@@ -237,8 +247,8 @@ function CbtHome({ dataset, store }: { dataset: Dataset; store: LocalStore }) {
     </div>}
     <div ref={listTop} className="cbt-dir-anchor" id="browse" />
     {multi && <div className="cbt-browse-head"><h2>종목 둘러보기</h2></div>}
-    {multi && <div ref={chipBar} className="cbt-category-chips is-sticky" aria-label="종목 분류">{["전체", ...categories].map((name) => <button className={category === name ? "is-active" : ""} aria-pressed={category === name} onClick={() => chooseCategory(name, (listTop.current?.getBoundingClientRect().top ?? 0) < 0)} key={name}>{name}<small>{(name === "전체" ? certs.length : certs.filter((cert) => cert.category === name).length).toLocaleString()}</small></button>)}</div>}
-    {word && <div className="cbt-dir-query"><span>‘{query.trim()}’ 검색 결과 <b>{filtered.length.toLocaleString()}개</b></span><button type="button" onClick={() => setQuery("")}>검색 지우기</button></div>}
+    {multi && <div ref={chipBar} className="cbt-category-chips is-sticky" aria-label="종목 분류">{["전체", ...categories].map((name) => <button className={category === name ? "is-active" : ""} aria-pressed={category === name} onClick={() => chooseCategory(name, (listTop.current?.getBoundingClientRect().top ?? 0) < 0)} key={name}>{name}<small>{(name === "전체" ? matching.length : matching.filter((cert) => cert.category === name).length).toLocaleString()}</small></button>)}</div>}
+    {word && <div className="cbt-dir-query"><span>‘{query.trim()}’ 검색 결과 <b>{filtered.length.toLocaleString()}개</b></span><button type="button" onClick={() => chooseCategory(category, false, "")}>검색 지우기</button></div>}
     {!preview && !word && multi && category !== "전체" && <div className="cbt-dir-sort" role="group" aria-label="정렬"><button type="button" aria-pressed={sort === "count"} onClick={() => setSort("count")}>문제 많은 순</button><button type="button" aria-pressed={sort === "name"} onClick={() => setSort("name")}>가나다순</button></div>}
     {groups.length ? groups.map((group) => {
       if (preview) {
@@ -253,7 +263,7 @@ function CbtHome({ dataset, store }: { dataset: Dataset; store: LocalStore }) {
         {multi && <div className="cbt-dir-head"><h2>{group.name}<small>{group.certs.length.toLocaleString()}개</small></h2></div>}
         <ul className="cbt-dir-list">{(word ? sortSearchResults(group.certs, word) : sorted(group.certs)).map(item)}</ul>
       </section>;
-    }) : <EmptyState title="검색 결과가 없습니다." action="검색 초기화" onAction={() => { setQuery(""); chooseCategory("전체"); }} />}
+    }) : <EmptyState title="검색 결과가 없습니다." action="검색 초기화" onAction={() => chooseCategory("전체", false, "")} />}
   </PageShell>;
 }
 
@@ -411,25 +421,34 @@ function StartModal({ exam, gradeMode, setGradeMode, onClose, onStart }: { exam:
 function ExamScreen({ dataset, store, saveStore, certParam, attemptId, user }: { dataset: Dataset; store: LocalStore; saveStore: (store: LocalStore) => boolean; certParam: string; attemptId: string; user: User | null }) {
   const router = useRouter(); const attempt = store.attempts.find((item) => item.id === attemptId); const cert = findCert(dataset, certParam) || dataset.certs.find((item) => item.id === attempt?.config.certId);
   useEffect(() => { if (attempt?.status === "in_progress" && cert) flushLearningEvents(); }, [attempt?.id, attempt?.status, cert]);
-  const questions = useMemo(() => attempt?.questionIds.map((id) => dataset.questions.find((question) => question.id === id)).filter((item): item is Question => !!item) || [], [attempt?.questionIds, dataset.questions]);
-  const [selected, setSelected] = useState(() => attempt?.status === "in_progress" ? Math.max(0, questions.findIndex((item) => attempt.answers[item.id] === undefined)) : 0); const [secondsLeft, setSecondsLeft] = useState<number | null>(null); const [modal, setModal] = useState<ModalName>(null); const [toast, setToast] = useState(""); const [submitting, setSubmitting] = useState(false); const [reportQuestion, setReportQuestion] = useState<Question | null>(null); const [reshuffle, setReshuffle] = useState(false); const [layoutMode, setLayoutMode] = useState<"a" | "b">("a"); const [fontSize, setFontSize] = useState<"base" | "large" | "xlarge">("base"); const [choiceLayout, setChoiceLayout] = useState<"one" | "two" | "focus">("one"); const [sheetOpen, setSheetOpen] = useState(false); const [reviewOpen, setReviewOpen] = useState(false); const finishedIds = useRef(new Set<string>()); const sheetOpener = useRef<HTMLElement | null>(null); const warned = useRef(new Set<number>()); const [sheetFilter, setSheetFilter] = useState<"all" | "unanswered" | "bookmarked">("all"); const question = questions[selected];
+  const byId = useMemo(() => new Map(dataset.questions.map(item => [item.id, item])), [dataset.questions]);
+  const questions = useMemo(() => attempt?.questionIds.map(id => byId.get(id)).filter((item): item is Question => !!item) || [], [attempt?.questionIds, byId]);
+  const [selected, setSelected] = useState(() => attempt?.status === "in_progress" ? Math.max(0, firstUnanswered(attempt)) : 0);
+  const [pageStart, setPageStart] = useState(() => Math.floor(selected / 60) * 60);
+  const [secondsLeft, setSecondsLeft] = useState<number | null>(null); const [modal, setModal] = useState<ModalName>(null); const [toast, setToast] = useState(""); const [submitting, setSubmitting] = useState(false); const [reportQuestion, setReportQuestion] = useState<Question | null>(null); const [reshuffle, setReshuffle] = useState(false); const [layoutMode, setLayoutMode] = useState<"a" | "b">("a"); const [fontSize, setFontSize] = useState<"base" | "large" | "xlarge">("base"); const [choiceLayout, setChoiceLayout] = useState<"one" | "two" | "focus">("one"); const [sheetOpen, setSheetOpen] = useState(false); const [reviewOpen, setReviewOpen] = useState(false); const finishedIds = useRef(new Set<string>()); const sheetOpener = useRef<HTMLElement | null>(null); const warned = useRef(new Set<number>()); const [sheetFilter, setSheetFilter] = useState<"all" | "unanswered" | "bookmarked">("all"); const question = questions[selected];
   const statsPage = Math.floor(selected / 100);
   const statsQuestions = useMemo(() => questions.slice(statsPage * 100, statsPage * 100 + 100), [questions, statsPage]);
-  useEffect(() => { if (!sheetOpen || !window.matchMedia("(max-width: 1023px)").matches) return; const previous = document.body.style.overflow; document.body.style.overflow = "hidden"; return () => { document.body.style.overflow = previous; }; }, [sheetOpen]);
+  useEffect(() => { if (!sheetOpen) return; const previous = document.body.style.overflow; document.body.style.overflow = "hidden"; return () => { document.body.style.overflow = previous; }; }, [sheetOpen]);
   useEffect(() => { if (!sheetOpen) return; const close = (event: KeyboardEvent) => { if (event.key === "Escape") setSheetOpen(false); }; window.addEventListener("keydown", close); return () => window.removeEventListener("keydown", close); }, [sheetOpen]);
-  useEffect(() => { if (!sheetOpen) { sheetOpener.current?.focus(); sheetOpener.current = null; return; } const sheet = document.querySelector<HTMLElement>(".cbt-answer-sheet.is-open"); sheet?.querySelector<HTMLElement>(".cbt-answer-close")?.focus(); const trap = (event: KeyboardEvent) => { if (event.key !== "Tab" || !sheet) return; const buttons = Array.from(sheet.querySelectorAll<HTMLButtonElement>('button:not(:disabled):not([tabindex="-1"])')); const first = buttons[0]; const last = buttons.at(-1); if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); } else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); } }; window.addEventListener("keydown", trap); return () => window.removeEventListener("keydown", trap); }, [sheetOpen]);
+  useEffect(() => { if (!sheetOpen) { sheetOpener.current?.focus({ preventScroll: true }); sheetOpener.current = null; return; } const sheet = document.querySelector<HTMLElement>(".cbt-answer-sheet.is-open"); sheet?.querySelector<HTMLElement>(".cbt-answer-close")?.focus(); const trap = (event: KeyboardEvent) => { if (event.key !== "Tab" || !sheet) return; const buttons = Array.from(sheet.querySelectorAll<HTMLButtonElement>('button:not(:disabled):not([tabindex="-1"])')); const first = buttons[0]; const last = buttons.at(-1); if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); } else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); } }; window.addEventListener("keydown", trap); return () => window.removeEventListener("keydown", trap); }, [sheetOpen]);
   useEffect(() => { document.body.classList.toggle("cbt-exam-active", attempt?.status === "in_progress"); return () => document.body.classList.remove("cbt-exam-active"); }, [attempt?.status]);
   useEffect(() => { try { const saved = localStorage.getItem("cbt-answer-position"); if (saved === "a" || saved === "b") setLayoutMode(saved); } catch { /* Storage can be disabled. */ } }, []);
   function setAnswerPosition(position: "a" | "b") { setLayoutMode(position); setSheetOpen(false); try { localStorage.setItem("cbt-answer-position", position); } catch { /* Keep the in-memory preference. */ } }
+  // Paging through the sheet or the submission review must not change the active question.
   useEffect(() => {
-    const row = document.querySelector<HTMLElement>('.cbt-answer-row.is-current');
-    const box = row?.closest<HTMLElement>('.cbt-answer-scroll');
-    if (!row) return;
-    if (!box || box.scrollHeight <= box.clientHeight) { row.scrollIntoView({ block: "nearest", inline: "nearest" }); return; }
+    setPageStart(Math.floor(selected / 60) * 60);
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }, [selected, reviewOpen]);
+  useEffect(() => {
+    const box = document.querySelector<HTMLElement>('.cbt-answer-scroll');
+    if (!box) return;
+    const row = box.querySelector<HTMLElement>('.cbt-answer-row.is-current');
+    if (!row) { box.scrollTop = 0; return; }
+    if (box.scrollHeight <= box.clientHeight) return;
     // 페이지는 건드리지 않고 답안지 목록만 움직인다. 위아래 한 줄 여유 안에 있으면 그대로 둔다.
     const r = row.getBoundingClientRect(), b = box.getBoundingClientRect();
     if (r.top < b.top + r.height || r.bottom > b.bottom - r.height) box.scrollTop += r.top - b.top - (box.clientHeight - r.height) / 2;
-  }, [selected, sheetOpen, layoutMode]);
+  }, [selected, sheetOpen, layoutMode, pageStart, sheetFilter, reviewOpen]);
   useEffect(() => { if (!attempt || attempt.status !== "in_progress") return; const beforeUnload = (event: BeforeUnloadEvent) => { event.preventDefault(); event.returnValue = ""; }; const back = () => { window.history.pushState({ cbtGuard: true }, "", window.location.href); setModal("exit"); }; window.history.pushState({ cbtGuard: true }, "", window.location.href); window.addEventListener("beforeunload", beforeUnload); window.addEventListener("popstate", back); return () => { window.removeEventListener("beforeunload", beforeUnload); window.removeEventListener("popstate", back); }; }, [attempt?.id, attempt?.status]);
   const finish = useCallback(async () => {
     if (!attempt || attempt.status !== "in_progress" || finishedIds.current.has(attempt.id)) return;
@@ -460,15 +479,21 @@ function ExamScreen({ dataset, store, saveStore, certParam, attemptId, user }: {
       }
       const submitted: LocalAttempt = { ...attempt, answers: result.answers, status: "submitted", submittedAt: result.submittedAt, score: result.score };
       const resultSaved = saveStore({ ...latest, wrongNotes, attempts: latest.attempts.map((item) => item.id === attempt.id ? submitted : item) });
-      if (resultSaved && cert) recordLearningTransition({ kind: "complete", qualificationSlug: certSlug(cert), count: attempt.questionIds.length, localAttemptKey: attempt.id, persisted: true, alreadySubmitted: result.alreadySubmitted });
+      if (!resultSaved) {
+        finishedIds.current.delete(attempt.id);
+        setModal(null);
+        return;
+      }
+      if (cert) recordLearningTransition({ kind: "complete", qualificationSlug: certSlug(cert), count: attempt.questionIds.length, localAttemptKey: attempt.id, persisted: true, alreadySubmitted: result.alreadySubmitted });
       recordQuestionResponses(questions, result.answers, attempt.id);
       setModal(null);
     } catch (error) {
       finishedIds.current.delete(attempt.id);
+      setModal(null);
       setToast(error instanceof Error ? error.message : "결과를 저장하지 못했습니다.");
     } finally { setSubmitting(false); }
   }, [attempt, questions, saveStore, user]);
-  useEffect(() => { if (!attempt?.endAt || attempt.status !== "in_progress") return; const tick = () => { const left = timeLeftSeconds(attempt.endAt); setSecondsLeft(left); if (left === 0) setModal("expired"); else if (left !== null) { const due = [600, 300, 60].filter((mark) => left <= mark && !warned.current.has(mark)); if (due.length) { due.forEach((mark) => warned.current.add(mark)); const mark = Math.min(...due); setToast(mark === 60 ? "종료까지 1분 미만 남았습니다." : `종료까지 ${mark / 60}분 남았습니다.`); } } return left; }; if (tick() === 0) return; const timer = window.setInterval(() => { if (tick() === 0) window.clearInterval(timer); }, 1000); return () => window.clearInterval(timer); }, [attempt?.endAt, attempt?.status]);
+  useEffect(() => { if (!attempt?.endAt || attempt.status !== "in_progress") return; const tick = () => { const left = timeLeftSeconds(attempt.endAt); setSecondsLeft(left); if (left === 0) { setSheetOpen(false); setModal("expired"); } else if (left !== null) { const due = [600, 300, 60].filter((mark) => left <= mark && !warned.current.has(mark)); if (due.length) { due.forEach((mark) => warned.current.add(mark)); const mark = Math.min(...due); setToast(mark === 60 ? "종료까지 1분 미만 남았습니다." : `종료까지 ${mark / 60}분 남았습니다.`); } } return left; }; if (tick() === 0) return; const timer = window.setInterval(() => { if (tick() === 0) window.clearInterval(timer); }, 1000); return () => window.clearInterval(timer); }, [attempt?.endAt, attempt?.status]);
   function updateAttempt(next: LocalAttempt) { return saveStore({ ...store, attempts: store.attempts.map((item) => item.id === next.id ? next : item) }); }
   const answerQuestion = useCallback((questionId: string, index: number) => {
     if (!attempt || timeLeftSeconds(attempt.endAt) === 0 || attempt.lockedIds.includes(questionId) || !attempt.questionIds.includes(questionId)) return;
@@ -485,14 +510,23 @@ function ExamScreen({ dataset, store, saveStore, certParam, attemptId, user }: {
   const answer = useCallback((index: number) => { if (question) answerQuestion(question.id, index); }, [answerQuestion, question]);
   const toggleBookmark = useCallback(() => { if (!question) return; const active = store.bookmarks.includes(question.id); if (saveStore({ ...store, bookmarks: active ? store.bookmarks.filter((id) => id !== question.id) : [...store.bookmarks, question.id] })) setToast(active ? "이 브라우저에서 북마크를 해제했습니다." : "✓ 북마크를 이 브라우저에 저장했습니다."); }, [question, saveStore, store]);
   function leave(discard: boolean) { if (!attempt || !cert) return; if (discard) saveStore({ ...store, attempts: store.attempts.filter((item) => item.id !== attempt.id) }); router.replace(`/cbt/${encodeURIComponent(certSlug(cert))}/`); }
-  function retry(ids: string[]) { if (!attempt || !cert) return; const id = makeId("attempt"); const now = new Date(); const next: LocalAttempt = { ...attempt, id, reviewedQuestionIds: [], questionIds: reshuffle ? shuffle(ids) : ids, answers: {}, lockedIds: [], startedAt: now.toISOString(), endAt: attempt.config.timeLimitMinutes ? new Date(now.getTime() + attempt.config.timeLimitMinutes * 60000).toISOString() : null, submittedAt: undefined, score: undefined, status: "in_progress" }; const saved = saveStore({ ...store, attempts: [next, ...store.attempts] }); recordLearningTransition({ kind: "start", qualificationSlug: certSlug(cert), method: "retry", count: ids.length, localAttemptKey: id, persisted: saved }); router.replace(`/cbt/${encodeURIComponent(certSlug(cert))}/exam/${id}/`); }
-  useEffect(() => { if (!attempt || attempt.status !== "in_progress") return; const keyboard = (event: KeyboardEvent) => { if (event.defaultPrevented || modal || sheetOpen || reviewOpen || (event.target as HTMLElement)?.closest('input,textarea,select,[role="radiogroup"],[role="dialog"],dialog')) return; if (/^[1-9]$/.test(event.key) && Number(event.key) <= (question?.choices.length || 0)) answer(Number(event.key) - 1); else if(event.key === "0" && question?.choices.length === 10) answer(9); else if (event.key === "ArrowLeft") setSelected((value) => Math.max(0, value - 1)); else if (event.key === "ArrowRight") setSelected((value) => Math.min(questions.length - 1, value + 1)); else if (event.key.toLowerCase() === "b") toggleBookmark(); }; window.addEventListener("keydown", keyboard); return () => window.removeEventListener("keydown", keyboard); }, [answer, attempt, question?.choices.length, questions.length, toggleBookmark, modal, sheetOpen, reviewOpen]);
-  if (!attempt || !cert || !questions.length) return <PageShell><EmptyState title="응시 기록을 찾을 수 없습니다." href="/cbt/" action="종목 선택으로" /></PageShell>;
+  function retry(ids: string[]) { if (!attempt || !cert) return; const id = makeId("attempt"); const now = new Date(); const next: LocalAttempt = { ...attempt, id, config: { ...attempt.config, count: ids.length }, reviewedQuestionIds: [], questionIds: reshuffle ? shuffle(ids) : ids, answers: {}, lockedIds: [], startedAt: now.toISOString(), endAt: attempt.config.timeLimitMinutes ? new Date(now.getTime() + attempt.config.timeLimitMinutes * 60000).toISOString() : null, submittedAt: undefined, score: undefined, status: "in_progress" }; const saved = saveStore({ ...store, attempts: [next, ...store.attempts] }); if (!saved) return; recordLearningTransition({ kind: "start", qualificationSlug: certSlug(cert), method: "retry", count: ids.length, localAttemptKey: id, persisted: saved }); router.replace(`/cbt/${encodeURIComponent(certSlug(cert))}/exam/${id}/`); }
+  useEffect(() => { if (!attempt || attempt.status !== "in_progress") return; const keyboard = (event: KeyboardEvent) => { if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || event.isComposing || modal || sheetOpen || reviewOpen || (event.target as HTMLElement)?.closest('input,textarea,select,[role="radiogroup"],[role="dialog"],dialog')) return; if (/^[1-9]$/.test(event.key) && Number(event.key) <= (question?.choices.length || 0)) answer(Number(event.key) - 1); else if(event.key === "0" && question?.choices.length === 10) answer(9); else if (event.key === "ArrowLeft") setSelected((value) => Math.max(0, value - 1)); else if (event.key === "ArrowRight") setSelected((value) => Math.min(questions.length - 1, value + 1)); else if (event.key.toLowerCase() === "b") toggleBookmark(); }; window.addEventListener("keydown", keyboard); return () => window.removeEventListener("keydown", keyboard); }, [answer, attempt, question?.choices.length, questions.length, toggleBookmark, modal, sheetOpen, reviewOpen]);
+  if (!attempt || !cert || !questions.length || !question) return <PageShell><EmptyState title="응시 기록을 찾을 수 없습니다." href="/cbt/" action="종목 선택으로" /></PageShell>;
   if (attempt.status === "submitted") return <ResultScreen guest={!user} displayName={typeof user?.user_metadata?.display_name === "string" ? user.user_metadata.display_name : "수험자"} dataset={dataset} cert={cert} attempt={attempt} questions={questions} reshuffle={reshuffle} setReshuffle={setReshuffle} onRetry={retry} onReport={setReportQuestion} reportQuestion={reportQuestion} onReportClose={() => setReportQuestion(null)} store={store} saveStore={saveStore} toast={toast} setToast={setToast} />;
   const answered = Object.keys(attempt.answers).length;
   const paperExam = attempt.config.examIds.length === 1 ? dataset.exams.find((item) => item.id === attempt.config.examIds[0]) : undefined;
   const paperLabel = paperExam ? `${paperExam.year}년 ${examSelectionLabel(paperExam, dataset.certs)}` : readAttemptMeta()[attempt.id]?.label || `${questions.length.toLocaleString()}문항`;
-  const openSheet = (opener: HTMLElement) => { if (window.matchMedia("(max-width: 1023px)").matches) { sheetOpener.current = opener; setSheetOpen(true); } else document.querySelector<HTMLElement>(".cbt-answer-row.is-current button")?.focus(); };
+  const openSheet = (opener: HTMLElement) => {
+    setPageStart(Math.floor(selected / 60) * 60);
+    setSheetFilter("all");
+    if (layoutMode === "b" || window.matchMedia("(max-width: 1023px)").matches) {
+      sheetOpener.current = opener;
+      setSheetOpen(true);
+    } else {
+      requestAnimationFrame(() => document.querySelector<HTMLElement>(".cbt-answer-row.is-current button")?.focus());
+    }
+  };
   const bookmarkedNow = store.bookmarks.includes(question.id);
   const answerOk = isCorrectAnswer(question, attempt.answers[question.id]);
   const selectedAnswer = question ? attempt.answers[question.id] : undefined;
@@ -502,7 +536,7 @@ function ExamScreen({ dataset, store, saveStore, certParam, attemptId, user }: {
   const interimCorrect = interimQuestions.filter((item) => isCorrectAnswer(item, attempt.answers[item.id])).length;
   const bookmarked = questions.filter((item) => store.bookmarks.includes(item.id)).length;
   const displayName = typeof user?.user_metadata?.display_name === "string" ? user.user_metadata.display_name : "수험자";
-  const pageStart = Math.floor(selected / 60) * 60;
+
   const paletteItems = questions.slice(pageStart, pageStart + 60).map((item, offset) => ({ item, index: pageStart + offset }));
   const shownItems = sheetFilter === "all" ? paletteItems : paletteItems.filter(({ item }) => sheetFilter === "unanswered" ? attempt.answers[item.id] === undefined : store.bookmarks.includes(item.id));
   const paletteSections = shownItems.reduce((sections, entry) => {
@@ -520,9 +554,9 @@ function ExamScreen({ dataset, store, saveStore, certParam, attemptId, user }: {
   const bookmarkedNumbers = questions.map((item, index) => store.bookmarks.includes(item.id) ? index : -1).filter((index) => index >= 0);
   const goToQuestion = (index: number) => { setSelected(index); setSheetOpen(false); setReviewOpen(false); };
   const answerSheet = <aside className={`cbt-answer-sheet${sheetOpen ? " is-open" : ""}`} aria-label="답안지" role={sheetOpen ? "dialog" : undefined} aria-modal={sheetOpen || undefined}>
-    <div className="cbt-answer-head"><div><h2>답안지</h2><p>현재 60문항 구간 · 응답 {paletteItems.filter(({ item }) => attempt.answers[item.id] !== undefined).length}문항</p></div><button type="button" className="cbt-answer-close" onClick={() => setSheetOpen(false)} aria-label="답안지 닫기">×</button></div>
+    <div className="cbt-answer-head"><div><h2>답안지</h2><p>현재 구간 {paletteItems.length}문항 · 응답 {paletteItems.filter(({ item }) => attempt.answers[item.id] !== undefined).length}문항</p></div><button type="button" className="cbt-answer-close" onClick={() => setSheetOpen(false)} aria-label="답안지 닫기">×</button></div>
     <div className="bk-sheet-filter" role="group" aria-label="답안지 보기 범위">{([["all", `전체 ${questions.length.toLocaleString()}`], ["unanswered", `안 푼 문제 ${(questions.length - answered).toLocaleString()}`], ["bookmarked", `북마크 ${bookmarked.toLocaleString()}`]] as const).map(([value, label]) => <button type="button" aria-pressed={sheetFilter === value} onClick={() => setSheetFilter(value)} key={value}>{label}</button>)}</div>
-    {questions.length > 60 && <div className="cbt-answer-pages"><button type="button" disabled={pageStart === 0} onClick={() => goToQuestion(Math.max(0, pageStart - 60))}>이전 60문항</button><span>{pageStart + 1}–{Math.min(pageStart + 60, questions.length)} / {questions.length.toLocaleString()}</span><button type="button" disabled={pageStart + 60 >= questions.length} onClick={() => goToQuestion(pageStart + 60)}>다음 60문항</button></div>}
+    {questions.length > 60 && <div className="cbt-answer-pages"><button type="button" disabled={pageStart === 0} onClick={() => setPageStart(pageStart - 60)}>이전 구간</button><span>{pageStart + 1}–{Math.min(pageStart + 60, questions.length)} / {questions.length.toLocaleString()}</span><button type="button" disabled={pageStart + 60 >= questions.length} onClick={() => setPageStart(pageStart + 60)}>다음 구간</button></div>}
     {sheetFilter !== "all" && <div className="cbt-answer-filter"><span>{sheetFilter === "unanswered" ? "미응답" : "북마크"} {shownItems.length.toLocaleString()}문항만 보는 중</span><button type="button" onClick={() => setSheetFilter("all")}>전체 보기</button></div>}<div className={`cbt-answer-scroll${layoutMode === "b" ? " is-number-only" : ""}`}>{!shownItems.length && <p className="cbt-answer-empty">{sheetFilter === "unanswered" ? "이 구간에 미응답 문항이 없습니다" : "이 구간에 북마크한 문항이 없습니다"}</p>}{paletteSections.map((section) => <section className="cbt-answer-section" key={section.name}><h3>{section.name} <small>응답 {section.entries.filter(({ item }) => attempt.answers[item.id] !== undefined).length}/{section.entries.length}</small></h3>{section.entries.map(({ item, index }) => { const chosen = attempt.answers[item.id]; const current = selected === index; const saved = store.bookmarks.includes(item.id); const graded = attempt.config.gradeMode === "instant" && attempt.lockedIds.includes(item.id); return <div className={`cbt-answer-row${current ? " is-current" : ""}${chosen !== undefined ? " is-answered" : ""}${graded ? isCorrectAnswer(item, chosen) ? " is-correct" : " is-wrong" : ""}`} key={item.id}><button type="button" onClick={() => goToQuestion(index)} aria-label={`${index + 1}번 ${chosen === undefined ? "미응답" : `${chosen + 1}번 보기 선택`}${saved ? ", 북마크" : ""} 문제로 이동`} aria-current={current ? "step" : undefined}>{index + 1}{saved ? " ◇" : ""}{layoutMode === "b" && chosen !== undefined ? ` ${"①②③④⑤⑥⑦⑧⑨⑩"[chosen]}` : ""}</button>{layoutMode === "a" && <AnswerChoices number={index + 1} count={item.choices.length} selected={chosen} disabled={expired || graded} onSelect={(value) => answerQuestion(item.id, value)} />}</div>; })}</section>)}</div>
     <div className="cbt-answer-legend" aria-label="답안지 표시 안내"><span><i className="is-answered" />선택한 답</span><span><i className="is-current" />현재 문제</span>{attempt.config.gradeMode === "instant" && <><span><i className="is-correct" />정답</span><span><i className="is-wrong" />오답</span></>}</div>
     <div className="bk-sheet-foot"><button type="button" onClick={() => { setSheetOpen(false); setModal("interim"); }}>중간 채점</button><button type="button" onClick={() => { setSheetOpen(false); setModal("exit"); }}>나가기</button></div>
@@ -538,7 +572,7 @@ function ExamScreen({ dataset, store, saveStore, certParam, attemptId, user }: {
       <i className="bk-xbar-progress" role="progressbar" aria-label="응답 진행률" aria-valuenow={answered} aria-valuemin={0} aria-valuemax={questions.length}><b style={{ width: `${answered / questions.length * 100}%` }} /></i>
     </header>
     {expired && <p className="exam-expired-notice" role="alert">제한 시간이 끝났습니다. 답안은 잠겼으며 결과 저장은 확인 후 진행됩니다.</p>}
-    {reviewOpen ? <section className="cbt-submit-review"><div className="cbt-review-heading"><span className="eyebrow">제출 전 마지막 확인</span><h1>답안을 점검해 주세요</h1><p>응답 {answered.toLocaleString()}문항 · 미응답 {unansweredNumbers.length.toLocaleString()}문항 · 북마크 {bookmarkedNumbers.length.toLocaleString()}문항</p></div><div className="cbt-review-grid"><div className="cbt-review-card"><h2>과목별 진행</h2>{subjectProgress.map((item) => <div className="cbt-review-progress" key={item.name}><span>{item.name}</span><i role="progressbar" aria-label={`${item.name} 응답`} aria-valuenow={item.done} aria-valuemin={0} aria-valuemax={item.total}><b style={{ width: `${item.total ? item.done / item.total * 100 : 0}%` }} /></i><strong>{item.done}/{item.total}</strong></div>)}<p className="cbt-review-notice">미응답 {unansweredNumbers.length.toLocaleString()}문항을 확인한 뒤 제출하세요.</p><div className="cbt-review-actions"><button className="button button-ghost" onClick={() => setReviewOpen(false)}>답안 수정</button><button className="button button-primary" onClick={() => setModal("submit")}>최종 제출</button></div></div><div className="cbt-review-card"><h2>다시 볼 문제</h2><div className="cbt-review-range"><button type="button" disabled={pageStart === 0} onClick={() => setSelected(pageStart - 60)}>이전 구간</button><span>{pageStart + 1}–{Math.min(pageStart + 60, questions.length)}</span><button type="button" disabled={pageStart + 60 >= questions.length} onClick={() => setSelected(pageStart + 60)}>다음 구간</button></div><h3>미응답 {unansweredNumbers.length.toLocaleString()}문항</h3><div className="cbt-review-numbers">{unansweredNumbers.filter((index) => index >= pageStart && index < pageStart + 60).map((index) => <button type="button" onClick={() => goToQuestion(index)} key={index}>{index + 1}</button>)}</div><h3>북마크 {bookmarkedNumbers.length.toLocaleString()}문항</h3><div className="cbt-review-numbers">{bookmarkedNumbers.filter((index) => index >= pageStart && index < pageStart + 60).map((index) => <button type="button" onClick={() => goToQuestion(index)} key={index}>{index + 1} ◇</button>)}</div></div></div></section> : <>
+    {reviewOpen ? <section className="cbt-submit-review"><div className="cbt-review-heading"><span className="eyebrow">제출 전 마지막 확인</span><h1>답안을 점검해 주세요</h1><p>응답 {answered.toLocaleString()}문항 · 미응답 {unansweredNumbers.length.toLocaleString()}문항 · 북마크 {bookmarkedNumbers.length.toLocaleString()}문항</p></div><div className="cbt-review-grid"><div className="cbt-review-card"><h2>과목별 진행</h2>{subjectProgress.map((item) => <div className="cbt-review-progress" key={item.name}><span>{item.name}</span><i role="progressbar" aria-label={`${item.name} 응답`} aria-valuenow={item.done} aria-valuemin={0} aria-valuemax={item.total}><b style={{ width: `${item.total ? item.done / item.total * 100 : 0}%` }} /></i><strong>{item.done}/{item.total}</strong></div>)}<p className="cbt-review-notice">{unansweredNumbers.length ? `미응답 ${unansweredNumbers.length.toLocaleString()}문항을 확인한 뒤 제출하세요.` : "모든 문항에 답했습니다."}</p><div className="cbt-review-actions"><button className="button button-ghost" onClick={() => setReviewOpen(false)}>답안 수정</button><button className="button button-primary" onClick={() => setModal("submit")}>최종 제출</button></div></div><div className="cbt-review-card"><h2>다시 볼 문제</h2>{questions.length > 60 && <div className="cbt-review-range"><button type="button" disabled={pageStart === 0} onClick={() => setPageStart(pageStart - 60)}>이전 구간</button><span>{pageStart + 1}–{Math.min(pageStart + 60, questions.length)}</span><button type="button" disabled={pageStart + 60 >= questions.length} onClick={() => setPageStart(pageStart + 60)}>다음 구간</button></div>}<h3>미응답 {unansweredNumbers.length.toLocaleString()}문항</h3><div className="cbt-review-numbers">{unansweredNumbers.filter((index) => index >= pageStart && index < pageStart + 60).map((index) => <button type="button" onClick={() => goToQuestion(index)} key={index}>{index + 1}</button>)}</div><h3>북마크 {bookmarkedNumbers.length.toLocaleString()}문항</h3><div className="cbt-review-numbers">{bookmarkedNumbers.filter((index) => index >= pageStart && index < pageStart + 60).map((index) => <button type="button" onClick={() => goToQuestion(index)} key={index}>{index + 1} ◇</button>)}</div></div></div></section> : <>
 <div className={`cbt-live-layout bk-xlayout is-${layoutMode}${choiceLayout === "focus" ? " is-focus" : ""}`}><div className="cbt-live-main"><article className={`bk-q font-${fontSize} layout-${choiceLayout}`}>
       <div className="bk-qmeta"><b>{selected + 1}번</b>{(() => { const name = dataset.subjects.find((subject) => subject.id === question.subjectId)?.name || ""; return name && !/과목 (구분 없음|미분류)/.test(name) ? <span className="bk-qsub">{name}</span> : null; })()}<QuestionResponseStats question={question} prefetch={statsQuestions} /><span className="bk-qtools"><button type="button" className={`bk-icon-btn${bookmarkedNow ? " is-on" : ""}`} onClick={toggleBookmark} aria-pressed={bookmarkedNow} aria-label="북마크"><CbtIcon name="bookmark" size={20} stroke={1.8} /></button><button type="button" className="bk-icon-btn" onClick={() => setReportQuestion(question)} aria-label="오류 신고"><CbtIcon name="flag" size={20} stroke={1.8} /></button></span></div>
       <div className="bk-stem"><QuestionAnswerInfo question={question} reveal={locked} /><QuestionBody question={question} /></div>
@@ -547,7 +581,7 @@ function ExamScreen({ dataset, store, saveStore, certParam, attemptId, user }: {
       <QuestionMemo questionId={question.id} value={store.wrongNotes[question.id]?.memo || ""} guest={!user} onSave={(memo) => saveStore(saveQuestionMemo(locked && selectedAnswer !== undefined ? recordInstantReview(readLocalStore(), attempt, question, selectedAnswer) : readLocalStore(), question, memo))} />
       <nav className="bk-xnav" aria-label="문제 이동"><button type="button" className="bk-xnav-prev" disabled={!selected} onClick={() => setSelected(selected - 1)}><CbtIcon name="back" size={18} />이전</button><button type="button" className="bk-xnav-count" onClick={(event) => openSheet(event.currentTarget)} aria-label={`답안지 보기, ${questions.length.toLocaleString()}문제 중 ${selected + 1}번`}><CbtIcon name="grid" size={18} stroke={1.8} />{selected + 1} / {questions.length.toLocaleString()}</button><span className="bk-xnav-keys">{question.choices.length === 10 ? "1~9·0" : `1–${question.choices.length}`} 보기 · ←→ 이동 · B 북마크</span>{selected === questions.length - 1 ? <button type="button" className="bk-xnav-next" onClick={() => expired ? setModal("expired") : setReviewOpen(true)}>제출<CbtIcon name="chevron" size={18} /></button> : <button type="button" className="bk-xnav-next" onClick={() => setSelected(selected + 1)}>다음<CbtIcon name="chevron" size={18} /></button>}</nav>
     </article>
-      {layoutMode === "b" && <section className="cbt-number-strip" aria-label="가로 번호 스트립"><div><h2>이웃 문제</h2><span>현재 {selected + 1}/{questions.length.toLocaleString()}</span></div><nav>{questions.slice(Math.max(0, selected - 5), Math.min(questions.length, Math.max(0, selected - 5) + 10)).map((item) => { const index = questions.indexOf(item); return <button type="button" className={`${attempt.answers[item.id] !== undefined ? "is-answered" : ""}${index === selected ? " is-current" : ""}${store.bookmarks.includes(item.id) ? " is-bookmarked" : ""}`} onClick={() => setSelected(index)} aria-current={index === selected ? "step" : undefined} key={item.id}>{index + 1}{store.bookmarks.includes(item.id) ? "◇" : ""}</button>; })}</nav><div className="cbt-number-strip-footer"><span>전체 {questions.length.toLocaleString()} · 남은 {(questions.length - answered).toLocaleString()} · 북마크 {bookmarked.toLocaleString()}</span><button type="button" onClick={(event) => { sheetOpener.current = event.currentTarget; setSheetOpen(true); }}>전체 번호 보기 →</button></div></section>}
+      {layoutMode === "b" && <section className="cbt-number-strip" aria-label="가로 번호 스트립"><div><h2>이웃 문제</h2><span>현재 {selected + 1}/{questions.length.toLocaleString()}</span></div><nav>{questions.slice(Math.max(0, selected - 5), Math.min(questions.length, Math.max(0, selected - 5) + 10)).map((item) => { const index = questions.indexOf(item); return <button type="button" className={`${attempt.answers[item.id] !== undefined ? "is-answered" : ""}${index === selected ? " is-current" : ""}${store.bookmarks.includes(item.id) ? " is-bookmarked" : ""}`} onClick={() => setSelected(index)} aria-current={index === selected ? "step" : undefined} key={item.id}>{index + 1}{store.bookmarks.includes(item.id) ? "◇" : ""}</button>; })}</nav><div className="cbt-number-strip-footer"><span>전체 {questions.length.toLocaleString()} · 남은 {(questions.length - answered).toLocaleString()} · 북마크 {bookmarked.toLocaleString()}</span><button type="button" onClick={(event) => openSheet(event.currentTarget)}>전체 번호 보기 →</button></div></section>}
     </div>{answerSheet}</div>
     </>}
     {sheetOpen && <button type="button" className="cbt-answer-backdrop" onClick={() => setSheetOpen(false)} aria-label="답안지 닫기" />}
@@ -564,11 +598,15 @@ function ResultScreen({ guest, displayName, dataset, cert, attempt, questions, r
   const [selectedIndex, setSelectedIndex] = useState(0);
   useEffect(() => { flushLearningEvents(); }, [attempt.id]);
   useEffect(() => { document.title = "시험 결과 | CBT MATE"; window.scrollTo({ top: 0 }); }, []);
-  const correct = questions.filter((question) => isCorrectAnswer(question, attempt.answers[question.id])).length;
-  const unanswered = questions.filter((question) => attempt.answers[question.id] === undefined).length;
+  const groups = useMemo(() => reviewGroups(questions, attempt.answers), [questions, attempt.answers]);
+  const unanswered = groups.unanswered.length;
+  const correct = questions.length - groups.wrong.length - unanswered;
   const score = attempt.score ?? (questions.length ? Math.round(correct / questions.length * 100) : 0);
   const timedOut = !!attempt.endAt && !!attempt.submittedAt && new Date(attempt.submittedAt).getTime() >= new Date(attempt.endAt).getTime();
-  const wrongIds = questions.filter((question) => !isCorrectAnswer(question, attempt.answers[question.id])).map((question) => question.id);
+  const wrongIds = groups.wrong.map(index => questions[index].id);
+  const skippedIds = groups.unanswered.map(index => questions[index].id);
+  const retryIds = wrongIds.length ? wrongIds : skippedIds;
+  const retryLabel = wrongIds.length || !unanswered ? "틀린 문제" : "안 푼 문제";
   const exam = dataset.exams.find((item) => attempt.config.examIds.includes(item.id));
   const spent = Math.max(0, Math.round((new Date(attempt.submittedAt || Date.now()).getTime() - new Date(attempt.startedAt).getTime()) / 60000));
   const subjectStats = dataset.subjects.filter((subject) => questions.some((question) => question.subjectId === subject.id)).map((subject) => {
@@ -577,7 +615,6 @@ function ResultScreen({ guest, displayName, dataset, cert, attempt, questions, r
     return { name: subject.name, total: scoped.length, right, score: right / scoped.length * 100 };
   });
   const selected = questions[selectedIndex];
-  const resultStart = Math.floor(selectedIndex / 60) * 60;
   const [gridFilter, setGridFilter] = useState<"all" | "wrong" | "unanswered">("all");
   const verdict = judgeAttempt(cert.name, subjectStats, score, exam?.passScore || 60);
   const bySubject = verdict.rule.kind === "subject";
@@ -592,8 +629,19 @@ function ResultScreen({ guest, displayName, dataset, cert, attempt, questions, r
       : verdict.passed ? <>모든 과목이 40점 이상이고, 평균 <b>{formatScore(verdict.score)}점</b>으로 합격 기준 60점을 넘었어요</> : <>모든 과목이 40점을 넘었지만, 평균 <b>{formatScore(verdict.score)}점</b>으로 60점보다 낮아요</>
     : verdict.passed ? <><b>{verdict.score}점</b>으로 합격 기준 {verdict.rule.kind === "total" ? verdict.rule.pass : 60}점을 넘었어요</> : <><b>{verdict.score}점</b>으로 합격 기준 {verdict.rule.kind === "total" ? verdict.rule.pass : 60}점보다 {(verdict.rule.kind === "total" ? verdict.rule.pass : 60) - verdict.score}점 낮아요</>;
   const ruleText = bySubject ? "과목마다 40점 이상, 평균 60점 이상이면 합격이에요" : `${verdict.rule.kind === "total" ? verdict.rule.pass : 60}점 이상이면 합격이에요`;
-  const statusOf = (question: Question) => attempt.answers[question.id] === undefined ? "unanswered" : isCorrectAnswer(question, attempt.answers[question.id]) ? "correct" : "wrong";
-  function showWrongExplanation() { setSelectedIndex(questions.findIndex((question) => question.id === wrongIds[0])); setGridFilter("wrong"); document.getElementById("cbt-result-review")?.scrollIntoView({ block: "start" }); }
+  // Paginate matching questions only. Keep the original numbers for the answer detail.
+  const visibleIndices = groups[gridFilter];
+  const resultStart = Math.floor(Math.max(0, visibleIndices.indexOf(selectedIndex)) / 60) * 60;
+  function chooseFilter(value: typeof gridFilter, fromStart = false) {
+    const indices = groups[value];
+    if (!indices.length) return;
+    setGridFilter(value);
+    if (fromStart || !indices.includes(selectedIndex)) setSelectedIndex(indices[0]);
+  }
+  function showWrongExplanation() {
+    chooseFilter(wrongIds.length ? "wrong" : "unanswered", true);
+    document.getElementById("cbt-result-review")?.scrollIntoView({ block: "start" });
+  }
   return <section className="exam-page exam-redesign bk-result-page"><SiteHeader showOnExam /><div className="result-page bk-result">
     <p className="bk-rmeta">{cert.name}{paperLabel ? ` · ${paperLabel}` : ""} · {attempt.config.gradeMode === "instant" ? "한 문제씩 채점" : "시험처럼 풀기"} · {shortDate(attempt.submittedAt)}</p>
     {timedOut && <p className="cbt-result-timeout" role="status">시간 종료 · 저장된 답안으로 채점했어요</p>}
@@ -613,10 +661,10 @@ function ResultScreen({ guest, displayName, dataset, cert, attempt, questions, r
       <div><dt>걸린 시간</dt><dd>{spent}분</dd></div>
     </dl>
     <div className="bk-ractions">
-      <button type="button" className="bk-btn" disabled={!wrongIds.length} onClick={showWrongExplanation}>틀린 문제 해설 보기<CbtIcon name="arrow" size={18} /></button>
-      <button type="button" className="bk-btn-line" disabled={!wrongIds.length} onClick={() => onRetry(wrongIds)}><CbtIcon name="redo" size={18} />틀린 문제만 다시 풀기</button>
+      <button type="button" className="bk-btn" disabled={!retryIds.length} onClick={showWrongExplanation}>{retryLabel} 해설 보기<CbtIcon name="arrow" size={18} /></button>
+      <button type="button" className="bk-btn-line" disabled={!retryIds.length} onClick={() => onRetry(retryIds)}><CbtIcon name="redo" size={18} />{retryLabel}만 다시 풀기</button>
     </div>
-    <div className="bk-rmore"><Link href="/cbt/wrong-notes/">오답노트 보기</Link><button type="button" onClick={() => onRetry(attempt.questionIds)}>전체 다시 풀기</button><Link href={`/cbt/${encodeURIComponent(certSlug(cert))}/`}>종목으로 돌아가기</Link><label className="cbt-reshuffle"><CustomCheckbox checked={reshuffle} onChange={() => setReshuffle(!reshuffle)} />다시 풀 때 순서 섞기</label></div>
+    <div className="bk-rmore"><Link href="/cbt/wrong-notes/">오답노트 보기</Link>{wrongIds.length > 0 && unanswered > 0 && <button type="button" onClick={() => onRetry(skippedIds)}>안 푼 문제만 풀기</button>}<button type="button" onClick={() => onRetry(attempt.questionIds)}>전체 다시 풀기</button><Link href={`/cbt/${encodeURIComponent(certSlug(cert))}/`}>종목으로 돌아가기</Link><label className="cbt-reshuffle"><CustomCheckbox checked={reshuffle} onChange={() => setReshuffle(!reshuffle)} />다시 풀 때 순서 섞기</label></div>
     {subjectStats.length > 1 && <section className="bk-subj-sec" aria-labelledby="bk-subj-title">
       <h2 id="bk-subj-title">과목별 점수</h2><p>{ruleText}</p>
       <table className={`bk-subj${bySubject ? " has-verdict" : ""}`}>
@@ -632,11 +680,17 @@ function ResultScreen({ guest, displayName, dataset, cert, attempt, questions, r
       </table>
     </section>}
     <section className="result-review bk-review" id="cbt-result-review"><h2>문항별 결과</h2><p>번호를 누르면 문제와 해설을 볼 수 있어요. 틀린 문제는 오답노트에 자동 저장돼요</p>
-      <div className="bk-chips" role="group" aria-label="문항 보기 범위">{([["all", `전체 ${questions.length}`], ["wrong", `틀린 문제 ${questions.length - correct - unanswered}`], ["unanswered", `안 푼 문제 ${unanswered}`]] as const).map(([value, label]) => <button type="button" aria-pressed={gridFilter === value} onClick={() => { setGridFilter(value); if (value !== "all" && (!selected || statusOf(selected) !== value)) { const first = questions.findIndex((item) => statusOf(item) === value); if (first >= 0) setSelectedIndex(first); } }} key={value}>{label}</button>)}</div>
-      {questions.length > 60 && <div className="cbt-result-range"><button type="button" disabled={resultStart === 0} onClick={() => setSelectedIndex(resultStart - 60)}>이전 60문항</button><strong>{resultStart + 1}–{Math.min(resultStart + 60, questions.length)} / {questions.length}</strong><button type="button" disabled={resultStart + 60 >= questions.length} onClick={() => setSelectedIndex(resultStart + 60)}>다음 60문항</button></div>}
-      <div className="result-number-grid" aria-label="문항별 결과">{questions.slice(resultStart, resultStart + 60).map((question, offset) => {
-        const index = resultStart + offset;
-        if (gridFilter !== "all" && statusOf(question) !== gridFilter) return null;
+      <div className="bk-chips" role="group" aria-label="문항 보기 범위">
+        {([["all", "전체", questions.length], ["wrong", "틀린 문제", wrongIds.length], ["unanswered", "안 푼 문제", unanswered]] as const).map(([value, label, count]) =>
+          <button type="button" key={value} disabled={!count} aria-pressed={gridFilter === value} onClick={() => chooseFilter(value)}>{label} {count}</button>)}
+      </div>
+      {visibleIndices.length > 60 && <div className="cbt-result-range">
+        <button type="button" disabled={resultStart === 0} onClick={() => setSelectedIndex(visibleIndices[resultStart - 60])}>이전 구간</button>
+        <strong>{resultStart + 1}–{Math.min(resultStart + 60, visibleIndices.length)} / {visibleIndices.length}</strong>
+        <button type="button" disabled={resultStart + 60 >= visibleIndices.length} onClick={() => setSelectedIndex(visibleIndices[resultStart + 60])}>다음 구간</button>
+      </div>}
+      <div className="result-number-grid" aria-label="문항별 결과">{visibleIndices.slice(resultStart, resultStart + 60).map(index => {
+        const question = questions[index];
         const status = attempt.answers[question.id] === undefined ? "미응답" : isCorrectAnswer(question, attempt.answers[question.id]) ? "정답" : "오답";
         return <button type="button" className={`result-number is-${status === "정답" ? "correct" : status === "오답" ? "wrong" : "unanswered"}`} aria-label={`${index + 1}번 ${status} 상세 보기`} aria-pressed={selectedIndex === index} onClick={() => setSelectedIndex(index)} key={question.id}><b>{index + 1}</b><span aria-hidden="true">{status === "정답" ? <CbtIcon name="check" size={14} stroke={2.6} /> : status === "오답" ? <CbtIcon name="x" size={14} stroke={2.6} /> : "–"}</span></button>;
       })}</div>
@@ -689,6 +743,7 @@ function LearningScreen({ mode, dataset, store, saveStore, user, authReady }: { 
       questionIds: scopedIds, answers: {}, lockedIds: [], startedAt: new Date().toISOString(), endAt: null, status: "in_progress",
     };
     const saved = saveStore({ ...store, attempts: [attempt, ...store.attempts] });
+    if (!saved) return;
     recordLearningTransition({ kind: "start", qualificationSlug: certSlug(cert), method: "retry", count: scopedIds.length, localAttemptKey: id, persisted: saved });
     router.push(`/cbt/${encodeURIComponent(certSlug(cert))}/exam/${id}/`);
   }

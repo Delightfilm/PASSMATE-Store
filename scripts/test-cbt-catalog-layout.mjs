@@ -54,3 +54,15 @@ assert.equal(matchItems(items, "  ").length, 0);
 // 초성 검색: 초성이 검색어로 시작하는 종목 먼저
 const initialItems = [{ name: "방재기사", haystack: "방재기사", initials: "ㅂㅈㄱㅅ" }, { name: "전기기사", haystack: "전기기사", initials: "ㅈㄱㄱㅅ" }];
 assert.equal(matchItems(initialItems, "ㅈㄱ")[0].name, "전기기사");
+
+// 학습 홈과 문제은행은 별칭, 종목 코드, 분해된 한글, 초성을 같은 순서로 찾는다.
+const { searchFields } = mod.exports;
+const indexed = [
+  ["천장크레인운전기능사"], ["전기기능사"], ["전기기사"], ["컴퓨터활용능력 1급"],
+  ["전파전자통신기능사", ["전파통신기능사", "전파전자기능사"], ["tt1"]],
+].map(([name, aliases = [], codes = []]) => ({ name, ...searchFields(name, aliases, codes) }));
+for (const [query, expected] of [
+  ["전기", "전기기사"], ["전기기사".normalize("NFD"), "전기기사"], ["ㅈㄱㄱㄴㅅ", "전기기능사"],
+  ["컴활 １급", "컴퓨터활용능력 1급"], ["전파통신", "전파전자통신기능사"], ["TT1", "전파전자통신기능사"],
+]) assert.equal(matchItems(indexed, query)[0]?.name, expected);
+assert.equal(matchItems(indexed, "능사전파").length, 0);

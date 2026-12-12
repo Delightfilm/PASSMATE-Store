@@ -1,27 +1,26 @@
 import Link from "next/link";
 import { CertificationSearch } from "./certification-search";
-import { qualificationHref, quickQualifications } from "@/lib/cbt-home-catalog";
+import { QuickExams, ResumeExam } from "./learning-shortcuts";
+import { publicQualifications } from "@/lib/cbt-home-catalog";
 import { STORE_ENABLED } from "@/lib/store-availability";
 
+const total = publicQualifications.reduce((sum, item) => sum + item.questions, 0);
+
 export function LearningHome() {
-  return <section className="learning-home" aria-labelledby="learning-home-title">
-    <div className="container learning-home-container">
-      <div className="learning-hero">
-        <h1 id="learning-home-title">내 시험 기출부터,<br />틀린 문제 복습까지.</h1>
-        <CertificationSearch />
-      </div>
-      <section className="learning-quick" aria-labelledby="learning-quick-title">
-        <h2 id="learning-quick-title">바로 풀 자격증</h2>
-        <div className="learning-quick-grid">
-          {quickQualifications.map(item => <Link href={qualificationHref(item.slug)} prefetch={false} key={item.code}>
-            <strong>{item.title}<span className="qualification-arrow" aria-hidden="true">→</span></strong><span>{item.exams.toLocaleString("ko-KR")}개 회차</span>
-          </Link>)}
+  return <section className="learning-home study-home" aria-labelledby="learning-home-title">
+    <div className="study-banner">
+      <div className="container learning-home-container">
+        <div className="learning-hero">
+          <p>{publicQualifications.length.toLocaleString("ko-KR")}개 종목 <span>·</span> 기출 {total.toLocaleString("ko-KR")}문항</p>
+          <h1 id="learning-home-title">내 시험 기출부터,<br /><em>틀린 문제 복습</em>까지.</h1>
+          <CertificationSearch />
         </div>
-      </section>
-      <nav className="learning-actions" aria-label="학습 서비스">
-        <Link className="learning-all" href="/cbt/" prefetch={false}>전체 자격증 보기 <span aria-hidden="true">→</span></Link>
-        {STORE_ENABLED && <Link className="learning-store" href="/store/" prefetch={false}>핵심노트 스토어 <span aria-hidden="true">→</span></Link>}
-      </nav>
+      </div>
+    </div>
+    <div className="container learning-home-container">
+      <ResumeExam />
+      <QuickExams />
+      {STORE_ENABLED && <Link className="learning-store" href="/store/" prefetch={false}>핵심노트 스토어 <span aria-hidden="true">→</span></Link>}
     </div>
   </section>;
 }

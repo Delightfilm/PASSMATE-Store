@@ -30,7 +30,7 @@ export function firstUnanswered(attempt: LocalAttempt) {
 
 export function resumableAttempt(attempts: LocalAttempt[], match: (attempt: LocalAttempt) => boolean = () => true) {
   return attempts
-    .filter((attempt) => attempt.status === "in_progress" && match(attempt) && !(attempt.endAt && timeLeftSeconds(attempt.endAt) === 0))
+    .filter((attempt) => attempt.questionIds.length > 0 && attempt.status === "in_progress" && match(attempt) && !(attempt.endAt && timeLeftSeconds(attempt.endAt) === 0))
     .sort((a, b) => b.startedAt.localeCompare(a.startedAt))[0];
 }
 
@@ -56,7 +56,9 @@ export function CbtMyStudy({ dataset, store, finder }: { dataset: Dataset; store
   const recent = store.attempts.filter((attempt) => attempt.status === "submitted").sort((a, b) => (b.submittedAt || "").localeCompare(a.submittedAt || "")).slice(0, 3);
   const wrong = Object.values(store.wrongNotes).filter((note) => note.wrongCount > 0).length;
   const bookmarks = store.bookmarks.length;
-  if (!resume && !recent.length && !wrong && !bookmarks) return null;
+  const expired = store.attempts.filter(item => item.status === "in_progress" && timeLeftSeconds(item.endAt) === 0)
+    .sort((a, b) => b.startedAt.localeCompare(a.startedAt))[0];
+  const expiredInfo = expired && nameOf(expired);
   const resumeInfo = resume && nameOf(resume);
   const done = resume ? Object.keys(resume.answers).length : 0;
   const next = resume ? firstUnanswered(resume) + 1 : 0;
@@ -71,6 +73,9 @@ export function CbtMyStudy({ dataset, store, finder }: { dataset: Dataset; store
         <i className="bk-bar" role="progressbar" aria-label="푼 문제" aria-valuenow={done} aria-valuemin={0} aria-valuemax={resume.questionIds.length}><b style={{ width: `${done / Math.max(1, resume.questionIds.length) * 100}%` }} /></i>
         {resumeInfo.href && <Link className="bk-resume-go" href={resumeInfo.href}>{next}번{done ? "부터" : ""} 이어 풀기<CbtIcon name="arrow" size={18} /></Link>}
       </section>}
+      {expiredInfo && <Link className="bk-expired" href={expiredInfo.href || "/cbt/history/"} prefetch={false}>
+        <span>{expiredInfo.name} · 시간 종료</span><b>결과 확인하기 <CbtIcon name="chevron" size={16} /></b>
+      </Link>}
       {(wrong > 0 || bookmarks > 0) && <div className="bk-tiles">
         <Link className="bk-tile" href="/cbt/wrong-notes/"><CbtIcon name="note" size={18} stroke={1.8} /><span>오답노트</span><b>{wrong.toLocaleString()}</b><CbtIcon name="chevron" size={16} className="bk-tile-go" /></Link>
         <Link className="bk-tile" href="/cbt/bookmarks/"><CbtIcon name="bookmark" size={18} stroke={1.8} /><span>북마크</span><b>{bookmarks.toLocaleString()}</b><CbtIcon name="chevron" size={16} className="bk-tile-go" /></Link>

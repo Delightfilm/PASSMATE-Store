@@ -28,17 +28,33 @@ export function topByQuestions<T extends { name: string; questionCount?: number 
 
 /** 검색 결과: 이름이 검색어와 같은 종목 → 검색어로 시작하는 종목 → 나머지. 같은 단계에서는 짧은 이름(더 가까운 이름) 먼저 */
 export function sortSearchResults<T extends { name: string }>(items: T[], word: string) {
-  const key = word.replace(/\s/g, "").toLowerCase();
-  const tier = (item: T) => { const name = item.name.replace(/\s/g, "").toLowerCase(); return !key ? 2 : name === key ? 0 : name.startsWith(key) ? 1 : 2; };
+  const key = normalizeWord(word);
+  const tier = (item: T) => { const name = normalizeWord(item.name); return !key ? 2 : name === key ? 0 : name.startsWith(key) ? 1 : 2; };
   return [...items].sort((a, b) => tier(a) - tier(b) || a.name.length - b.name.length || byName(a, b));
 }
 
-export function normalizeWord(value: string) { return value.replace(/\s/g, "").toLowerCase(); }
+const initials = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ";
+
+// NFKC also folds standalone Korean consonants into leading jamo.
+export function normalizeWord(value: string) {
+  return value.normalize("NFKC").replace(/[ᄀ-ᄒ]/g, ch => initials[ch.charCodeAt(0) - 0x1100])
+    .replace(/\s/g, "").toLowerCase().replace(/컴활/g, "컴퓨터활용능력");
+}
+
+export function searchFields(name: string, aliases: string[], codes: string[]) {
+  // Keep boundaries so an alias suffix and the next prefix cannot form a match.
+  const titles = [...new Set([name, ...aliases].map(normalizeWord))].join(" ");
+  return {
+    haystack: [titles, ...codes.map(normalizeWord)].join(" "),
+    initials: titles.replace(/[가-힣]/g, ch => initials[Math.floor((ch.charCodeAt(0) - 0xac00) / 588)]),
+  };
+}
+
 /** 이름(옛 이름 포함)이나 초성에 검색어가 들어간 종목. 같은 이름 → 이름·초성이 검색어로 시작 → 나머지, 같은 단계는 짧은 이름 먼저 */
 export function matchItems<T extends { haystack: string; initials: string; name: string }>(items: T[], query: string) {
   const word = normalizeWord(query);
   if (!word) return [];
-  const tier = (item: T) => { const name = normalizeWord(item.name); return name === word ? 0 : name.startsWith(word) || item.initials.startsWith(word) ? 1 : 2; };
+  const tier = (item: T) => { const name = normalizeWord(item.name); return name === word || item.initials.split(" ", 1)[0] === word ? 0 : name.startsWith(word) || item.initials.startsWith(word) ? 1 : 2; };
   return items.filter((item) => item.haystack.includes(word) || item.initials.includes(word))
     .sort((a, b) => tier(a) - tier(b) || a.name.length - b.name.length || byName(a, b));
 }
