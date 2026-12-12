@@ -48,6 +48,16 @@ for (const [slug, years] of [["전기기능사", "2002–2016"], ["지게차운�
     assert.ok(study.includes('href="https://www.q-net.or.kr/cst006.do?'), "technical qualification guidance must link to official examination standards");
   }
 }
+// 학습 안내가 없는 종목도 서버 HTML에 읽을 본문이 있어야 한다: 제목과 회차 수뿐이면 Soft 404로 분류된다.
+{
+  const html = renderToStaticMarkup(await route.default({ params: Promise.resolve({ certSlug: encodeURIComponent("대기환경기사") }) }));
+  assert.match(html, /<details class="cbt-study-details">/, "qualifications without a written guide still need server-rendered guidance");
+  assert.ok(!/<details[^>]*\sopen(?:=|\s|>)/.test(html), "basic guidance stays collapsed like the written guides");
+  const study = html.slice(html.indexOf('class="cbt-public-guide'));
+  assert.match(study, /기출 [\d,]+회차, [\d,]+문항/, "basic guidance states only catalog counts");
+  assert.ok(study.includes(`/cbt/${encodeURIComponent("대기환경산업기사")}/`), "same-field qualifications are linked so crawlers can reach them");
+  assert.ok(!study.includes("/?tab="), "basic guidance must not publish query tab URLs");
+}
 const hub = renderToStaticMarkup(load(path.join(root, "app/cbt/page.tsx")).default());
 const topics = renderToStaticMarkup(load(path.join(root, "components/cbt-public-content.tsx")).PriorityQualificationLinks());
 for (const field of ["무대음향", "무대기계", "무대조명"]) {

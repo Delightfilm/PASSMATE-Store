@@ -455,7 +455,7 @@
 .practical-subject__links a:hover { border-color: var(--blue); color: var(--blue); }
 
 /* 실기는 PC 화면 전용: 좁은 화면(1023px 이하)에는 안내만 보인다. pc-only.tsx의 NARROW_QUERY와 같은 값 */
-.pc-only-content { display: contents; }
+.pc-only-content, .pc-only-readable { display: contents; }
 .pc-only-notice { display: none; }
 @media (max-width: 1023px) {
   .pc-only-content { display: none; }
@@ -466,6 +466,12 @@
   .pc-only-notice .pc-only-hint { margin-top: 10px; font-size: 14px; }
   .pc-only-actions { display: grid; gap: 10px; width: 100%; margin-top: 28px; }
   .pc-only-actions .button { width: 100%; min-height: 48px; }
+  /* 안내 화면(종목 목록·종목별 실기 안내)은 내용을 그대로 보여 주고, 위에 한 줄 안내만 둔다 */
+  .pc-only-notice--compact { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; width: min(100% - 32px, 1200px); margin: 16px auto 0; padding: 12px 16px; border: 1px solid var(--line); border-radius: 12px; text-align: left; }
+  .pc-only-notice--compact h2 { font-size: 15px; line-height: 1.5; }
+  .pc-only-notice--compact .pc-only-actions { width: auto; margin-top: 0; }
+  .pc-only-notice--compact .pc-only-actions .button { width: auto; min-height: 40px; }
+  .pc-only-notice--compact .pc-only-hint { grid-column: 1 / -1; margin-top: 0; }
 }
 
 /* 실기 종목 카드: 긴 종목 이름이 글자 중간에서 끊기지 않게 (휴대폰은 한 줄에 하나) */
