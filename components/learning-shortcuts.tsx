@@ -14,13 +14,13 @@ export function QuickExams() {
   const all = category === "전체";
   const items = (all ? rankedQualifications : rankedQualifications.filter(item => certCategory(item.title) === category)).slice(0, 6);
   return <section className="learning-quick" aria-labelledby="learning-quick-title">
-    <div className="quick-heading">
-      <h2 id="learning-quick-title">바로 풀 자격증</h2>
+    <div className="study-section-heading">
+      <h2 id="learning-quick-title">기출문제 둘러보기</h2>
       <Link href={all ? "/cbt/" : `/cbt/?cat=${encodeURIComponent(category)}`} prefetch={false}>
         {category} {all ? "자격증" : "전체"} 보기 <CbtIcon name="chevron" size={16} />
       </Link>
     </div>
-    <div className="quick-filter" role="group" aria-label="종목 분류">
+    <div className="study-filters" role="group" aria-label="종목 분류">
       {choices.map(name => <button type="button" key={name} aria-pressed={name === category}
         onClick={event => {
           setCategory(name);

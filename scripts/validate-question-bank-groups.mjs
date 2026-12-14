@@ -110,7 +110,7 @@ const customRequire = (name) => {
   }
   if (name === "@/lib/question-bank") return { certCategory: () => "기타", certSlug: c => c.slug || c.name, hangulInitials: x => x };
   if (name === "next/navigation") return { useRouter: () => ({}) };
-  if (name === "next/link") return { default: ({ children, ...props }) => React.createElement("a", props, children) };
+  if (name === "next/link") return { default: ({ children, prefetch, ...props }) => React.createElement("a", props, children) };
   if (name.startsWith("@/")) return {};
   return createRequire(file)(name);
 };

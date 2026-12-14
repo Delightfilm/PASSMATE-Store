@@ -1,11 +1,49 @@
-.store-unavailable { padding: 72px 0 88px; color: var(--ink); background: var(--white); text-align: center; }
-.store-unavailable .container { max-width: 640px; }
-.store-unavailable-symbol { display: inline-grid; place-items: center; width: 64px; height: 64px; margin-bottom: 24px; border-radius: 20px; color: var(--blue); background: var(--blue-soft); font-size: 32px; }
-.store-unavailable h1 { margin: 0; font-size: clamp(28px, 4vw, 36px); font-weight: 700; line-height: 1.4; word-break: keep-all; }
-.store-unavailable p { margin: 16px 0 28px; font-size: 16px; font-weight: 400; line-height: 1.6; color: var(--muted); }
-.store-unavailable .button { min-width: 44px; min-height: 48px; font-size: 14px; }
+.note-store .note-banner { background-color: #f1f0fe; }
+.note-banner .study-heading p { max-width: 100%; word-break: keep-all; }
+.note-actions { display: flex; gap: 10px; }
+.note-actions a, .note-practice { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 20px; font-weight: 700; border-radius: 12px; background: white; }
+.note-actions a:first-child { background: var(--pm-action); color: white; }
+.note-actions a:hover { box-shadow: 0 0 0 2px var(--pm-action); }
+.note-covers { position: absolute; right: 6%; top: 50%; transform: translateY(-50%); width: min(34%, 380px); aspect-ratio: 1.6; container-type: inline-size; pointer-events: none; }
+.note-book {
+  position: absolute; top: 7%; left: 9%; width: 40%; height: 84%; padding: 7% 2% 0 5%;
+  transform: rotate(-11deg) skewY(2deg); border-radius: 1cqw 2cqw 2cqw 1cqw;
+  color: #143581; background: linear-gradient(90deg, #cad9fa, #eff5ff 4%, #c4d6fb 5%, transparent 7%), linear-gradient(#fff, #e2eeff);
+  box-shadow: 0 .9cqw #e1e8f6, 0 1.2cqw #fff, 0 1.8cqw #bbcbed, 0 2.2cqw #7199e2, 0 4cqw 6cqw #24287633;
+  overflow: hidden;
+}
+.note-book--pass { top: 4%; left: 51%; transform: rotate(12deg); color: white; background: linear-gradient(90deg, #071837, #284985 4%, #071837 5%, transparent 7%), linear-gradient(150deg,#254392,#0a1941); }
+.note-book b { display: block; font-size: 2.4cqw; letter-spacing: -.025em; font-weight: 900; }
+.note-book strong { display: block; margin-top: 12%; font-size: 5.8cqw; line-height: 1.08; letter-spacing: -.048em; font-weight: 850; }
+.note-book::before, .note-book::after { content: ""; position: absolute; bottom: -66%; left: 16%; width: 100%; aspect-ratio: 1; border: 5cqw solid #2254df; border-radius: 8%; transform: rotate(45deg); }
+.note-book::after { left: -25%; bottom: -77%; border-color: #82b7ff; }
+.note-book--pass::before { border-color: #5081ff; }
+.note-book--pass::after { border-color: #7ae1c0; }
+.note-compare { margin-top: 40px; }
+.note-compare h2 { margin: 0 0 18px; letter-spacing: -.04em; font-size: 24px; }
+.note-compare table { width: 100%; border-collapse: collapse; table-layout: fixed; text-align: center; word-break: keep-all; overflow-wrap: anywhere; line-height: 1.45; }
+.note-compare th, .note-compare td { padding: 14px 12px; border-bottom: 1px solid var(--pm-line); }
+.note-compare th:first-child { width: 44%; padding-left: 24px; text-align: left; }
+.note-compare thead { background: #f4f7fc; border-top: 2px solid var(--pm-ink); }
+.note-compare tbody th { font-weight: 550; }
+.note-compare td { color: var(--pm-action); }
+.note-compare td svg { display: block; margin: auto; }
+.note-compare td > span[aria-hidden] { color: #677891; }
+.note-practice { margin-top: 24px; padding-block: 16px; justify-content: flex-start; background: #e9f8f3; color: #075d52; }
+.note-practice svg:last-child { margin-left: auto; }
+.note-practice:hover { background: #dcf3ea; }
 @media (max-width: 767px) {
-  .store-unavailable { padding: 48px 0 60px; }
-  .store-unavailable .container { width: calc(100% - 32px); }
-  .store-unavailable .button { width: 100%; max-width: 320px; }
+  .note-store .note-banner { padding-top: 24px; }
+  .note-covers { width: 36%; top: 16px; right: 1%; transform: none; }
+  .note-banner .study-heading { max-width: 64%; }
+  .note-banner .study-heading h1 { font-size: clamp(21px, 6.1vw, 28px); }
+  .note-banner .study-heading p { max-width: 17em; }
+  .note-actions a { padding: 0 6px; font-size: 15px; flex: 1; }
+  .note-actions a:first-child { flex: 1.4; }
+  .note-compare { margin-top: 28px; }
+  .note-compare h2 { font-size: 21px; margin-bottom: 14px; }
+  .note-compare th, .note-compare td { padding: 14px 3px; font-size: 14px; }
+  .note-compare th:first-child { width: 46%; padding-left: 8px; }
+  .note-compare tbody th { font-size: 16px; }
+  .note-practice { padding: 15px 12px; font-size: 15px; }
 }

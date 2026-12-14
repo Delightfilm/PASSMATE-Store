@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import assert from "node:assert/strict";
+import { loadAnalyticsTs } from "./helpers/load-analytics-ts.mjs";
 import { createRequire } from "node:module";
 import ts from "typescript";
 import React from "react";
@@ -33,6 +34,16 @@ function load(file, enabled, calls) {
   Function("require","exports",code)(name=>{assert.ok(name in imports,`Unmapped presentation dependency ${name}`);return imports[name];},exports);
   return exports;
 }
+// Match next.config.ts when rendering next/link outside Next.
+process.env.__NEXT_TRAILING_SLASH = "true";
+const { StoreUnavailable } = loadAnalyticsTs("components/store-unavailable.tsx");
+const preview = renderToStaticMarkup(React.createElement(StoreUnavailable));
+assert.match(preview, /판매 준비 중/);
+assert.match(preview, /핵심노트/);
+assert.match(preview, /완성패키지/);
+assert.equal((preview.match(/scope="row"/g) || []).length, 5);
+for (const href of ["/library/", "/cbt/", "/practical/"]) assert.ok(preview.includes('href="' + href + '"'));
+assert.doesNotMatch(preview, /portone|장바구니|구매하기|href="\/(?:cart|checkout|products)/);
 const pages=["app/store/page.tsx","app/products/page.tsx","app/products/[slug]/page.tsx","app/cart/page.tsx","app/checkout/page.tsx"];
 for(const enabled of[false,true])for(const file of pages){
   const calls={catalog:0,prices:0},page=load(file,enabled,calls);

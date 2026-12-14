@@ -29,11 +29,14 @@ const repeat = (n: number) => Array.from({ length: n }, (_, i) => i);
 /** 종목 찾기 (문제은행 첫 화면·종목 목록·실기 종목 목록) */
 export function CatalogSkeleton({ delay }: { delay?: number }) {
   return <DelayedSkeleton delay={delay} label="종목 목록을 불러오는 중">
-    <div className="container sk-page">
-      <Bone w={220} h={36} r={10} />
-      <Bone w="min(640px, 100%)" h={52} r={12} className="sk-gap-l" />
-      <div className="sk-chips sk-gap-m">{repeat(7).map((i) => <Bone key={i} w={i === 0 ? 56 : 72} h={36} r={18} />)}</div>
-      <Bone w={120} h={22} r={8} className="sk-gap-xl" />
+    <div className="study-shell">
+      <div className="study-banner sk-catalog">
+        <div><Bone w="48%" h={34} /><Bone w="62%" h={16} className="sk-gap-s" /></div>
+        <Bone h={54} r={14} />
+      </div>
+      <div className="subject-shortcuts">{repeat(8).map(i => <Bone key={i} w={48} h={48} r={16} />)}</div>
+      <Bone w={158} h={24} className="sk-gap-l" />
+      <Bone w="min(620px, 100%)" h={42} className="sk-gap-m" />
       <div className="sk-grid sk-gap-m">{repeat(8).map((i) => <div key={i} className="sk-card"><Bone w="62%" h={18} /><Bone w="44%" h={13} className="sk-gap-s" /></div>)}</div>
     </div>
   </DelayedSkeleton>;

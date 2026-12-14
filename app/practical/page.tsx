@@ -12,13 +12,5 @@ export const metadata: Metadata = publicMetadata(
 /** 상단 '실기' 서비스의 첫 화면: 실기 종목 찾기 */
 export default function PracticalHome() {
   const groups = practicalHubGroups();
-  const count = groups.reduce((sum, group) => sum + group.items.length, 0);
-  return <section className="learning-home practical-hub" aria-labelledby="practical-home-title">
-    <div className="container learning-home-container">
-      <div className="learning-hero">
-        <h1 id="practical-home-title">실기 연습</h1>
-      </div>
-      <PracticalHub groups={groups} />
-    </div>
-  </section>;
+  return <PracticalHub groups={groups} />;
 }

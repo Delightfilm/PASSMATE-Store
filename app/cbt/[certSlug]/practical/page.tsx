@@ -42,12 +42,12 @@ export default async function PracticalSubjectPage({ params }: Props) {
   return <article className="practical-subject container">
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumb).replace(/</g, "\\u003c") }} />
     <nav className="learning-guide-breadcrumb" aria-label="페이지 경로">
-      <Link href="/practical/">실기</Link><span aria-hidden="true"> / </span><span>{guide.slug}</span>
+      <Link href="/practical/">실기</Link><span aria-hidden="true"> / </span><span>{guide.slug.replace(/-(?=\d급)/g, " ")}</span>
     </nav>
     <header className="practical-subject__head">
-      <h1>{guide.title}</h1>
+      <h1>{guide.title.replace("실기 실기", "실기")}</h1>
       <nav className="practical-subject__links" aria-label="관련 화면">
-        {qualification && <Link href={qualificationHref(qualification.slug)} prefetch={false}>{qualification.title} 필기 문제은행</Link>}
+        {qualification && <Link href={qualificationHref(qualification.slug)} prefetch={false}>필기 문제은행</Link>}
         <Link href="/practical/" prefetch={false}>다른 실기 종목</Link>
       </nav>
     </header>

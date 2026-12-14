@@ -101,7 +101,7 @@
 
 @media (max-width: 767px) {
   .esim-bar, .wsim-bar { gap: 6px 10px; min-height: 56px; margin-bottom: 14px; padding: 6px 12px; }
-  .esim-back { justify-content: center; width: 40px; }
+  .esim-back { justify-content: center; width: 44px; }
   .esim-back__logo { display: none; }
   .esim-back__arrow { display: inline; font-size: 20px; }
   .esim-bar__title { flex: 1 1 calc(100% - 56px); }
@@ -125,3 +125,10 @@
 /* 지게차 시뮬레이션 상단: 모드 표시는 회색 알약, 시간은 문제 풀이 화면의 시간 표시와 같은 초록 알약 */
 .f3d-tag { border: 1px solid var(--line); background: var(--white); color: var(--muted); font-weight: 600; }
 .fsim-steps li.is-done { background: var(--soft); color: var(--muted); }
+
+/* Keep touch areas large without changing the scale of the board or the simulated instruments. */
+.esim-page :is(.esim-tabs button, .esim-link, .esim-switch, .esim-leads button, .esim-findings button, .esim-outer__row select),
+.wsim :is(.wsim-link, .msim-zoom button, input[type="range"]), .fsim-setup .fsim-toggle { min-height: 44px; }
+.msim-zoom button { min-width: 44px; }
+.phx-source a { display: inline-flex; min-height: 44px; align-items: center; }
+.fsim-choice label:has(input:focus-visible) { outline: 3px solid var(--blue); outline-offset: 2px; }

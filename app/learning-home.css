@@ -1,23 +1,4 @@
-.learning-home { background: var(--white); color: var(--ink); }
-.learning-home .learning-home-container { max-width: 920px; }
-.learning-hero { max-width: 720px; }
-.learning-home h1 { margin: 0; font-weight: 700; line-height: 1.3; letter-spacing: -.025em; word-break: keep-all; }
-.learning-home .learning-home-description { margin: 18px 0 28px; font-size: 16px; font-weight: 400; line-height: 1.6; color: var(--muted); }
-.learning-home h2 { margin: 0 0 16px; font-size: 20px; font-weight: 600; line-height: 1.4; }
-.learning-home a:focus-visible, .quick-filter button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
-.learning-home.study-home { padding-top: 0; }
-.study-home .learning-home-container { max-width: 1080px; }
-.study-banner { background: var(--blue-soft); }
-.study-banner .learning-home-container { padding-block: 54px; background: url(/images/study-sheet.svg) right center / 38% auto no-repeat; }
-.study-banner .learning-hero { width: 58%; }
-.study-banner p { margin: 0 0 12px; color: var(--blue-dark); font-size: 15px; font-weight: 600; }
-.study-banner p span { padding: 0 3px; }
-.study-banner h1 { letter-spacing: -.04em; line-height: 1.22; }
-.study-banner em { font-style: normal; color: var(--blue); }
-.study-banner .cbt-hsearch { margin-top: 28px; }
-.study-banner .cbt-hsearch-field input { border: 2px solid var(--blue); border-radius: 16px; height: 62px; box-shadow: none; }
-.study-banner .cbt-hsearch-field input:focus { box-shadow: 0 0 0 4px var(--blue-line); }
-.study-resume, .quick-heading, .quick-heading a, .study-resume b { display: flex; align-items: center; }
+.study-resume, .study-resume b { display: flex; align-items: center; }
 .study-resume { margin-top: var(--group); gap: 28px; padding: 20px 24px; background: var(--blue); color: var(--white); border-radius: var(--radius-card); }
 .study-resume strong { font-size: 18px; overflow-wrap: anywhere; }
 .study-resume span { display: block; font-size: 14px; margin-top: 2px; }
@@ -27,33 +8,16 @@
 .study-resume progress::-moz-progress-bar { background: var(--white); }
 .study-resume b { gap: 6px; white-space: nowrap; }
 .learning-quick { margin-top: 32px; }
-.quick-heading { justify-content: space-between; gap: 8px; }
-.quick-heading h2 { margin: 0; font-size: 24px; letter-spacing: -.03em; font-weight: 700; }
-.quick-heading a, .learning-store { gap: 4px; min-height: 44px; font-size: 15px; font-weight: 600; color: var(--blue); }
-.quick-filter { display: flex; overflow-x: auto; gap: 22px; margin: 6px 0 20px; border-bottom: 1px solid var(--bk-line); scrollbar-width: none; }
-.quick-filter button { flex: none; min-width: 44px; min-height: 48px; padding: 0 4px; border: 0; border-bottom: 3px solid transparent; background: none; color: var(--muted); font-weight: 600; cursor: pointer; outline-offset: -3px; }
-.quick-filter button:focus-visible { outline-offset: -3px; }
-.quick-filter button[aria-pressed=true] { border-color: var(--blue); color: var(--blue); }
 .learning-quick-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .learning-quick-grid a { display: grid; align-content: center; gap: 6px; min-width: 0; min-height: 98px; padding: 18px 20px; border: 1px solid var(--bk-line2); }
 .learning-quick-grid strong { font-size: 18px; font-weight: 600; line-height: 1.4; word-break: keep-all; overflow-wrap: anywhere; }
 .learning-quick-grid span { font-size: 14px; line-height: 1.6; color: var(--muted); }
 @media (max-width: 767px) {
-  .learning-home .learning-home-container { width: calc(100% - 32px); padding: 0; }
-  .learning-home h2 { font-size: 18px; }
-  .study-banner .learning-home-container { padding-block: 32px; background-size: min(32%, 150px) auto; background-position: right 38px; }
-  .study-banner .learning-hero { width: 100%; }
-  .study-banner p { font-size: 14px; }
-  .study-home .study-banner h1 { font-size: clamp(26px, 8.25vw, 32px); }
-  .study-banner .cbt-hsearch { margin-top: 22px; }
-  .study-banner .cbt-hsearch-field input { height: 54px; border-radius: 12px; }
   .study-resume { gap: 12px; padding: 16px; justify-content: space-between; }
   .study-resume strong { font-size: 16px; }
   .study-resume progress { display: none; }
-  .study-resume b, .quick-heading a { font-size: 14px; }
+  .study-resume b { font-size: 14px; }
   .learning-quick { margin-top: 20px; }
-  .quick-filter { gap: clamp(4px, 1.5vw, 12px); margin: 0 -16px 16px; padding-inline: 16px; }
-  .quick-filter button { padding-inline: 0; font-size: 14px; }
   .learning-quick-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .learning-quick-grid a { min-height: 86px; padding: 12px; gap: 4px; }
   .learning-quick-grid a:nth-child(n+5), .learning-quick-grid .qualification-arrow { display: none; }
@@ -62,5 +26,4 @@
 }
 @media (max-width: 374px) {
   .learning-quick-grid .quick-total { display: none; }
-  .study-banner .learning-home-container { background-size: 29% auto; background-position: right 48px; }
 }

@@ -26,6 +26,7 @@ import "./rhythm.css";
 import "./experience.css";
 import "./cbt-catalog.css";
 import "./cbt-bank.css";
+import "./study-navigation.css";
 import "@/lib/cbt-home-catalog";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";

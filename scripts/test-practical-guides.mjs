@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import React from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import fs from 'node:fs';
 import {loadAnalyticsTs} from './helpers/load-analytics-ts.mjs';
 
@@ -27,6 +29,17 @@ const sitemap=loadAnalyticsTs('app/sitemap.ts').default();
 assert.ok(!sitemap.some(item=>/\/practical\/[^/]+\//.test(item.url)),'연습 화면은 사이트맵에 넣지 않습니다');
 
 const {practicalGuides,practicalTabHref,practicalSimulatorHref,findPracticalGuide,countRules,practicalGuideCheckedAt,practicalGuideHref}=loadAnalyticsTs('lib/practical-guides.ts',{URLSearchParams});
+// 첫 렌더에 모든 종목을 유지하고, 화면 너비와 상관없이 안내로 이동할 수 있어야 한다.
+// Match next.config.ts when rendering next/link outside Next.
+process.env.__NEXT_TRAILING_SLASH = "true";
+const PracticalIndex = loadAnalyticsTs('app/practical/page.tsx').default;
+const hubHtml = renderToStaticMarkup(React.createElement(PracticalIndex));
+assert.match(hubHtml, /id="practical-query"/);
+assert.match(hubHtml, /aria-label="연습 유형"/);
+for (const guide of practicalGuides) {
+  const href = 'href="' + practicalGuideHref(guide.slug) + '"';
+  assert.equal(hubHtml.split(href).length - 1, 1, guide.slug + ' 안내 링크');
+}
 // 종목별 실기 안내 공개 페이지: 사이트맵에 넣고, 머리말·꼬리말이 보이며, 연습 화면은 계속 noindex
 assert.equal(sitemap.filter(item=>/\/practical\/$/.test(item.url)).length,practicalGuides.length+1,'종목별 실기 화면과 실기 첫 화면은 사이트맵에 넣습니다');
 assert.equal(practicalGuideHref('화약취급기능사'),'/cbt/%ED%99%94%EC%95%BD%EC%B7%A8%EA%B8%89%EA%B8%B0%EB%8A%A5%EC%82%AC/practical/');

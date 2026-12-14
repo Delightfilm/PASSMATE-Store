@@ -65,7 +65,7 @@ export function CbtMyStudy({ dataset, store, finder }: { dataset: Dataset; store
 
   return <div className="bk-home">
     <section className="bk-my" aria-labelledby="bk-my-title">
-      <h2 className="bk-h1" id="bk-my-title"><span className="bk-pc">{resume ? "이어서 공부해 볼까요?" : "내 학습"}</span><span className="bk-m">내 학습</span></h2>
+      <h2 className="bk-h1" id="bk-my-title"><span className="bk-pc">{resume ? "이어서 풀기" : "내 학습"}</span><span className="bk-m">내 학습</span></h2>
       {resume && resumeInfo && <section className="bk-resume" aria-label="풀던 시험">
         <small>풀이 중 · {modeName(resume)}</small>
         <h3>{resumeInfo.name}<span className="bk-resume-round">{meta[resume.id]?.label || `${resume.questionIds.length}문항`}</span></h3>
