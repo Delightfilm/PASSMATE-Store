@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import { QuestionBankClient } from "@/components/question-bank-client";
 import { publicQualifications, qualificationHref, normalizeQualificationValue } from "@/lib/cbt-home-catalog";
-import { publicMetadata, privateMetadata } from "@/lib/seo";
+import { publicMetadata, privateMetadata, breadcrumbJsonLd, jsonLdText } from "@/lib/seo";
 import { QualificationIntro, QualificationStudyGuide } from "@/components/cbt-public-content";
 import { qualificationGuide } from "@/lib/cbt-public-content";
 
@@ -32,5 +32,6 @@ export default async function CertPage({ params }: { params: Promise<{ certSlug:
   const qualification = findQualification(slug);
   if (!qualification) notFound();
   if (qualification.slug !== slug) permanentRedirect(qualificationHref(qualification.slug));
-  return <><QualificationIntro qualification={qualification} /><QuestionBankClient mode="cert" certParam={certSlug} /><QualificationStudyGuide qualification={qualification} /></>;
+  const breadcrumb = breadcrumbJsonLd([{ name: "CBT 문제은행", path: "/cbt/" }, { name: qualification.title, path: qualificationHref(qualification.slug) }]);
+  return <><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdText(breadcrumb) }} /><QualificationIntro qualification={qualification} /><QuestionBankClient mode="cert" certParam={certSlug} /><QualificationStudyGuide qualification={qualification} /></>;
 }

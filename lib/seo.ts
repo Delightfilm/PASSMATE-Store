@@ -16,3 +16,25 @@ export function publicMetadata(title: string, description: string, path: string)
 }
 
 export const privateMetadata: Metadata = { robots: { index: false, follow: true } };
+
+// 구조화된 데이터(JSON-LD). 검색 결과의 사이트 이름과 페이지 경로 표시에 쓰인다.
+// 화면에 실제로 보이는 이름과 주소만 담는다.
+export const websiteJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: "PASSMATE",
+  alternateName: ["패스메이트", SITE_NAME],
+  url: `${SITE_URL}/`,
+  inLanguage: "ko-KR",
+};
+
+export function breadcrumbJsonLd(crumbs: { name: string; path: string }[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: crumbs.map((crumb, index) => ({ "@type": "ListItem", position: index + 1, name: crumb.name, item: `${SITE_URL}${crumb.path}` })),
+  };
+}
+
+/** <script type="application/ld+json">에 넣을 문자열. "</script>"로 본문이 끊기지 않게 <를 이스케이프한다. */
+export function jsonLdText(data: object) { return JSON.stringify(data).replace(/</g, "\\u003c"); }
