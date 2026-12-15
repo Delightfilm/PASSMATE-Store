@@ -8,6 +8,8 @@
 export const CATEGORY_ORDER = ["기능사", "기사", "산업기사", "기능장", "공무원", "기타"] as const;
 export const PREVIEW_COUNT = 12;
 
+export function certCategory(name: string) { return ["산업기사", "기능사", "기능장", "기사", "공무원"].find((item) => name.includes(item)) || "기타"; }
+
 export function orderCategories(names: string[]) {
   const rank = (name: string) => { const index = (CATEGORY_ORDER as readonly string[]).indexOf(name); return index < 0 ? CATEGORY_ORDER.length - 1 : index; };
   return Array.from(new Set(names)).sort((a, b) => rank(a) - rank(b) || a.localeCompare(b, "ko"));

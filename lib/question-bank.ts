@@ -85,7 +85,6 @@ export function normalizeLocalStore(input: unknown): LocalStore {
 export function readLocalStore(): LocalStore { if (typeof window === "undefined") return normalizeLocalStore({}); try { return normalizeLocalStore(JSON.parse(localStorage.getItem(STORE_KEY) || "{}")); } catch { return normalizeLocalStore({}); } }
 export function writeLocalStore(store: LocalStore) { if (typeof window !== "undefined") { localStorage.setItem(STORE_KEY, JSON.stringify(store)); window.dispatchEvent(new Event("cbt-store")); } }
 export function makeId(prefix: string) { return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`; }
-export function certCategory(name: string) { return ["산업기사", "기능사", "기능장", "기사", "공무원"].find((item) => name.includes(item)) || "기타"; }
 export function certSlug(cert: Cert) { return cert.slug || cert.name.trim().replace(/\s+/g, "-"); }
 export function findCert(dataset: Dataset, value: string) { return resolveQualificationGroup(dataset.certs, value); }
 export function hangulInitials(value: string) { const initials = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ"; return Array.from(value).map((char) => { const code = char.charCodeAt(0) - 0xac00; return code >= 0 && code <= 11171 ? initials[Math.floor(code / 588)] : char; }).join(""); }

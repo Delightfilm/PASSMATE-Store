@@ -30,7 +30,7 @@ import { belongsToQualification, examSelectionLabel, isHistoricalTitle, qualific
 import { loadingDisplayName } from "@/lib/question-bank-loading";
 import dynamic from "next/dynamic";
 import { PRACTICAL_SLUGS } from "@/lib/practical-slugs";
-import { byName, matchItems, normalizeWord, searchFields, orderCategories, popularItems, PREVIEW_COUNT, sortSearchResults, topByQuestions } from "@/lib/cbt-catalog-layout";
+import { byName, certCategory, matchItems, normalizeWord, searchFields, orderCategories, popularItems, PREVIEW_COUNT, sortSearchResults, topByQuestions } from "@/lib/cbt-catalog-layout";
 import { SubjectShortcuts } from "@/components/subject-shortcuts";
 import { CbtHomeSearch } from "@/components/cbt-home-search";
 import { CbtMyStudy, firstUnanswered, hasMyStudy, resumableAttempt, VerdictText } from "@/components/cbt-my-study";
@@ -41,7 +41,7 @@ import { formatScore, judgeAttempt } from "@/lib/cbt-pass-rule";
 // 실기 탭과 안내 자료는 탭을 열 때만 불러온다 (92종목 안내가 모든 종목 페이지의 첫 화면에 실리지 않게)
 const PracticalTabBySlug = dynamic(() => import("@/components/practical/practical-tab").then((mod) => mod.PracticalTabBySlug), { loading: () => <PracticalSkeleton /> });
 import {
-  certCategory, certSlug, EMPTY_STORE, findCert, STORE_KEY,
+  certSlug, EMPTY_STORE, findCert, STORE_KEY,
   loadPublishedDataset, makeId, mergeAccountStore, readLocalStore, submitIssueReport, syncAccountStore, writeLocalStore,
   type Cert, type Dataset, type GradeMode, type IssueReport, type LocalAttempt,
   type LocalStore, type Question, type QuestionTarget,

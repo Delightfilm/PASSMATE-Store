@@ -19,7 +19,8 @@ for (const value of textUrls) {
   assert.equal(url.origin, "https://www.mypassmate.com");
   assert.equal(url.search, "");
   assert.equal(url.hash, "");
-  assert.ok(url.pathname === "/" || url.pathname === "/terms/" || url.pathname.startsWith("/cbt/"));
+  assert.ok(["/", "/terms/", "/privacy/", "/refund/", "/practical/", "/cbt/"].includes(url.pathname)
+    || /^\/cbt\/(?!(?:history|bookmarks|wrong-notes)\/)[^/]+\/(?:guide\/|practical\/)?$/.test(url.pathname), value);
   assert.ok(url.pathname.endsWith("/"), "page URLs must use their canonical trailing slash");
 }
 for (const slug of ["전기기능사", "지게차운전기능사", ...["무대음향", "무대기계", "무대조명"].flatMap(name => [1, 2, 3].map(grade => `${name}-${grade}급`))]) {

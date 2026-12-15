@@ -7,12 +7,13 @@ const attributes=tag=>Object.fromEntries([...tag.matchAll(/([\w-]+)\s*=\s*(?:"([
 const headOf=html=>{const m=html.match(/<head\b[^>]*>([\s\S]*?)<\/head>/i);assert.ok(m,'Response has no head');return m[1];};
 const metas=head=>[...head.matchAll(/<meta\b[^>]*>/gi)].map(m=>attributes(m[0]));
 export function expectedMetadata(path){
-  if(path==='/')return {title:'CBT 문제은행·자격증 기출문제 풀어보기 | PASSMATE',description:'전기기능사, 지게차운전기능사, 무대예술전문인 등 시험을 선택해 기출문제를 풀어보세요. PASSMATE CBT 문제은행에서 회차별 문제풀이와 모의시험, 오답 복습으로 학습을 이어가세요.'};
-  if(path==='/cbt/')return {title:'자격증 CBT 기출문제·문제은행 | PASSMATE',description:'전기기능사·지게차운전기능사와 무대음향·무대기계·무대조명 급수별 기출문제를 찾아보세요. PASSMATE CBT 문제은행에서 회차를 선택해 기출문제 풀어보기, 모의시험과 오답 복습을 시작할 수 있습니다.'};
+  if(path==='/')return {title:'무료 CBT 문제은행 | 자격증 필기 기출문제 풀기 · 패스메이트 PASSMATE',description:'패스메이트에서 자격증과 공무원 시험 기출문제를 무료로 풀어보세요. 회차별로 바로 채점하거나 모의시험을 보고, 틀린 문제만 모아 다시 풀 수 있습니다.'};
+  if(path==='/cbt/')return {title:'CBT 문제은행 종목 찾기 | 자격증·공무원 기출문제 · PASSMATE',description:'기능사·기사·산업기사·기능장과 공무원 시험 기출문제를 종목별로 찾아보세요. 종목명이나 초성으로 검색하고, 원하는 연도와 회차를 골라 무료로 풀 수 있습니다.'};
   assert.ok(priorityPaths.includes(path),'Metadata expectation is not approved for this path');
   const slug=decodeURIComponent(path.split('/')[2]),name=slug.replace(/-([123]급)$/,' $1');
   const years=slug==='전기기능사'?'2002–2016':slug==='지게차운전기능사'?'2004–2011':'2008–2026';
-  return {title:`${name}${/기능사$/.test(name)?' 필기':''} 기출문제·CBT 문제은행 | PASSMATE`,description:`${name} ${years}년 기출문제를 회차별로 풀어보세요. CBT 모의시험으로 점검하고 정답 확인과 오답 복습을 이어갈 수 있습니다.`};
+  const coverage=slug==='전기기능사'?'57회차 · 3,420문항':slug==='지게차운전기능사'?'32회차 · 1,920문항':'19회차 · 1,915문항';
+  return {title:`${name}${/기능사$/.test(name)?' 필기':''} 기출문제·CBT 문제은행 | PASSMATE`,description:`${name} ${years}년 기출문제 ${coverage}. 회차를 골라 무료로 풀고, CBT 모의시험과 오답노트로 복습하세요.`};
 }
 export function verifyMetadata(html,canonical){
   const head=headOf(html), titles=[...head.matchAll(/<title\b[^>]*>([\s\S]*?)<\/title>/gi)];

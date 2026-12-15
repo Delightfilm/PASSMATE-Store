@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { archiveYears } from "@/lib/cbt-archive-years";
+import { CATEGORY_ORDER, certCategory } from "@/lib/cbt-catalog-layout";
 import { publicQualifications, qualificationHref } from "@/lib/cbt-home-catalog";
 import { priorityQualifications, qualificationGuide } from "@/lib/cbt-public-content";
 import { findLearningGuide, learningGuides, learningGuideHref } from "@/lib/public-learning-guides";
@@ -14,6 +16,18 @@ export function QualificationIntro({ qualification }: { qualification: Qualifica
     <p className="cbt-public-coverage">{qualification.exams.toLocaleString("ko-KR")}회차 · {qualification.questions.toLocaleString("ko-KR")}문항{guide ? ` · ${guide.years}년 자료` : ""}</p>
     {(findLearningGuide(qualification.slug) || findPracticalGuide(qualification.slug)) && <nav className="cbt-public-links" aria-label={`${qualification.title} 학습 안내`}>{findLearningGuide(qualification.slug) && <Link href={learningGuideHref(qualification.slug)} prefetch={false}>공부 방법과 개념 풀이 예시</Link>}{findPracticalGuide(qualification.slug) && <Link href={practicalGuideHref(qualification.slug)} prefetch={false}>실기 시험 안내</Link>}</nav>}
   </section>;
+}
+
+function ArchiveBreakdown({ qualification }: { qualification: Qualification }) {
+  const rows = archiveYears(qualification);
+  if (!rows.length) return null;
+  return <>
+    <h2>연도별 수록 회차</h2>
+    <ul className="cbt-year-counts">
+      {rows.map(([year, count]) => <li key={year}>{year}년 <strong>{count}회차</strong></li>)}
+    </ul>
+    {qualification.codes.length > 1 && <p>같은 종목에 속하는 자료를 합산한 수치로, 실제 시험 시행 횟수와 다를 수 있습니다.</p>}
+  </>;
 }
 
 export function QualificationStudyGuide({ qualification }: { qualification: Qualification }) {
@@ -51,6 +65,7 @@ export function QualificationStudyGuide({ qualification }: { qualification: Qual
         <p>{guide.answer}</p>
         <h3>여기 있는 기출이 현재 시험과 같은가요?</h3>
         <p>PASSMATE는 수록된 과거 기출로 연습하는 학습 서비스입니다. CBT는 사이트에서 문제를 푸는 방식을 뜻하며, 해당 자격시험이 실제로 CBT로 시행되는지는 공식 시험 안내에서 확인해야 합니다. 수록 연도·과목과 현재 출제기준을 비교한 뒤 학습 범위를 정하세요.</p>
+        <ArchiveBreakdown qualification={qualification} />
         <h2>학습 전에 확인하세요</h2>
         <p>이 페이지는 현재 제공 중인 {guide.years}년 기출 자료를 안내합니다. 수록된 기출 전체가 최신 출제기준과 일치한다는 뜻은 아닙니다. 시험 일정·응시 요건·현재 출제기준은 해당 시험의 공식 안내에서 확인하세요.</p>
         <p><a href={guide.authority.href}>{guide.authority.label}</a>에서 준비하는 종목·급수와 적용 기간을 확인하세요.</p>
@@ -92,6 +107,7 @@ function QualificationBasicGuide({ qualification }: { qualification: Qualificati
           <li><strong>CBT 모의시험:</strong> 수록 문항에서 과목별로 무작위 출제해 실전처럼 연습합니다. 사이트의 모의시험 설정은 실제 시험의 운영 방식과 다를 수 있습니다.</li>
           <li><strong>오답 복습:</strong> 틀린 문제와 북마크한 문제를 모아 다시 풉니다.</li>
         </ol>
+        <ArchiveBreakdown qualification={qualification} />
         <h2>학습 전에 확인하세요</h2>
         <p>PASSMATE는 수록된 과거 기출로 연습하는 학습 서비스입니다. 수록된 기출 전체가 최신 출제기준과 일치한다는 뜻은 아닙니다. 시험 일정·응시 요건·현재 출제기준은 해당 시험의 공식 안내에서 확인하세요.</p>
         <nav className="cbt-public-links" aria-label="관련 문제은행">
@@ -123,6 +139,23 @@ export function PriorityQualificationLinks({ embedded = false }: { embedded?: bo
       </article>)}
     </div>
   </section>;
+}
+
+// Native links keep the complete catalog navigable without hydration or prefetching 500 pages.
+export function QualificationDirectory() {
+  const sorted = [...publicQualifications].sort((a, b) => a.title.localeCompare(b.title, "ko", { numeric: true }));
+  return <nav className="cbt-directory" aria-label="전체 종목 찾아보기">
+    <details className="cbt-study-details">
+      <summary>전체 {sorted.length}개 종목 분류별로 보기<DisclosureArrow /></summary>
+      {CATEGORY_ORDER.map(category => {
+        const items = sorted.filter(item => certCategory(item.title) === category);
+        return items.length > 0 && <details key={category} className="cbt-study-details">
+          <summary>{category} ({items.length}) · 가나다순<DisclosureArrow /></summary>
+          <div>{items.map(item => <a key={item.slug} href={qualificationHref(item.slug)}>{item.title}</a>)}</div>
+        </details>;
+      })}
+    </details>
+  </nav>;
 }
 
 export function CbtPublicIntro() {

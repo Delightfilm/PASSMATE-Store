@@ -2,12 +2,12 @@ import type { Metadata } from "next";
 import { publicMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = publicMetadata(
-  "자격증 CBT 기출문제·문제은행 | PASSMATE",
-  "전기기능사·지게차운전기능사와 무대음향·무대기계·무대조명 급수별 기출문제를 찾아보세요. PASSMATE CBT 문제은행에서 회차를 선택해 기출문제 풀어보기, 모의시험과 오답 복습을 시작할 수 있습니다.",
+  "CBT 문제은행 종목 찾기 | 자격증·공무원 기출문제 · PASSMATE",
+  "기능사·기사·산업기사·기능장과 공무원 시험 기출문제를 종목별로 찾아보세요. 종목명이나 초성으로 검색하고, 원하는 연도와 회차를 골라 무료로 풀 수 있습니다.",
   "/cbt/"
 );
 
 import { QuestionBankClient } from "@/components/question-bank-client";
-import { CbtPublicIntro } from "@/components/cbt-public-content";
+import { CbtPublicIntro, QualificationDirectory } from "@/components/cbt-public-content";
 
-export default function CbtPage() { return <><CbtPublicIntro /><QuestionBankClient mode="home" /></>; }
+export default function CbtPage() { return <><CbtPublicIntro /><QuestionBankClient mode="home" /><QualificationDirectory /></>; }

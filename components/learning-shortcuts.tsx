@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { CATEGORY_ORDER } from "@/lib/cbt-catalog-layout";
+import { CATEGORY_ORDER, certCategory } from "@/lib/cbt-catalog-layout";
 import { publicQualifications, qualificationHref, rankedQualifications } from "@/lib/cbt-home-catalog";
-import { certCategory, readLocalStore, STORE_KEY, type LocalAttempt } from "@/lib/question-bank";
+import { readLocalStore, STORE_KEY, type LocalAttempt } from "@/lib/question-bank";
 import { CbtIcon } from "./cbt-icons";
 import { resumableAttempt } from "./cbt-my-study";
 

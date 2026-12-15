@@ -21,8 +21,13 @@ export async function generateMetadata({ params }: { params: Promise<{ certSlug:
   const qualification = findQualification(slug);
   if (!qualification) return { title: "종목을 찾을 수 없습니다 | PASSMATE", ...privateMetadata };
   const name = qualification.title;
-  const guide = qualificationGuide(slug);
-  return publicMetadata(`${name}${/기능사$/.test(name) ? " 필기" : ""} 기출문제·CBT 문제은행 | PASSMATE`, `${name} ${guide ? `${guide.years}년 ` : ""}기출문제를 회차별로 풀어보세요. CBT 모의시험으로 점검하고 정답 확인과 오답 복습을 이어갈 수 있습니다.`, qualificationHref(qualification.slug));
+  const guide = qualificationGuide(qualification.slug);
+  const coverage = `${qualification.exams.toLocaleString("ko-KR")}회차 · ${qualification.questions.toLocaleString("ko-KR")}문항`;
+  return publicMetadata(
+    `${name}${/기능사$/.test(name) ? " 필기" : ""} 기출문제·CBT 문제은행 | PASSMATE`,
+    `${name} ${guide ? `${guide.years}년 ` : ""}기출문제 ${coverage}. 회차를 골라 무료로 풀고, CBT 모의시험과 오답노트로 복습하세요.`,
+    qualificationHref(qualification.slug)
+  );
 }
 
 export default async function CertPage({ params }: { params: Promise<{ certSlug: string }> }) {

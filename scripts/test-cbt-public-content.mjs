@@ -59,6 +59,28 @@ for (const [slug, years] of [["전기기능사", "2002–2016"], ["지게차운�
   assert.ok(!study.includes("/?tab="), "basic guidance must not publish query tab URLs");
 }
 const hub = renderToStaticMarkup(load(path.join(root, "app/cbt/page.tsx")).default());
+const { publicQualifications, qualificationHref, homeCatalog } = load(path.join(root, "lib/cbt-home-catalog.ts"));
+const { archiveYears } = load(path.join(root, "lib/cbt-archive-years.ts"));
+const archive = load(path.join(root, "data/cbt-archive-years.generated.json"));
+assert.equal(archive.releaseId, homeCatalog.releaseId);
+assert.deepEqual(Object.keys(archive.years).sort(), homeCatalog.qualifications.map(q => q.code).sort());
+const directory = hub.match(/<nav class="cbt-directory".*?<\/nav>/s)?.[0] ?? "";
+const links = [...directory.matchAll(/<a href="([^"]+)"/g)].map(m => m[1]);
+assert.deepEqual(links.sort(), publicQualifications.map(q => qualificationHref(q.slug)).sort());
+for (const q of publicQualifications) {
+  const rows = archiveYears(q);
+  if (q.codes.some(code => !Object.keys(archive.years[code]).length)) {
+    assert.deepEqual(rows, [], "do not invent years for undated archives");
+    continue;
+  }
+  assert.equal(rows.reduce((sum, [, n]) => sum + n, 0), q.exams, q.title);
+  assert.ok(rows.every(([year, n]) => +year >= 1900 && +year <= new Date().getFullYear() && Number.isInteger(n) && n > 0));
+}
+const sample = Promise.resolve({ certSlug: encodeURIComponent("수산양식기능사") });
+const sampleHtml = renderToStaticMarkup(await route.default({ params: sample }));
+assert.match(sampleHtml, /연도별 수록 회차/);
+assert.match(sampleHtml, /2001년 <strong>1회차/);
+assert.match((await route.generateMetadata({ params: sample })).description, /6회차 · 360문항/);
 const topics = renderToStaticMarkup(load(path.join(root, "components/cbt-public-content.tsx")).PriorityQualificationLinks());
 for (const field of ["무대음향", "무대기계", "무대조명"]) {
   for (const grade of [1,2,3]) assert.ok(topics.includes(`aria-label="${field} ${grade}급 문제풀이"`), "short grade links must identify the field for assistive technology");

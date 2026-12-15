@@ -370,3 +370,12 @@ body .study-header .mobile-cbt-nav { display: none; }
 .cbt-hsearch-popup li:has(.cbt-hsearch-all) { position: sticky; bottom: -8px; background: #fff; }
 .cbt-hsearch-popup :is(a,button) { scroll-margin-block: 4px 52px; }
 .bk-finder:focus-within { z-index: 15; }
+
+.cbt-directory { width: var(--pm-width); margin: 0 auto 48px; }
+.cbt-directory details details { border-bottom: 0; margin-inline-start: 16px; }
+.cbt-directory details details > div { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(224px, 100%), 1fr)); gap: 0 16px; padding-bottom: 16px; }
+.cbt-directory a { display: flex; align-items: center; min-height: 44px; padding-block: 8px; font-size: 16px; line-height: 1.5; overflow-wrap: anywhere; }
+.cbt-directory a:is(:hover,:focus-visible) { color: var(--pm-action); text-decoration: underline; }
+
+.cbt-year-counts { display: grid; grid-template-columns: repeat(auto-fit, minmax(132px, 1fr)); gap: 8px; padding: 0; list-style: none; }
+.cbt-public-guide .cbt-year-counts li { display: flex; justify-content: space-between; gap: 6px; margin: 0; padding: 8px 10px; background: #f5f8fc; border-radius: 8px; }
