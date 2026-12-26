@@ -1,0 +1,68 @@
+.page {
+  width: min(1080px, calc(100% - 48px)); margin: 0 auto; padding: 36px 0 84px;
+  color: var(--ink); font-size: 16px; line-height: 1.65; word-break: keep-all; overflow-wrap: anywhere;
+}
+.page :is(figure,h1,h2,p,dl,dd) {margin: 0}
+.top,.gallery,.price,.action,.specs>div,.policy nav,.consent { display: flex; align-items: center }
+.top,.gallery,.action {justify-content: space-between}
+.top {margin-bottom: 24px; font-size:14px; color:var(--muted); gap:8px}
+.top span:first-child {color:var(--ink);font-weight:800;letter-spacing:-.02em}
+.top span:last-child {border-radius:7px; padding:5px 10px; background:#edf3ff; color:#2049a4; font-weight:700}
+.grid {display:grid; grid-template-columns:1.08fr 1fr; gap:clamp(32px,5vw,72px); align-items:start}
+.preview {border-radius:22px; overflow:hidden; background:#edf1f6; border:1px solid #e1e7ee}
+.paper {display:grid;place-items:center; background:linear-gradient(136deg,#e9eff7,#dae2ee);padding:8% 14%}
+.paper a {width:100%; background:white; display:block; box-shadow:0 18px 28px -12px #26355144,0 1px 6px #2735491a}
+.paper img {display:block; width:100%;height:auto;aspect-ratio:210/297;object-fit:contain}
+.gallery {min-height:65px;padding:8px 16px;gap:8px;text-align:center;font-size:15px;font-weight:700}
+.gallery small {color:var(--muted); margin-left:6px;white-space:nowrap}
+.gallery button,.action {cursor:pointer; border:0; font-weight:750}
+.gallery button {flex:0 0 44px;height:44px;background:white;border-radius:50%;font-size:22px;color:var(--ink)}
+.gallery button:hover {color:var(--blue);box-shadow:0 2px 8px #13223b16}
+.details {padding-top:10px}
+.eyebrow {font-weight:750; color:var(--blue);font-size:15px}
+.details h1 {font-size:clamp(32px,3.5vw,48px); line-height:1.21; letter-spacing:-.045em; margin:13px 0 16px}
+.intro,.policy p,.form p {color:var(--muted)}
+.intro {font-size:17px;max-width:45ch}
+.price {margin:22px 0 18px; gap:16px; flex-wrap:wrap}
+.price b {font-size:32px;letter-spacing:-.025em}
+.price span,.footnote {font-size:14px;color:var(--muted)}
+.specs {border-block:1px solid #e1e6ee;padding:20px 0;display:grid;gap:12px;font-size:15px}
+.specs>div {align-items:baseline; gap:14px}
+.specs dt {color:var(--muted);flex:0 0 80px;font-weight:600}
+.page :is(dd,p,nav) a {color:var(--blue);text-decoration:underline;text-underline-offset:3px}
+.checkout {margin-top:22px}
+.action {border-radius:13px;background:var(--blue);color:#fff;min-height:56px;padding:12px 22px;font-size:17px;width:100%;justify-content:center;gap:14px}
+.action:hover {background:#153cae}
+.action:disabled {opacity:.6;cursor:progress}
+.page .footnote {text-align:center;margin-top:11px}
+.policy {border-top:1px solid #dde4ee;margin-top:54px;padding-top:30px}
+.policy h2,.form h2 {font-size:22px;letter-spacing:-.03em}
+.policy p {margin:10px 0}
+.policy nav {gap:18px;flex-wrap:wrap;font-size:15px;margin-top:12px}
+.policy a {display:inline-flex;align-items:center;min-height:44px}
+.form {display:grid;gap:12px;font-size:15px}
+.form label {font-weight:650}
+.consent {min-height:44px;gap:10px;cursor:pointer}
+.consent input {accent-color:var(--blue);flex:0 0 20px;height:20px;margin:0}
+.form input[type=password] {display:block;width:100%; margin-top:6px;border:1px solid #96a5ba;border-radius:10px; padding:12px 14px;font-size:16px;min-height:48px}
+.form .warning {padding:12px 15px;border-radius:10px;background:#fff6e8;color:#854507;font-size:14px}
+.status:not(:empty) {margin-top:12px;color:#963d12;font-weight:700}
+.page :is(a,button,input):focus-visible {outline:3px solid #5687fc;outline-offset:3px}
+@media(max-width:767px) {
+  .page {width:calc(100% - 36px);padding:20px 0 44px}
+  .top {font-size:12px;margin-bottom:15px}
+  .top span:last-child {padding:4px 7px}
+  .grid {grid-template-columns:minmax(0,1fr);gap:21px}
+  .paper {padding:20px}
+  .paper a {width:min(64%,238px)}
+  .gallery {padding:6px 10px; min-height:54px;font-size:14px}
+  .details {padding-top:0}
+  .details h1 {font-size:32px;margin:8px 0 12px}
+  .intro {font-size:16px}
+  .price {gap:11px;margin:13px 0}
+  .price b {font-size:28px}
+  .specs>div {gap:8px}
+  .specs dt {flex-basis:68px}
+  .policy {margin-top:34px;font-size:15px}
+  .policy nav {gap:12px;font-size:14px}
+}
