@@ -30,4 +30,5 @@ jobs:
         run: |
           if [ "$(git rev-parse HEAD)" != "$DEPLOYED_SHA" ]; then exit 0; fi
           if git diff --quiet HEAD^ HEAD -- data/indexnow-release.json; then exit 0; fi
+          npm ci --ignore-scripts --no-audit --no-fund
           node scripts/indexnow-release.mjs --send
