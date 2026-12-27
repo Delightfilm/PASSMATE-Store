@@ -1,8 +1,25 @@
+import { practiceSubjects } from "./learning-guide-practice";
 import type { LearningGuide, LearningExample } from "./public-learning-guides";
 
 const book = "https://openstax.org/books/prealgebra-2e/pages/";
 const excel = "https://support.microsoft.com/ko-kr/excel/";
+const physics = "https://openstax.org/books/university-physics-volume-";
 const references = {
+  carat:["NIST · 질량 단위 캐럿 (표 C)","https://www.nist.gov/system/files/documents/2026/12/08/appc-27-HB44-20261202.pdf#page=27"],
+  lux:["NIST · 조도와 광속","https://www.nist.gov/document/sim-metrology-school-optical-metrology-y-ohno-2pdf#page=13"],
+  mixture:["OpenStax · 혼합 기체와 분압","https://openstax.org/books/chemistry-2e/pages/9-3-stoichiometry-of-gaseous-substances-mixtures-and-reactions"],
+  bits:["NIST · 비트, 바이트와 접두어","https://pml.nist.gov/cuu/Units/binary.html"],
+  sampling:["Analog Devices · 표본화율","https://www.analog.com/en/resources/glossary/sampling-rate.html"],
+  si:["NIST · 국제단위계 접두어","https://www.nist.gov/pml/owm/metric-si-prefixes"],
+  wave:["OpenStax · 파동의 속도와 파장",physics+"1/pages/16-1-traveling-waves"],
+  sound:["OpenStax · 음파",physics+"1/pages/17-1-sound-waves"],
+  power:["OpenStax · 전력과 전기에너지",physics+"2/pages/9-5-electrical-energy-and-power"],
+  ohm:["OpenStax · 옴의 법칙",physics+"2/pages/9-4-ohms-law"],
+  resistors:["OpenStax · 직렬과 병렬 저항",physics+"2/pages/10-2-resistors-in-series-and-parallel"],
+  capacitors:["OpenStax · 직렬과 병렬 축전기",physics+"2/pages/8-2-capacitors-in-series-and-in-parallel"],
+  gaslaw:["OpenStax · 이상 기체 상태식","https://openstax.org/books/chemistry-2e/pages/9-2-relating-pressure-volume-amount-and-temperature-the-ideal-gas-law"],
+  yield:["OpenStax · 반응 수율","https://openstax.org/books/chemistry-2e/pages/4-4-reaction-yields"],
+  concentration:["OpenStax · 용액의 농도 단위","https://openstax.org/books/chemistry-atoms-first-2e/pages/6-4-other-units-for-solution-concentrations"],
   ratio:["OpenStax · 비와 단위율",book+"5-6-ratios-and-rate"],
   scale:["OpenStax · 비례식과 응용",book+"6-5-solve-proportions-and-their-applications"],
   percent:["OpenStax · 백분율과 증감률",book+"6-2-solve-general-applications-of-percent"],
@@ -17,7 +34,7 @@ const references = {
 };
 type Ref = keyof typeof references;
 type Exercise = [concept:string, question:string, assumption:string, formula:string, step:string, check:string, value:number, unit:string, mistake:string, ref:Ref];
-type Subject = {
+export type Subject = {
   id:string; slug:string; title:string; intro:string; study:string[]; checks:string[];
   qa:[question:string, answer:string, exercise:number][];
   exercises:Exercise[];
@@ -161,4 +178,4 @@ const subjects: Subject[] = [
   ]
  }
 ];
-export const additionalLearningGuides = subjects.map(buildGuide);
+export const additionalLearningGuides = [...subjects, ...practiceSubjects].map(buildGuide);

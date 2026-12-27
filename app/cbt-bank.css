@@ -540,6 +540,7 @@ body:has(.cbt-settings-backdrop, .cbt-answer-backdrop) .cbt-toast { display: non
 .bk-rec .cbt-section-head .button, .bk-rec .records-card > .cbt-section-head .button-primary { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: #1f56e0; color: #fff; font-size: 14px; font-weight: 700; box-shadow: none; }
 .bk-rec .cbt-section-head .button:hover:not(:disabled) { background: #1a47c2; }
 .bk-rec .cbt-list-range { margin: 6px 0 8px; color: #6b7480; font-size: 13px; }
+.bk-rec .cbt-list-range a { display: inline-block; color: var(--bk-blue, #135cda); text-decoration: underline; text-underline-offset: 3px; padding: 5px 0; }
 /* 오답 행 */
 .bk-rec .cbt-learning-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: 4px 14px; margin: 0; padding: 16px 0; border: 0; border-top: 1px solid #e6e9ee; border-radius: 0; background: none; box-shadow: none; }
 .bk-rec .cbt-learning-row:last-of-type { border-bottom: 1px solid #e6e9ee; }

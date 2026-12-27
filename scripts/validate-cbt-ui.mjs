@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { loadAnalyticsTs } from "./helpers/load-analytics-ts.mjs";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { resolve } from "node:path";
@@ -37,10 +38,12 @@ assert.match(guide, /1\/4/);
 assert.doesNotMatch(guide, /20261001-12345|@/);
 
 // Render the authenticated list without executing effects or contacting a DB.
+process.env.__NEXT_TRAILING_SLASH = "true";
 const clientPath = resolve("components/question-bank-client.tsx");
 const clientOutput = ts.transpileModule(readFileSync(clientPath, "utf8"), { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, target: ts.ScriptTarget.ES2022 } }).outputText;
 const client = { exports: {} };
 const clientRequire = (name) => {
+  if (name === "@/components/guide-review-link") return loadAnalyticsTs("components/guide-review-link.tsx");
   if (name === "@/components/highlight-query" || name === "@/components/result-rate-bar") {
     const file = resolve(name.slice(2) + ".tsx"), presentation = { exports: {} };
     const output = ts.transpileModule(readFileSync(file, "utf8"), { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, target: ts.ScriptTarget.ES2022 } }).outputText;
@@ -79,14 +82,16 @@ assert.doesNotMatch(list, /<textarea/);
 assert.doesNotMatch(list, /정답 메모 전용 문항/, "Memo-only questions must not appear as wrong answers");
 assert.match(list, /많이 틀린 순/);
 assert.match(list, /20문항 풀기/);
-const guestList = renderToStaticMarkup(React.createElement(client.exports.LearningScreen, { mode: "wrong-notes", dataset: { certs: [{ id: "test", name: "검증용 종목" }], subjects: [{ id: "test", certId: "test", name: "검증용 과목" }], questions }, store: { attempts: [], bookmarks: [], wrongNotes }, user: null, authReady: true, saveStore() { throw new Error("Rendering must not write data"); } }));
+const guestList = renderToStaticMarkup(React.createElement(client.exports.LearningScreen, { mode: "wrong-notes", dataset: { certs: [{ id: "test", name: "한식조리기능사" }], subjects: [{ id: "test", certId: "test", name: "검증용 과목" }], questions }, store: { attempts: [], bookmarks: [], wrongNotes }, user: null, authReady: true, saveStore() { throw new Error("Rendering must not write data"); } }));
 assert.equal((guestList.match(/class="cbt-learning-row cbt-wrong-row"/g) || []).length, 20, "Guests see their own browser-stored wrong notes");
 assert.doesNotMatch(guestList, /로그인이 필요한 화면/);
 assert.match(guestList, /class="cbt-guest-note"/);
+assert.doesNotMatch(list, /#worked-examples/, "Do not link to missing guides");
+assert.ok(guestList.includes(`href="/cbt/${encodeURIComponent("한식조리기능사")}/guide/#worked-examples"`));
+assert.equal(guestList.split("#worked-examples").length, 2, "One public review link per retry batch");
 assert.doesNotMatch(list, /class="cbt-guest-note"/, "Signed-in users do not see the guest note");
 console.log("CBT UI OK: answer selection/change/deselect, isolation, counters, radio semantics, locked controls, guide identity, 20-row paging, collapsed memos, sort controls; no DB writes");
 
-const { loadAnalyticsTs } = await import("./helpers/load-analytics-ts.mjs");
 const { reviewGroups } = loadAnalyticsTs("lib/question-bank-answers.ts");
 const paper = Array.from({ length: 100 }, (_, i) => ({ id: String(i), answer: 0 }));
 paper[61].acceptedAnswers = [0, 2];

@@ -8,6 +8,7 @@ import { CbtMateLogo } from "@/components/logo";
 import { SiteHeader } from "@/components/site-header";
 import { AnswerChoices, CBT_RIGHTS_NOTICE, ExamViewSettings, MockExamGuide, toggleAnswerSelection } from "@/components/cbt-exam-ui";
 import Link from "next/link";
+import { GuideReviewLink } from "@/components/guide-review-link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { User } from "@supabase/supabase-js";
@@ -666,7 +667,7 @@ function ResultScreen({ guest, displayName, dataset, cert, attempt, questions, r
       <button type="button" className="bk-btn" disabled={!retryIds.length} onClick={showWrongExplanation}>{retryLabel} 해설 보기<CbtIcon name="arrow" size={18} /></button>
       <button type="button" className="bk-btn-line" disabled={!retryIds.length} onClick={() => onRetry(retryIds)}><CbtIcon name="redo" size={18} />{retryLabel}만 다시 풀기</button>
     </div>
-    <div className="bk-rmore"><Link href="/cbt/wrong-notes/">오답노트 보기</Link>{wrongIds.length > 0 && unanswered > 0 && <button type="button" onClick={() => onRetry(skippedIds)}>안 푼 문제만 풀기</button>}<button type="button" onClick={() => onRetry(attempt.questionIds)}>전체 다시 풀기</button><Link href={`/cbt/${encodeURIComponent(certSlug(cert))}/`}>종목으로 돌아가기</Link><label className="cbt-reshuffle"><CustomCheckbox checked={reshuffle} onChange={() => setReshuffle(!reshuffle)} />다시 풀 때 순서 섞기</label></div>
+    <div className="bk-rmore"><Link href="/cbt/wrong-notes/">오답노트 보기</Link><GuideReviewLink slug={certSlug(cert)} name={cert.name} />{wrongIds.length > 0 && unanswered > 0 && <button type="button" onClick={() => onRetry(skippedIds)}>안 푼 문제만 풀기</button>}<button type="button" onClick={() => onRetry(attempt.questionIds)}>전체 다시 풀기</button><Link href={`/cbt/${encodeURIComponent(certSlug(cert))}/`}>종목으로 돌아가기</Link><label className="cbt-reshuffle"><CustomCheckbox checked={reshuffle} onChange={() => setReshuffle(!reshuffle)} />다시 풀 때 순서 섞기</label></div>
     {subjectStats.length > 1 && <section className="bk-subj-sec" aria-labelledby="bk-subj-title">
       <h2 id="bk-subj-title">과목별 점수</h2><p>{ruleText}</p>
       <table className={`bk-subj${bySubject ? " has-verdict" : ""}`}>
@@ -764,7 +765,7 @@ function LearningScreen({ mode, dataset, store, saveStore, user, authReady }: { 
     </div>}
     {mode === "wrong-notes" && (wrongQuestions.length ? <section className="records-card">
       <div className="cbt-section-head"><h2>오답노트 <small>{wrongQuestions.length.toLocaleString()}문항</small></h2><button className="button button-primary" disabled={!retryBatch.length} onClick={() => retry(retryBatch.map((question) => question.id))}>{selectedNotes.length ? "선택한" : "이 목록"} {retryBatch.length}문항 풀기</button></div>
-      <p className="cbt-list-range" aria-live="polite">{wrongQuestions.length.toLocaleString()}문항 중 {(currentPage - 1) * 20 + 1}~{Math.min(currentPage * 20, wrongQuestions.length)}번 표시 · 현재 페이지 문항을 다시 풉니다{batchCert ? ` (${batchCert.name})` : ""}</p>
+      <p className="cbt-list-range" aria-live="polite">{wrongQuestions.length.toLocaleString()}문항 중 {(currentPage - 1) * 20 + 1}~{Math.min(currentPage * 20, wrongQuestions.length)}번 표시 · 현재 페이지 문항을 다시 풉니다{batchCert ? ` (${batchCert.name})` : ""} {batchCert && <GuideReviewLink slug={certSlug(batchCert)} name={batchCert.name} />}</p>
       {visibleWrongQuestions.map((question) => { const note = store.wrongNotes[question.id]; const expanded = expandedNotes.includes(question.id); return <article className="cbt-learning-row cbt-wrong-row" key={question.id}>
         <label className="cbt-note-select"><input type="checkbox" aria-label={`${question.no}번 문제 선택`} checked={selectedNotes.includes(question.id)} onChange={(event) => setSelectedNotes(event.target.checked ? [...selectedNotes, question.id] : selectedNotes.filter((id) => id !== question.id))} /></label>
         <div className="cbt-note-content"><div className="cbt-note-meta"><small>{dataset.certs.find((cert) => cert.id === question.certId)?.name} · {dataset.subjects.find((subject) => subject.id === question.subjectId)?.name}</small><span className={`cbt-wrong-count${note.wrongCount >= 2 ? " is-repeated" : ""}`}>{note.wrongCount.toLocaleString()}회 틀림</span></div><strong className={expanded ? "" : "cbt-note-clamp"}>{question.no}. {question.stem}</strong><div className="cbt-note-foot"><span>최근 {displayDate(note.lastWrongAt)} {note.mastered ? "· 복습 완료" : ""}</span><button type="button" aria-expanded={expanded} onClick={() => setExpandedNotes(expanded ? expandedNotes.filter((id) => id !== question.id) : [...expandedNotes, question.id])}>{expanded ? "접기" : "펼치기"}</button></div></div>
