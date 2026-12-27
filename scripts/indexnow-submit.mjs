@@ -20,7 +20,7 @@ export function payload(urls) {
   return {host:new URL(SITE).host, key:INDEXNOW_KEY, keyLocation:KEY_LOCATION, urlList:[...list]};
 }
 
-export async function main(args, request=fetch) {
+export async function main(args, request=fetch, deployedFile) {
   const send = args.includes("--send");
   const urls=args.filter(arg=>arg!=="--send");
   if (!urls.length) throw Error("변경된 공개 URL을 지정하세요. 사이트맵 전체는 보내지 않습니다.");
@@ -30,6 +30,10 @@ export async function main(args, request=fetch) {
   if(!send)return;
   const read=async url=>{
     const r=await request(url,{redirect:"error",signal:AbortSignal.timeout(15000)});
+    if (deployedFile && r.status===429 && r.headers.get("x-vercel-mitigated")==="challenge") {
+      console.log("Vercel challenge. Checking the file from the deployed production commit.");
+      return (await deployedFile(url)).trim();
+    }
     if(r.status!==200) throw Error("사전 검증 실패 HTTP "+r.status);
     return (await r.text()).trim();
   };

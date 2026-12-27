@@ -45,3 +45,19 @@ const run=(entry,args=[])=>execFileSync(process.execPath,[path.resolve(root,"scr
 assert.match(run("indexnow-submit.mjs",[url]),/1개 미리보기/);
 const release=JSON.parse(read("data/indexnow-release.json"));
 if(release.length) assert.ok(run("indexnow-release.mjs").includes(release.length+"개 미리보기"));
+
+let submitted=0;
+const challenge=async(_url,options)=> {
+  if (options.method==="POST") { submitted++;return new Response(null,{status:200}); }
+  return new Response(null,{status:429,headers:{"x-vercel-mitigated":"challenge"}});
+};
+await assert.rejects(main([url,"--send"],challenge),/429/);
+await assert.rejects(main([url,"--send"],challenge,()=> "wrong key"),/인증 파일/);
+await assert.rejects(main([url,"--send"],challenge,u=>u===KEY_LOCATION?INDEXNOW_KEY:"https://www.mypassmate.com/"),/사이트맵/);
+await assert.rejects(main([url,"--send"],async()=>new Response(null,{status:429}),()=>url),/429/);
+assert.equal(submitted,0);
+await main([url,"--send"],challenge,u=>u===KEY_LOCATION?INDEXNOW_KEY:url);
+assert.equal(submitted,1);
+const {loadAnalyticsTs}=await import("./helpers/load-analytics-ts.mjs");
+const canonical=new Set(loadAnalyticsTs("app/sitemap.ts").default().map(item=>decodeURIComponent(new URL(item.url).pathname)));
+for(const p of release) assert.ok(canonical.has(p),"Release URL outside public sitemap: "+p);
