@@ -98,6 +98,7 @@ const customRequire = (name) => {
     return presentation.exports;
   }
   if (name === "@/lib/question-bank-groups") return groups;
+  if (name === "@/components/study-links") return { StudyLinks: () => null };
   if (name === "@/components/cbt-home-search") return { CbtHomeSearch: () => null };
   if (name === "@/components/cbt-my-study") return { hasMyStudy: () => false, CbtMyStudy: () => null };
   if (name === "@/lib/cbt-catalog-layout") {
