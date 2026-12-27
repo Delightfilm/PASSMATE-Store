@@ -1,6 +1,13 @@
 # PASSMATE Current Status
 
-> Last updated: **2026-12-09**
+> Last updated: **2026-12-27**
+
+### 스토어 핵심노트 10종 사전 공개 — 2026-12-27
+
+- `OPENING_CATALOG_ENABLED`는 /store/와 /products/의 목록, 해당 10종의 상세 설명만 표시한다. `lib/store-opening.json`은 검수한 2026-v1.3의 공개 필드만 담은 스냅샷이다. 운영 가격이나 판본 변경 시 쪽수·내용·예정가도 다시 대조한다.
+- `STORE_ENABLED=false`를 유지한다. 기존 전체 판매 화면은 별개의 경로이며 이 값을 단독 전환하면 기존 활성 상품도 노출될 수 있다. 판매 전에는 V8 검증, 운영 PG 실연동, 판매 대상 코드 및 가격 대조가 필요하다.
+- 이번 범위는 핵심노트 10종, 각 5,900원 예정, 총 30파일 1,086쪽이다. 비공개 원본 경로와 주문 정보는 목록에 포함하지 않는다. 심사 전용 /store/notes/와 내 자료는 이전 동작을 유지한다.
+- 공개 범위와 결제 차단 회귀 검사는 `node scripts/test-store-availability.mjs`로 실행한다. 사전 공개만 종료할 때는 판매를 닫은 상태에서 `OPENING_CATALOG_ENABLED=false`로 되돌린다.
 
 ### CBT 문제은행 첫 화면 종목 목록 — 2026-12-09 (branch `claude/cbt-index-layout`)
 

@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { publicMetadata } from "@/lib/seo";
 export const dynamic = "force-dynamic";
 import { notFound } from "next/navigation";
-import { STORE_ENABLED } from "@/lib/store-availability";
+import { STORE_ENABLED, OPENING_CATALOG_ENABLED } from "@/lib/store-availability";
+import { OpeningDetail, openingNote, noteMetadata } from "@/components/store-opening";
 import { StoreUnavailable } from "@/components/store-unavailable";
 import { ProductGallery } from "@/components/product-gallery";
 import { getProduct } from "@/lib/products";
@@ -18,8 +19,11 @@ import {
 } from "@/lib/product-display";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
-  if (!STORE_ENABLED) return { title: "스토어 준비중 | PASSMATE", description: "패스메이트 스토어는 준비 중입니다.", robots: { index: false, follow: true } };
   const { slug } = await params;
+  if (!STORE_ENABLED) {
+    const note = OPENING_CATALOG_ENABLED && openingNote(slug);
+    return note ? noteMetadata(note) : { title: "스토어 준비중 | PASSMATE", description: "패스메이트 스토어는 준비 중입니다.", robots: { index: false, follow: true } };
+  }
   const product = await getProduct(slug);
   if (!product) return { title: "상품을 찾을 수 없습니다 | PASSMATE", robots: { index:false, follow:true } };
   const title = getCoreProductTitle(product.title);
@@ -31,8 +35,11 @@ export default async function ProductPage({
 }: {
   params: Promise<{ slug: string }>;
 }) {
-  if (!STORE_ENABLED) return <StoreUnavailable />;
   const { slug } = await params;
+  if (!STORE_ENABLED) {
+    const note = OPENING_CATALOG_ENABLED && openingNote(slug);
+    return note ? <OpeningDetail note={note} /> : <StoreUnavailable />;
+  }
   const product = await getProduct(slug);
   if (!product) notFound();
   const passSlug = getPackageSlug(slug, "pass");
