@@ -7,7 +7,7 @@ import { QualificationIntro, QualificationStudyGuide } from "@/components/cbt-pu
 import { qualificationGuide } from "@/lib/cbt-public-content";
 
 function findQualification(raw: string) {
-  const slug = normalizeQualificationValue(raw);
+  const slug = normalizeQualificationValue(raw === "양장기능사" ? "여성복기능사" : raw);
   if (!slug) return undefined;
   return publicQualifications.find(item => item.slug === slug || normalizeQualificationValue(item.title) === slug || item.codes.includes(slug)
     || item.aliases.some(alias => normalizeQualificationValue(alias).replace(/\s+/g, "-") === slug));
@@ -21,6 +21,13 @@ export async function generateMetadata({ params }: { params: Promise<{ certSlug:
   const qualification = findQualification(slug);
   if (!qualification) return { title: "종목을 찾을 수 없습니다 | PASSMATE", ...privateMetadata };
   const name = qualification.title;
+  const count = qualification.questions.toLocaleString("ko-KR");
+  const focused = new Map([
+    ["사회복지사-1급", [`사회복지사 1급 기출문제 ${count}제 · 교시별 무료 CBT와 과락 계산기`, "1·2·3교시 기출문제와 합격점수 계산기, 7일 복습표를 제공합니다. 과거 문항은 최신 법령과 대조하세요."]],
+    ["여성복기능사", [`여성복기능사(구 양장기능사) 필기 기출문제 ${count}제`, "구 양장기능사 기출을 회차별로 풀고 원단 축률과 시접을 반영한 재단 길이를 계산해 보세요."]],
+    ["무대음향-3급", [`무대음향 3급 기출문제 ${count}제 · 스피커 지연 시간 계산기`, "무료 CBT와 거리 차이에 따른 음향 지연 계산을 함께 연습하세요. 매일 기출문제와 스터디 공유 링크를 제공합니다."]],
+  ]).get(qualification.slug);
+  if (focused) return publicMetadata(focused[0] + " | PASSMATE", focused[1], qualificationHref(qualification.slug));
   const guide = qualificationGuide(qualification.slug);
   const coverage = `${qualification.exams.toLocaleString("ko-KR")}회차 · ${qualification.questions.toLocaleString("ko-KR")}문항`;
   return publicMetadata(

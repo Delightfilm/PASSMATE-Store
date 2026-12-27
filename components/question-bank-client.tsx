@@ -20,6 +20,8 @@ import { AiQuestionExplanation } from "@/components/ai-question-explanation";
 import { QuestionMemo, QuestionResponseStats } from "@/components/cbt-question-review";
 import { recordQuestionResponses } from "@/lib/cbt-question-stats";
 import { recordInstantReview, saveQuestionMemo } from "@/lib/cbt-review-state";
+import { DailyPractice, ResultCard } from "@/components/study-daily";
+import { StudyLinks } from "@/components/study-links";
 import { QuestionBankLoading } from "@/components/question-bank-loading";
 import { drawMockExam, planMockExam, shuffleFair } from "@/lib/mock-exam";
 import { CatalogSkeleton, ExamSkeleton, PracticalSkeleton, RecordsSkeleton, SubjectSkeleton } from "@/components/skeleton";
@@ -246,6 +248,7 @@ function CbtHome({ dataset, store }: { dataset: Dataset; store: LocalStore }) {
           {finder}
         </div>}
     {popular.length > 0 && !word && <SubjectShortcuts items={popular} />}
+    {!word && !builder && <StudyLinks/>}
     <div ref={listTop} className="cbt-dir-anchor" id="browse" />
     {multi && <div className="study-section-heading"><h2>종목 둘러보기</h2></div>}
     {multi && <div ref={chipBar} className="study-filters" role="group" aria-label="종목 분류">{["전체", ...categories].map((name) => <button className={category === name ? "is-active" : ""} aria-pressed={category === name} onClick={() => chooseCategory(name, (listTop.current?.getBoundingClientRect().top ?? 0) < 0)} key={name}>{name}<small>{(name === "전체" ? matching.length : matching.filter((cert) => cert.category === name).length).toLocaleString()}</small></button>)}</div>}
@@ -274,6 +277,12 @@ function CertDetail({ dataset, cert, store, saveStore, user }: { dataset: Datase
   const certExams = useMemo(() => dataset.exams.filter((exam) => belongsToQualification(cert, exam.certId)).sort((a, b) => b.year - a.year || b.round.localeCompare(a.round)), [dataset, cert]);
   const subjects = useMemo(() => dataset.subjects.filter((subject) => belongsToQualification(cert, subject.certId)), [dataset, cert]);
   const sourceCerts = dataset.certs.filter((source) => belongsToQualification(cert, source.id));
+  const practicePool = useMemo(() => {
+    const eligible = dataset.certs.filter(source => belongsToQualification(cert, source.id));
+    const current = eligible.filter(source => !isHistoricalTitle(source.name));
+    const ids = new Set((current.length ? current : eligible).map(source => source.id));
+    return dataset.questions.filter(q => ids.has(q.certId) && q.status === "published");
+  }, [cert, dataset]);
   const subjectCollection = "subjectCollection" in cert && Boolean(cert.subjectCollection);
   const currentSources = sourceCerts.filter((source) => !isHistoricalTitle(source.name));
   const [mockSourceId, setMockSourceId] = useState(subjectCollection ? (currentSources[0] || sourceCerts[0])?.id || "" : "current");
@@ -340,6 +349,8 @@ function CertDetail({ dataset, cert, store, saveStore, user }: { dataset: Datase
     {/* 종목 이름·회차 수·경로는 서버에서 그린 위쪽 소개(QualificationIntro)에 있어 여기서 다시 보여 주지 않는다 */}
     {sourceCerts.some((source) => isHistoricalTitle(source.name)) && <p className="cbt-guidance">개편 전 기출도 보관되어 있습니다. 과거 문항의 과목·법령·시험 구성은 현재와 다를 수 있습니다.</p>}
     {subjectCollection && <p className="cbt-guidance">과목별 기출을 모은 목록입니다. 직렬이나 선택과목을 추정해 완성된 실전 시험지로 합치지 않습니다.</p>}
+    {tab === "exams" && <DailyPractice key={cert.id} title={cert.name} slug={certSlug(cert)} questions={practicePool} store={store}
+      launch={(ids, label) => begin(ids, [], "instant", null, true, [], "custom", label)} />}
     <div className="question-bank-tabs" role="tablist" aria-label="학습 방식" onKeyDown={(event) => { if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return; event.preventDefault(); const tabs = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]')); const index = tabs.indexOf(event.target as HTMLButtonElement); const next = event.key === "Home" ? 0 : event.key === "End" ? tabs.length - 1 : (index + (event.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length; tabs[next]?.click(); tabs[next]?.focus(); tabs[next]?.scrollIntoView({ block: "nearest", inline: "nearest" }); }}>{([['exams','회차별 기출'],['subjects','단원별'],['mock','모의시험'],['builder','맞춤 시험지'],...(practical ? [['practical','실기']] as const : []),['records','내 기록']] as const).map(([value, label]) => <button type="button" role="tab" id={`qb-tab-${value}`} aria-controls="qb-tabpanel" aria-selected={tab === value} tabIndex={tab === value ? 0 : -1} className={tab === value ? "is-active" : ""} onClick={() => setTab(value)} key={value} aria-label={label}>{value === "exams" || value === "builder" ? <>
       <span className="tab-full">{label}</span><span className="tab-short">{value === "exams" ? "회차별" : "맞춤"}</span>
     </> : label}</button>)}</div>
@@ -404,7 +415,7 @@ function RoundPicker({ tabPanel, exams, years, year, setYear, selectedId, setSel
           {active ? <>
             <button type="button" className="bk-btn" onClick={() => onResume(active)}>{firstUnanswered(active) + 1}번{resumeDone ? "부터" : ""} 이어 풀기<CbtIcon name="arrow" size={18} /></button>
             <button type="button" className="bk-text-btn" onClick={() => onStart(selected.id)}>처음부터 다시 풀기</button>
-          </> : <button type="button" className="bk-btn" onClick={() => onStart(selected.id)}>시작하기<CbtIcon name="arrow" size={18} /></button>}
+          </> : <button type="button" className="bk-btn" onClick={() => onStart(selected.id)}>이 회차 시작하기<CbtIcon name="arrow" size={18} /></button>}
         </div>
       </> : <EmptyState title="회차를 선택해 주세요." />}
     </aside>
@@ -620,18 +631,20 @@ function ResultScreen({ guest, displayName, dataset, cert, attempt, questions, r
   const selected = questions[selectedIndex];
   const [gridFilter, setGridFilter] = useState<"all" | "wrong" | "unanswered">("all");
   const verdict = judgeAttempt(cert.name, subjectStats, score, exam?.passScore || 60);
-  const bySubject = verdict.rule.kind === "subject";
-  const cutoffs = verdict.failedSubjects;
+  // Short sets have no whole exam. A social worker paper also covers only one of the three subjects.
+  const practiceOnly = !attempt.config.examIds.length || certSlug(cert) === "사회복지사-1급";
+  const bySubject = !practiceOnly && verdict.rule.kind === "subject";
+  const cutoffs = practiceOnly ? [] : verdict.failedSubjects;
   const paperLabel = exam && attempt.config.examIds.length === 1 ? `${exam.year}년 ${examSelectionLabel(exam, dataset.certs)}` : readAttemptMeta()[attempt.id]?.label;
-  const verdictKind = verdict.passed ? "pass" : cutoffs.length ? "cutoff" : "fail";
-  useEffect(() => { writeAttemptMeta(attempt.id, { label: paperLabel, verdict: verdictKind, cutoffCount: cutoffs.length, score: verdict.score }); }, [attempt.id, paperLabel, verdictKind, cutoffs.length, verdict.score]);
+  const verdictKind = practiceOnly ? undefined : verdict.passed ? "pass" : cutoffs.length ? "cutoff" : "fail";
+  useEffect(() => { writeAttemptMeta(attempt.id, { label: paperLabel, verdict: verdictKind, cutoffCount: cutoffs.length, score: practiceOnly ? score : verdict.score }); }, [attempt.id, paperLabel, verdictKind, cutoffs.length, verdict.score, practiceOnly, score]);
   const subjectWord = (item: { name: string; score: number }) => `${item.name} ${formatScore(Math.round(item.score))}점`;
   const reason = bySubject
     ? cutoffs.length
       ? <>평균 <b>{formatScore(verdict.score)}점</b>{verdict.score >= 60 ? "으로 60점은 넘었지만, " : "으로 60점보다 낮고, "}<em>{cutoffs.map(subjectWord).join(", ")}</em>{cutoffs.length > 1 ? "이 모두" : "이"} 과락 기준 40점보다 낮아요</>
       : verdict.passed ? <>모든 과목이 40점 이상이고, 평균 <b>{formatScore(verdict.score)}점</b>으로 합격 기준 60점을 넘었어요</> : <>모든 과목이 40점을 넘었지만, 평균 <b>{formatScore(verdict.score)}점</b>으로 60점보다 낮아요</>
     : verdict.passed ? <><b>{verdict.score}점</b>으로 합격 기준 {verdict.rule.kind === "total" ? verdict.rule.pass : 60}점을 넘었어요</> : <><b>{verdict.score}점</b>으로 합격 기준 {verdict.rule.kind === "total" ? verdict.rule.pass : 60}점보다 {(verdict.rule.kind === "total" ? verdict.rule.pass : 60) - verdict.score}점 낮아요</>;
-  const ruleText = bySubject ? "과목마다 40점 이상, 평균 60점 이상이면 합격이에요" : `${verdict.rule.kind === "total" ? verdict.rule.pass : 60}점 이상이면 합격이에요`;
+  const ruleText = practiceOnly ? "연습 점수는 이 문제 세트의 정답률입니다." : bySubject ? "과목마다 40점 이상, 평균 60점 이상이면 합격이에요" : `${verdict.rule.kind === "total" ? verdict.rule.pass : 60}점 이상이면 합격이에요`;
   // Paginate matching questions only. Keep the original numbers for the answer detail.
   const visibleIndices = groups[gridFilter];
   const resultStart = Math.floor(Math.max(0, visibleIndices.indexOf(selectedIndex)) / 60) * 60;
@@ -648,7 +661,12 @@ function ResultScreen({ guest, displayName, dataset, cert, attempt, questions, r
   return <section className="exam-page exam-redesign bk-result-page"><SiteHeader showOnExam /><div className="result-page bk-result">
     <p className="bk-rmeta">{cert.name}{paperLabel ? ` · ${paperLabel}` : ""} · {attempt.config.gradeMode === "instant" ? "한 문제씩 채점" : "시험처럼 풀기"} · {shortDate(attempt.submittedAt)}</p>
     {timedOut && <p className="cbt-result-timeout" role="status">시간 종료 · 저장된 답안으로 채점했어요</p>}
-    <section className={`bk-verdict ${verdict.passed ? "is-pass" : "is-fail"}`} aria-labelledby="bk-verdict-word">
+    {practiceOnly ? <section className="bk-practice-result">
+      <h1>연습 결과 · {score}점</h1>
+      <p>{questions.length}문제 중 {questions.filter(q=>isCorrectAnswer(q,attempt.answers[q.id])).length}문제 정답 · 연습 정답률로는 실제 합격 여부를 판단할 수 없습니다.</p>
+      <ResultCard title={cert.name} score={score} total={questions.length} />
+      {certSlug(cert)==="사회복지사-1급"&&<Link href="/cbt/사회복지사-1급/#study-tools">세 과목 합격점수 계산하기</Link>}
+    </section> : <section className={`bk-verdict ${verdict.passed ? "is-pass" : "is-fail"}`} aria-labelledby="bk-verdict-word">
       <div className="bk-vhead">
         <div className="bk-vscore"><small>{bySubject ? "평균 점수" : "점수"}</small><p><b>{formatScore(verdict.score)}</b><span>점</span></p></div>
         <h1 id="bk-verdict-word" className="bk-vword"><span className="bk-m" aria-hidden="true"><CbtIcon name={verdict.passed ? "check" : "info"} size={14} stroke={2.2} /></span>{verdict.passed ? "합격" : "불합격"}</h1>
@@ -656,9 +674,9 @@ function ResultScreen({ guest, displayName, dataset, cert, attempt, questions, r
       </div>
       <p className={`bk-vwhy${cutoffs.length ? " bk-pc" : ""}`}>{reason}</p>
       {cutoffs.length > 0 && <div className="bk-vcut bk-m"><CbtIcon name="down" size={16} stroke={2.2} /><div><b>{cutoffs[0].name} · {formatScore(Math.round(cutoffs[0].score))}점{cutoffs.length > 1 ? ` 외 ${cutoffs.length - 1}과목` : ""}</b><p>과락 기준 40점보다 {formatScore(Math.round((40 - cutoffs[0].score) * 10) / 10)}점 낮아요</p></div></div>}
-    </section>
+    </section>}
     <dl className="bk-stats">
-      <div className="bk-pc"><dt>{bySubject ? "평균" : "점수"}</dt><dd>{formatScore(verdict.score)}점</dd></div>
+      <div className="bk-pc"><dt>{bySubject ? "평균" : "점수"}</dt><dd>{formatScore(practiceOnly ? score : verdict.score)}점</dd></div>
       <div><dt>맞힌 문제</dt><dd>{correct} / {questions.length}</dd></div>
       <div><dt>안 푼 문제</dt><dd>{unanswered}문제</dd></div>
       <div><dt>걸린 시간</dt><dd>{spent}분</dd></div>

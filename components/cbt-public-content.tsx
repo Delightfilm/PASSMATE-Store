@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { StudyTools } from "./study-tools";
 import { practicalByCert } from "@/lib/public-slugs.mjs";
 import { archiveYears } from "@/lib/cbt-archive-years";
 import { CATEGORY_ORDER, certCategory } from "@/lib/cbt-catalog-layout";
@@ -18,7 +19,9 @@ export function QualificationIntro({ qualification }: { qualification: Qualifica
   return <section className="cbt-public-intro container">
     <nav aria-label="페이지 경로"><Link href="/">PASSMATE</Link><span aria-hidden="true"> / </span><Link href="/cbt/">CBT 문제은행</Link></nav>
     <h1>{qualification.title}</h1>
-    <p className="cbt-public-coverage">{qualification.exams.toLocaleString("ko-KR")}회차 · {qualification.questions.toLocaleString("ko-KR")}문항{coverage ? ` · ${coverage}년 자료` : ""}</p>
+    <p className="cbt-public-coverage">{qualification.slug === "사회복지사-1급" ? `교시별 자료 ${qualification.exams}개` : `${qualification.exams.toLocaleString("ko-KR")}회차`} · {qualification.questions.toLocaleString("ko-KR")}문항{coverage ? ` · ${coverage}년 자료` : ""}</p>
+    {qualification.slug === "여성복기능사" && <p className="bk-alias"><a href="https://www.q-net.or.kr/cst006.do?artlSeq=5219125&brdId=Q006&code=1204&gId=&gSite=Q&id=cst00602" target="_blank" rel="noreferrer">구 양장기능사 · 큐넷 명칭 변경 안내 ↗</a></p>}
+    <StudyTools key={qualification.slug} slug={qualification.slug} />
     {(lesson || practice) && <nav className="cbt-public-links" aria-label={`${qualification.title} 학습 안내`}>
       {lesson && <Link href={learningGuideHref(qualification.slug)} prefetch={false}>{qualification.slug === "지게차운전기능사" ? "필기 공부법과 유압 계산 예시" : "공부 방법과 개념 풀이 예시"}</Link>}
       {practice && <Link href={practicalGuideHref(practice)} prefetch={false}>{qualification.slug === "지게차운전기능사" ? "지게차 실기 코스 순서와 모의연습" : "실기 시험 안내"}</Link>}

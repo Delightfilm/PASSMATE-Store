@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { StudyLinks } from "./study-links";
 import { CertificationSearch } from "./certification-search";
 import { QuickExams, ResumeExam } from "./learning-shortcuts";
 import { SubjectShortcuts } from "./subject-shortcuts";
@@ -20,6 +21,7 @@ export function LearningHome() {
     </div>
     <ResumeExam />
     <SubjectShortcuts items={shortcuts} />
+    <StudyLinks />
     <QuickExams />
     {STORE_ENABLED && <Link className="learning-store" href="/store/" prefetch={false}>핵심노트 스토어 <span aria-hidden="true">→</span></Link>}
   </section>;

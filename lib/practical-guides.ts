@@ -695,7 +695,11 @@ function writtenGuide(input: { slug: string; jmCd: string; subject: string; time
   const examType = input.combined ? "복합형" : input.work ? "작업형" : "필답형";
   return [{
     slug: input.slug,
-    title: `${input.slug} 실기 ${examType} 정리`,
+    title: new Map([
+      ["위험물기능사","위험물기능사 실기 필답형 · 시험 시간과 답안 연습"],
+      ["자기비파괴검사기능사","자기비파괴검사기능사 실기 작업형 · 시험 기준과 연습 문제"],
+      ["방사선비파괴검사기능사","방사선비파괴검사기능사 실기 작업형 · 시험 방식과 답안 연습"]
+    ]).get(input.slug) ?? `${input.slug} 실기 ${examType} 정리`,
     shortTitle: input.slug,
     description: `${input.slug} 실기(${examType}, ${input.time}) '${input.subject}'의 시험 방식과 합격 기준을 Q-Net 종목정보 기준으로 정리하고, 답안 연습 문제를 제공합니다.`,
     introduction: input.introduction,
@@ -825,7 +829,8 @@ function toolGuideBase(input: { slug: string; subject: string; time: string; pas
   const examType = input.examType ?? "작업형";
   return {
     slug: input.slug,
-    title: input.slug === "항공무선통신사" ? "항공무선통신사 실기 영문통화표 송신·수신 연습" : `${input.slug} 실기 ${examType} 정리`,
+    title: input.slug === "컴퓨터응용선반기능사" ? "컴퓨터응용선반기능사 실기 작업형 · CNC 선반 프로그램 연습"
+      : input.slug === "항공무선통신사" ? "항공무선통신사 실기 영문통화표 송신·수신 연습" : `${input.slug} 실기 ${examType} 정리`,
     shortTitle: input.slug,
     description: input.slug === "항공무선통신사" ? "영문통화표를 듣고 받아쓰거나 문자를 통화표로 바꿔 보세요. 항공무선통신사 무선통신술 시험 방식과 송신·수신 연습을 한곳에서 확인할 수 있습니다." : `${input.slug} 실기(${examType}, ${input.time}) '${input.subject}'의 시험 방식과 합격 기준을 시행기관 안내 기준으로 정리하고, ${input.tool.title}을 제공합니다.`,
     introduction: input.introduction,

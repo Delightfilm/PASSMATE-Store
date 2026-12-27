@@ -45,7 +45,7 @@ export function normalizeWord(value: string) {
 
 export function searchFields(name: string, aliases: string[], codes: string[]) {
   // Keep boundaries so an alias suffix and the next prefix cannot form a match.
-  const titles = [...new Set([name, ...aliases].map(normalizeWord))].join(" ");
+  const titles = [...new Set([name, ...aliases, ...(name === "여성복기능사" ? ["양장기능사"] : [])].map(normalizeWord))].join(" ");
   return {
     haystack: [titles, ...codes.map(normalizeWord)].join(" "),
     initials: titles.replace(/[가-힣]/g, ch => initials[Math.floor((ch.charCodeAt(0) - 0xac00) / 588)]),
