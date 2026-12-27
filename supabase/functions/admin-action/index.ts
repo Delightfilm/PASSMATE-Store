@@ -1,3 +1,4 @@
+import { refundInicis } from "../_shared/portone.ts";
 import { createSupabaseContext } from "npm:@supabase/server@1.7.0";
 
 const corsHeaders = {
@@ -43,6 +44,8 @@ Deno.serve(async (req: Request) => {
 
   let body: {
     action?: string;
+    orderId?: string;
+    expectedAmount?: number;
     jobId?: string;
     artifactId?: string;
     productId?: string;
@@ -66,6 +69,15 @@ Deno.serve(async (req: Request) => {
   }
 
   const admin = ctx.supabaseAdmin;
+
+  if (body?.action === "refund_inicis_full") {
+    if (typeof body.orderId !== "string" || !/^[a-f0-9-]{36}$/i.test(body.orderId) ||
+        typeof body.expectedAmount !== "number" || !Number.isSafeInteger(body.expectedAmount) ||
+        body.expectedAmount <= 0 || Object.keys(body).some(k => !["action","orderId","expectedAmount"].includes(k)))
+      return json(400, { error:"invalid_refund_request" });
+    const outcome = await refundInicis(admin, body.orderId, body.expectedAmount);
+    return json(outcome.status, outcome.body);
+  }
 
   if (body.action === "create_product") {
     if (

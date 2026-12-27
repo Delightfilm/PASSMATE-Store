@@ -107,35 +107,23 @@ if (!reconciliationMigration.includes("return 'already_applied'")) {
   throw new Error("payment events must converge across sync/webhook sources");
 }
 
-for (const required of [
-  'Deno.env.get("PORTONE_STORE_ID")',
-  'payment.currency !== "KRW"',
-  "payment.amount.total !== attempt.amount_krw",
-  'admin.rpc(\n    "apply_payment_event"',
+const shared = fs.readFileSync(new URL("../supabase/functions/_shared/portone.ts", import.meta.url),"utf8");
+for (const [file, checks] of [
+  [paymentStart, ["await salesRoute()", "p_provider: INICIS", '.eq("status", "pending")']],
+  [paymentSync, ["routeFor(attempt.provider)", 'reconcile(admin, route, attempt, "sync")']],
+  [paymentWebhook, ['jsr:@portone/server-sdk@0.19.0', "PortOne.Webhook.verify", "Object.fromEntries(req.headers.entries())",
+    "JSON.parse(rawBody)", 'candidate.storeId === webhook?.data?.storeId', '.eq("provider", route.provider)',
+    'reconcile(admin, route, attempt, "webhook")']],
+  [shared, ['Deno.env.get("PORTONE_STORE_ID")', '"PORTONE_WEBHOOK_SECRET"', '"PORTONE_INICIS_WEBHOOK_SECRET"',
+    "payment.storeId !== route.storeId",'payment.currency !== "KRW"', "payment.amount.total !== attempt.amount_krw",
+    "channel.key !== route.channelKey", 'channel.type !== "LIVE"', 'channel.pgProvider !== "INICIS_V2"',
+    'partial_cancellation_not_supported', '"apply_payment_event"', 'p_provider: attempt.provider',
+    'currentCancellableAmount', 'refund_amount_mismatch', 'order_consent_missing']],
 ]) {
-  if (!paymentSync.includes(required)) {
-    throw new Error(`payment-sync hardening missing: ${required}`);
-  }
+  for (const check of checks) if (!file.includes(check)) throw Error("Missing payment check: "+check);
 }
-
-if (paymentWebhook.includes("isUnrecognizedWebhook")) {
-  throw new Error("payment webhook must not assume Webhook.verify returns a decoded payload");
+if (paymentWebhook.indexOf("PortOne.Webhook.verify") > paymentWebhook.indexOf('createSupabaseContext(req') ||
+    /REVIEW_|PORTONE_KCP_CHANNEL_KEY/.test(paymentStart) || /REVIEW_/.test(shared)) {
+  throw Error("Verify webhooks first and isolate review credentials from sales");
 }
-
-for (const required of [
-  'jsr:@portone/server-sdk@0.19.0',
-  "PortOne.Webhook.verify",
-  "Object.fromEntries(req.headers.entries())",
-  "JSON.parse(rawBody)",
-  'Deno.env.get("PORTONE_WEBHOOK_SECRET")',
-  'webhook.data?.storeId !== expectedStoreId',
-  'payment.currency !== "KRW"',
-  "payment.amount.total !== attempt.amount_krw",
-  "partial_cancellation_not_supported",
-]) {
-  if (!paymentWebhook.includes(required)) {
-    throw new Error(`payment webhook hardening missing: ${required}`);
-  }
-}
-
-console.log("PASSMATE V3 payment contract OK");
+console.log("PASSMATE Inicis and legacy KCP payment contract OK");

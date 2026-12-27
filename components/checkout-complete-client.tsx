@@ -23,19 +23,10 @@ export function CheckoutCompleteClient() {
     const params = new URLSearchParams(window.location.search);
     const paymentId = params.get("paymentId");
     const providerCode = params.get("code");
-    const providerMessage = params.get("message");
 
     if (!paymentId) {
       setState("invalid");
       setDetail("결제 정보를 확인할 수 없습니다.");
-      return;
-    }
-
-    if (providerCode) {
-      setState("failed");
-      setDetail(
-        providerMessage || "결제가 완료되지 않았습니다."
-      );
       return;
     }
 
@@ -146,13 +137,20 @@ export function CheckoutCompleteClient() {
           return;
         }
 
-        if (
-          order?.status === "failed" ||
-          order?.status === "cancelled" ||
-          order?.status === "refunded"
-        ) {
+        if (order?.status === "refunded" || order?.status === "cancelled") {
+          setState("failed");
+          setDetail(order.status === "refunded" ? "전액 환불된 주문입니다." : "승인 전에 취소된 결제입니다.");
+          return;
+        }
+        if (order?.status === "failed") {
           setState("failed");
           setDetail("결제가 완료되지 않았습니다.");
+          return;
+        }
+        // An SDK close/failure alone is not an authoritative cancellation.
+        if (providerCode && order?.status === "payment_pending") {
+          setState("timeout");
+          setDetail("결제창이 닫혔습니다. 다시 결제하기 전에 내 자료에서 승인 여부를 확인해 주세요.");
           return;
         }
 

@@ -1341,3 +1341,10 @@ body{word-break:keep-all}
 @media(max-width:767px){.question-bank-page:has(.question-bank-container > .question-bank-tabs:first-child){padding-top:24px}}
 
 .package-refund-note{margin:12px 0 0;color:var(--muted);font-size:var(--text-small);line-height:var(--leading-small)}.package-refund-note a{color:var(--blue);white-space:nowrap}.checkout-refund-note{margin:4px 0 0;color:var(--muted);font-size:var(--text-small);line-height:var(--leading-small)}.checkout-refund-note a{color:var(--blue)}
+
+/* Buyer details are sent directly to the payment SDK. */
+.order-box .checkout-buyer { display:grid; gap:12px; min-width:0; margin:18px 0; padding:0; border:0 }
+.checkout-buyer legend { font-weight:700; margin-bottom:8px }
+.order-box .checkout-buyer label { display:grid; gap:5px; color:var(--muted); margin:0 }
+.order-box .checkout-buyer input { width:100%; min-width:0; min-height:46px; padding:10px 12px; background:white; color:#122541; border:1px solid #98a7bd; border-radius:8px; font-size:16px; box-sizing:border-box }
+.checkout-buyer input:focus-visible { outline:2px solid var(--blue); outline-offset:2px }

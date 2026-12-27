@@ -17,6 +17,7 @@ type PaymentItem = {
 };
 
 type PaymentStart = {
+  provider: "portone_inicis";
   orderId: string;
   paymentAttemptId: string;
   paymentId: string;
@@ -51,7 +52,7 @@ declare global {
         totalAmount: number;
         currency: "CURRENCY_KRW";
         payMethod: "CARD";
-        customer?: { email?: string };
+        customer?: { email: string; fullName: string; phoneNumber: string };
         redirectUrl?: string;
       }): Promise<PortOneResponse | undefined>;
     };
@@ -90,6 +91,7 @@ function isPaymentStart(value: unknown): value is PaymentStart {
   );
 
   return (
+    payment.provider === "portone_inicis" &&
     isNonEmptyString(payment.orderId) &&
     isNonEmptyString(payment.paymentAttemptId) &&
     isNonEmptyString(payment.paymentId) &&
@@ -101,6 +103,7 @@ function isPaymentStart(value: unknown): value is PaymentStart {
     isNonEmptyString(payment.orderName) &&
     typeof payment.amountKrw === "number" &&
     Number.isInteger(payment.amountKrw) &&
+    payment.amountKrw > 0 &&
     payment.amountKrw === itemTotal &&
     payment.currency === "KRW" &&
     payment.payMethod === "CARD"
@@ -122,6 +125,8 @@ export function CheckoutClient() {
   const checkoutIdempotencyKey = useRef<string | null>(null);
   const [productSlugs, setProductSlugs] = useState<string[]>([]);
   const [email, setEmail] = useState<string | null>(null);
+  const buyerName = useRef<HTMLInputElement>(null);
+  const buyerPhone = useRef<HTMLInputElement>(null);
   const [ready, setReady] = useState(false);
   const [phase, setPhase] = useState<"idle" | "preparing" | "paying">("idle");
   const [payment, setPayment] = useState<PaymentStart | null>(null);
@@ -308,6 +313,20 @@ export function CheckoutClient() {
   async function confirmPayment() {
     if (!payment || !confirmed || !refundAgreed || busy || !email) return;
 
+    const fullName = buyerName.current?.value.trim() ?? "";
+    const phoneNumber = buyerPhone.current?.value.replace(/[ -]/g, "") ?? "";
+    if (!fullName || new TextEncoder().encode(fullName).length > 30) {
+      setStatusKind("error");
+      setStatusText("구매자 이름을 30바이트 이내로 입력해 주세요.");
+      buyerName.current?.focus();
+      return;
+    }
+    if (!/^01[016789]\d{7,8}$/.test(phoneNumber)) {
+      setStatusKind("error");
+      setStatusText("구매자 휴대폰 번호를 확인해 주세요.");
+      buyerPhone.current?.focus();
+      return;
+    }
     setPhase("paying");
     setStatusKind("info");
     setStatusText("확인한 금액으로 결제창을 여는 중입니다.");
@@ -334,23 +353,24 @@ export function CheckoutClient() {
         totalAmount: payment.amountKrw,
         currency: "CURRENCY_KRW",
         payMethod: "CARD",
-        customer: { email },
+        customer: { email, fullName, phoneNumber },
         redirectUrl: window.location.origin + "/checkout/complete/",
       });
 
-      if (!result) return;
-
-      if (result.code) {
-        setStatusKind("error");
-        setStatusText(
-          result.message || "결제가 완료되지 않았습니다."
-        );
+      if (!result) {
+        setStatusText("결제창을 닫았습니다. 승인 여부는 내 자료에서 확인해 주세요.");
         return;
       }
 
-      goToResult(result.paymentId || payment.paymentId);
-    } catch (error) {
-      console.error("[PASSMATE] payment start failed", error);
+      if (result.code) {
+        // The provider can report a failure after the user has already paid.
+        // Only the server may settle or cancel the order.
+        router.replace("/checkout/complete/?paymentId=" + encodeURIComponent(payment.paymentId) + "&code=checkout_closed");
+        return;
+      }
+
+      goToResult(payment.paymentId);
+    } catch {
       setStatusKind("error");
       setStatusText(
         "결제를 시작하지 못했습니다. 잠시 후 다시 시도해주세요."
@@ -408,6 +428,17 @@ export function CheckoutClient() {
               <strong>{formatKrw(payment.amountKrw)}</strong>
             </div>
 
+
+            <fieldset className="checkout-buyer" disabled={busy}>
+              <legend>구매자 정보</legend>
+              <label>이름
+                <input ref={buyerName} type="text" autoComplete="name" maxLength={30} required />
+              </label>
+              <label>휴대폰 번호
+                <input ref={buyerPhone} type="tel" inputMode="tel" autoComplete="tel-national" maxLength={13} required />
+              </label>
+              <p className="checkout-refund-note">카드 결제를 위해 이름과 휴대폰 번호, 로그인 이메일을 포트원과 KG이니시스에 전달합니다. 입력한 이름과 번호는 스토어 주문에 저장하지 않습니다.</p>
+            </fieldset>
 
             <label>
               <input

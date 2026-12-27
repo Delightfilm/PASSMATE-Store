@@ -1,3 +1,4 @@
+import { INICIS, salesRoute } from "../_shared/portone.ts";
 import { createSupabaseContext } from "npm:@supabase/server@1.7.0";
 
 const corsHeaders = {
@@ -102,9 +103,8 @@ Deno.serve(async (req: Request) => {
     return json(405, { error: "method_not_allowed" });
   }
 
-  const storeId = Deno.env.get("PORTONE_STORE_ID");
-  const channelKey = Deno.env.get("PORTONE_KCP_CHANNEL_KEY");
-  if (!storeId || !channelKey) {
+  const route = await salesRoute();
+  if (!route) {
     return json(503, { error: "payment_provider_not_configured" });
   }
 
@@ -145,14 +145,14 @@ Deno.serve(async (req: Request) => {
     return json(400, { error: "invalid_idempotency_key" });
   }
 
-  const proposedPaymentId = `pm-${crypto.randomUUID()}`;
+  const proposedPaymentId = `pm-kg-${crypto.randomUUID().replaceAll("-", "")}`;
   const admin = ctx.supabaseAdmin;
 
   const { data, error } = await admin.rpc("create_direct_checkout", {
     p_user_id: ctx.userClaims.id,
     p_product_slug: productSlugs[0],
     p_product_slugs: productSlugs,
-    p_provider: "portone_kcp",
+    p_provider: INICIS,
     p_merchant_order_id: proposedPaymentId,
     p_idempotency_key: idempotencyKey,
   });
@@ -173,7 +173,7 @@ Deno.serve(async (req: Request) => {
     typeof row.payment_attempt_id !== "string" ||
     typeof row.amount_krw !== "number" ||
     !Number.isInteger(row.amount_krw) ||
-    row.amount_krw < 0 ||
+    row.amount_krw <= 0 ||
     typeof row.product_code !== "string" ||
     typeof row.product_title !== "string" ||
     typeof row.product_version !== "string" ||
@@ -190,6 +190,9 @@ Deno.serve(async (req: Request) => {
     .from("payment_attempts")
     .select("id,merchant_order_id")
     .eq("id", row.payment_attempt_id)
+    .eq("provider", INICIS)
+    .eq("order_id", row.order_id)
+    .eq("status", "pending")
     .maybeSingle();
 
   if (
@@ -207,8 +210,9 @@ Deno.serve(async (req: Request) => {
     paymentAttemptId: row.payment_attempt_id,
     paymentId: attempt.merchant_order_id,
     idempotencyKey,
-    storeId,
-    channelKey,
+    provider: INICIS,
+    storeId: route.storeId,
+    channelKey: route.channelKey,
     productCode: row.product_code,
     productVersion: row.product_version,
     orderName: row.order_name,

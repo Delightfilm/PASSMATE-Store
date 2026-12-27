@@ -4,7 +4,7 @@
 
 V3는 특정 PG에 종속되지 않는 결제 경계를 먼저 고정한다.
 
-실제 PG는 이후 Toss Payments / PortOne 등 후보를 비교해 선택하고 adapter만 추가한다.
+2026-12-27 기준 신규 카드 일반결제는 [포트원 KG이니시스 V2](INICIS_SALES.md)로 준비한다. 이미 생성한 KCP 거래에는 기존 주문의 PG와 인증 설정을 쓴다. 심사 페이지는 독립된 테스트 경로다.
 
 ## Core rule
 
@@ -157,5 +157,5 @@ provider-specific secret / webhook signing key는 server/Edge Function secret로
 - `order-consent`는 로그인 세션의 사용자만 쓰고, 요청 필드는 `orderId`·`policyKey`·`policyVersion`뿐이다. 서비스 역할 전용 `record_order_policy_consent()`가 주문 소유자·결제 대기 상태(`pending`·`payment_pending`·`failed`)를 확인한다.
 - `order_policy_consents`에는 주문·사용자·동의 종류·고지 버전·고지 원문·SHA-256·서버 시각을 남긴다. 같은 주문·버전은 한 건이다. IP·기기 정보는 받지 않는다. 브라우저 역할은 테이블·함수에 접근할 수 없다. 주문 삭제는 동의 기록이 막는다(`on delete restrict`).
 - 고지 문구·버전은 `lib/legal-config.ts`와 migration 함수가 같아야 하며 `scripts/validate-order-consent.mjs`가 검사한다. 문구를 바꾸면 버전을 새로 만들고 함수·Edge 허용 목록을 함께 바꾼다.
-- 한계: 화면을 거치지 않고 PortOne을 직접 호출한 결제까지 동의를 강제하지는 않는다. 동의 기록이 없는 결제는 환불 판단에서 동의가 없는 것으로 본다.
+- KG이니시스 승인 재조회 시 해당 주문의 동의가 없으면 자동 발급을 보류하고 `order_consent_missing`을 반환한다. 실제 승인 여부와 환불 필요성을 관리자와 확인한다. 외부 결제창 호출 자체를 차단하는 기능은 아니다.
 - DB 검사: `supabase/tests/order_policy_consents.sql`.

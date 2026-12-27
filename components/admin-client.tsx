@@ -275,6 +275,7 @@ export function AdminClient() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
+  const [refundOrder, setRefundOrder] = useState<string | null>(null);
   const [busyJob, setBusyJob] = useState<string | null>(null);
   const [busyArtifact, setBusyArtifact] = useState<string | null>(null);
   const [search, setSearch] = useState("");
@@ -282,6 +283,31 @@ export function AdminClient() {
   const [editorMode, setEditorMode] = useState<"create" | "edit" | null>(null);
   const [editingProductId, setEditingProductId] = useState<string | null>(null);
   const [form, setForm] = useState<ProductForm>(EMPTY_PRODUCT_FORM);
+
+  async function refundOrderInFull(order: OrderRow) {
+    if (refundOrder || order.status !== "paid" || order.payment_provider !== "portone_inicis") return;
+    const amount = order.total_amount_krw.toLocaleString("ko-KR") + "원";
+    if (!window.confirm([order.product_summary, "주문 " + order.order_id,
+      amount + " 전액을 환불하고 이 주문의 다운로드 권한을 회수할까요?",
+      "다운로드 이력과 환불 사유를 확인한 경우에만 진행해 주세요. 승인된 취소는 되돌릴 수 없습니다."].join("\n"))) return;
+    const accessToken = await token();
+    if (!accessToken) return;
+    setRefundOrder(order.order_id);
+    setNotice("");
+    setError("");
+    try {
+      const response = await callAdmin<{status?:string}>("admin-action", accessToken, {
+        action:"refund_inicis_full", orderId:order.order_id, expectedAmount:order.total_amount_krw,
+      });
+      await loadAll(accessToken);
+      setNotice(response.status === "CANCELLED" ? "전액 환불과 자료 권한 회수를 확인했습니다." :
+        "취소 처리 중입니다. 결제 상태를 새로 확인해 주세요.");
+    } catch {
+      setError("환불 완료를 확인할 수 없습니다. 다시 요청하기 전에 포트원 거래 상태와 주문 내역을 확인해 주세요.");
+    } finally {
+      setRefundOrder(null);
+    }
+  }
 
   const activeProducts = useMemo(
     () => products.filter((product) => product.is_active).length,
@@ -907,7 +933,13 @@ export function AdminClient() {
                         <td><code>{shortId(order.order_id)}</code></td>
                         <td>{order.product_summary}</td>
                         <td>{order.total_amount_krw.toLocaleString("ko-KR")}원</td>
-                        <td>{statusLabel(order.status)}</td>
+                        <td>{statusLabel(order.status)}
+                          {order.status === "paid" && order.payment_provider === "portone_inicis" && (
+                            <button type="button" disabled={!!refundOrder} onClick={() => refundOrderInFull(order)}>
+                              {refundOrder === order.order_id ? "확인 중…" : "전액 환불"}
+                            </button>
+                          )}
+                        </td>
                         <td>{statusLabel(order.fulfillment_status)}</td>
                         <td>{new Date(order.created_at).toLocaleString("ko-KR")}</td>
                       </tr>
