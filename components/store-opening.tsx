@@ -2,6 +2,7 @@ import Link from "next/link";
 import { publicMetadata } from "@/lib/seo";
 import notes from "@/lib/store-opening.json";
 import { CbtIcon } from "./cbt-icons";
+import { NoteFilter } from "./note-filter";
 import "./store-opening.css";
 
 type Note = (typeof notes)[number];
@@ -29,7 +30,7 @@ export function noteMetadata(note: Note) {
 }
 
 function Cover({ note }: { note: Note }) {
-  return <div className="opening-cover" data-note={note.slug} aria-hidden="true">
+  return <div className="opening-cover" data-note={note.slug} data-tone={note.slug.charCodeAt(note.slug.length - 1) % 4} aria-hidden="true">
     <span>PASSMATE</span>
     <strong>{note.name}</strong>
     <b>핵심노트</b>
@@ -46,7 +47,7 @@ export function OpeningCatalog() {
       <p>요약노트로 개념을 정리하고, 공식·수치 한눈표와 시험 직전 체크리스트로 복습하세요.</p>
       <p className="opening-status">판매 준비 중 · 지금은 구성과 예정가만 확인할 수 있습니다.</p>
     </header>
-    <ul className="opening-grid">
+    <NoteFilter names={notes.map(note => note.name)}>
       {notes.map(note => <li key={note.slug}>
         <Link className="opening-card" href={"/products/" + note.slug + "/"} prefetch={false}>
           <Cover note={note} />
@@ -58,7 +59,7 @@ export function OpeningCatalog() {
           </div>
         </Link>
       </li>)}
-    </ul>
+    </NoteFilter>
   </section>;
 }
 
