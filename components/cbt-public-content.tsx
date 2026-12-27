@@ -207,7 +207,7 @@ export function FooterSeoLinks() {
       {stages.map(item => <Link key={item.slug} href={qualificationHref(item.slug)} prefetch={false} aria-label={`${item.title} 문제풀이`}>{item.title}</Link>)}
     </nav>
     <nav aria-label="종목별 학습 안내"><strong>공부 방법</strong>
-      {learningGuides.map(guide => <Link key={guide.slug} href={learningGuideHref(guide.slug)} prefetch={false}>{publicQualifications.find(item => item.slug === guide.slug)?.title ?? guide.slug}</Link>)}
+      {[...learningGuides].sort((a, b) => a.slug.localeCompare(b.slug, "ko")).map(guide => <Link key={guide.slug} href={learningGuideHref(guide.slug)} prefetch={false}>{publicQualifications.find(item => item.slug === guide.slug)?.title ?? guide.slug}</Link>)}
     </nav>
     <nav aria-label="실기"><strong>실기</strong><Link href="/practical/" prefetch={false}>실기 종목 전체</Link></nav>
   </div>;
