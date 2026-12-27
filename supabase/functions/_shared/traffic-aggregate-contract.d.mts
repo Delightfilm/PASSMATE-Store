@@ -8,3 +8,4 @@ export function parseAggregatePacket(raw:unknown,byteLength:number):AggregatePac
 export function validateAggregateRequest(raw:unknown,today:string):AggregateRequest|null;
 export function mergeMetrics(a:AggregateMetrics,b:AggregateMetrics):AggregateMetrics;
 export function splitAggregateBuffer(buffer:AggregateBuffer):AggregateBuffer[];
+export function pageKey(key:unknown):boolean;

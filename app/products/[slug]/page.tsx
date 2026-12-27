@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { publicMetadata } from "@/lib/seo";
 export const dynamic = "force-dynamic";
 import { notFound } from "next/navigation";
 import { STORE_ENABLED } from "@/lib/store-availability";
@@ -20,9 +21,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (!STORE_ENABLED) return { title: "스토어 준비중 | PASSMATE", description: "패스메이트 스토어는 준비 중입니다.", robots: { index: false, follow: true } };
   const { slug } = await params;
   const product = await getProduct(slug);
-  if (!product) return { title: "상품을 찾을 수 없습니다 | PASSMATE" };
+  if (!product) return { title: "상품을 찾을 수 없습니다 | PASSMATE", robots: { index:false, follow:true } };
   const title = getCoreProductTitle(product.title);
-  return { title: `${title} | PASSMATE`, description: `${title} 요약노트의 구성과 구매 정보를 확인하세요.` };
+  return publicMetadata(`${title} PDF | PASSMATE`, `${title}의 핵심개념 요약과 공식·수치 한눈표, 시험 직전 체크리스트 등 학습자료 구성과 미리보기를 확인하세요.`, `/products/${encodeURIComponent(product.slug)}/`);
 }
 
 export default async function ProductPage({

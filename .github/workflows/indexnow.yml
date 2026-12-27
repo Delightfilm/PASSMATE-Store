@@ -1,0 +1,33 @@
+name: IndexNow
+on:
+  deployment_status:
+
+permissions:
+  contents: read
+
+jobs:
+  notify:
+    if: >-
+      github.event.deployment_status.state == 'success' &&
+      github.event.deployment.environment == 'Production' &&
+      github.event.deployment.creator.login == 'vercel[bot]' &&
+      github.event.deployment_status.creator.login == 'vercel[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    concurrency: indexnow-production
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Notify only the changed URL list of this live commit
+        env:
+          DEPLOYED_SHA: ${{ github.event.deployment.sha }}
+        run: |
+          if [ "$(git rev-parse HEAD)" != "$DEPLOYED_SHA" ]; then exit 0; fi
+          if git diff --quiet HEAD^ HEAD -- data/indexnow-release.json; then exit 0; fi
+          node scripts/indexnow-release.mjs --send

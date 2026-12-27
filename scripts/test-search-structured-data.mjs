@@ -26,3 +26,22 @@ const body = payload(["https://www.mypassmate.com/cbt/", "https://www.mypassmate
 assert.deepEqual(body.urlList, ["https://www.mypassmate.com/cbt/"], "only this site's URLs, once each");
 assert.match(read("scripts/indexnow-submit.mjs"), /const send = args\.includes\("--send"\)/, "sending must need an explicit --send");
 console.log("search structured data and IndexNow checks passed");
+
+const {main}=await import("./indexnow-submit.mjs");
+const url="https://www.mypassmate.com/cbt/물류관리사/guide/";
+const calls=[];
+const fixture=async (u,options)=>{calls.push(u);return new Response(u===KEY_LOCATION?INDEXNOW_KEY:url,{status:options.method==="POST"?202:200})};
+await main([url],fixture);
+await assert.rejects(main(["--send"],fixture));
+for(const path of ["account/","admin/","cbt/bookmarks/","cbt/전기기사/exam/","cbt/?q=x","cbt/전기기사/#mock","cbt/전기기사%2Fexam/"])
+  await assert.rejects(main(["--send","https://www.mypassmate.com/"+path],fixture));
+assert.equal(calls.length,0);
+await main([url,"--send"],fixture);
+assert.equal(calls.length,3);
+assert.equal(calls[2],"https://api.indexnow.org/indexnow");
+
+const {execFileSync}=await import("node:child_process");
+const run=(entry,args=[])=>execFileSync(process.execPath,[path.resolve(root,"scripts",entry),...args],{encoding:"utf8"});
+assert.match(run("indexnow-submit.mjs",[url]),/1개 미리보기/);
+const release=JSON.parse(read("data/indexnow-release.json"));
+if(release.length) assert.ok(run("indexnow-release.mjs").includes(release.length+"개 미리보기"));

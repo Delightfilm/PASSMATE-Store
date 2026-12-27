@@ -27,3 +27,11 @@ for (const slug of ["전기기능사", "지게차운전기능사", ...["무대�
   assert.ok(textUrls.some(url => new URL(url).pathname === `/cbt/${encodeURIComponent(slug)}/`), `priority qualification missing: ${slug}`);
 }
 console.log(`PASS sitemap HTTP: ${textUrls.length} matching public URLs; direct 200; correct content types; no private routes`);
+
+if (["127.0.0.1","localhost"].includes(new URL(base).hostname)) {
+  for (const suffix of ["","guide/","practical/"]) {
+    const r = await fetch(`${base}/cbt/no-such-qualification-999/${suffix}`,{redirect:"manual",headers:{"User-Agent":"Googlebot"}});
+    assert.equal(r.status,404,`unknown ${suffix} should not stream an HTTP 200`);
+    await r.body.cancel();
+  }
+}

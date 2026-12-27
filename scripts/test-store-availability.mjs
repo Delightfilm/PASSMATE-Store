@@ -18,6 +18,7 @@ function load(file, enabled, calls) {
     "next/link":{default:({children,href,...props})=>React.createElement("a",{href,...props},children)},
     "next/script":{default:props=>React.createElement("script",props)},
     "next/navigation":{notFound:()=>{throw Error("unexpected_not_found");}},
+    "@/lib/seo":loadAnalyticsTs("lib/seo.ts"),
     "@/lib/store-availability":{STORE_ENABLED:enabled},
     "@/components/store-unavailable":{StoreUnavailable:()=>React.createElement("h1",null,"스토어는 준비중이에요!")},
     "@/lib/products":{getProducts:async()=>{calls.catalog++;return[product];},getProduct:async()=>{calls.catalog++;return product;}},
@@ -50,7 +51,7 @@ for(const enabled of[false,true])for(const file of pages){
   const html=renderToStaticMarkup(await page.default({params:Promise.resolve({slug:"qa-core"})}));
   if(!enabled){assert.match(html,/스토어는 준비중이에요!/);assert.deepEqual(calls,{catalog:0,prices:0});assert.doesNotMatch(html,/portone|장바구니/);}
   else{assert.doesNotMatch(html,/스토어는 준비중이에요!/);if(file.includes("products")||file.includes("store/"))assert.ok(calls.catalog>0&&calls.prices>0,"Reopening restores the existing catalog and price path");if(file.includes("checkout"))assert.match(html,/https:\/\/cdn.portone.io\/v2\/browser-sdk.js/);}
-  if(page.generateMetadata){const before=calls.catalog;await page.generateMetadata({params:Promise.resolve({slug:"qa-core"})});assert.equal(calls.catalog-before,enabled?1:0);}
+  if(page.generateMetadata){const before=calls.catalog;const meta=await page.generateMetadata({params:Promise.resolve({slug:"qa-core"})});if(enabled)assert.equal(meta.alternates.canonical,"https://www.mypassmate.com/products/qa-core/");else assert.equal(meta.robots.index,false);assert.equal(calls.catalog-before,enabled?1:0);}
 }
 assert.match(read("components/site-header.tsx"),/STORE_ENABLED && <Link/);
 assert.match(read("components/auth-nav.tsx"),/STORE_ENABLED && service === "passmate"/);
