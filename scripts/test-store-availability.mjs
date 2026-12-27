@@ -10,7 +10,8 @@ const react = require("react");
 const root = new URL("../", import.meta.url);
 const read = file => fs.readFileSync(new URL(file, root), "utf8");
 assert.match(read("lib/store-availability.ts"), /export const STORE_ENABLED = (?:true|false);/);
-function load(file, enabled, calls) {
+const opening = loadAnalyticsTs("components/store-opening.tsx", {}, {"./store-opening.css": {}});
+function load(file, enabled, calls, showOpening = false) {
   const exports = {}, product = { slug:"qa-core", code:"PM-C2", title:"QA", year:2027, description:"QA" };
   const component = ({children}) => React.createElement("div", null, children);
   const imports = {
@@ -19,7 +20,8 @@ function load(file, enabled, calls) {
     "next/script":{default:props=>React.createElement("script",props)},
     "next/navigation":{notFound:()=>{throw Error("unexpected_not_found");}},
     "@/lib/seo":loadAnalyticsTs("lib/seo.ts"),
-    "@/lib/store-availability":{STORE_ENABLED:enabled},
+    "@/lib/store-availability":{STORE_ENABLED:enabled, OPENING_CATALOG_ENABLED:showOpening},
+    "@/components/store-opening":opening,
     "@/components/store-unavailable":{StoreUnavailable:()=>React.createElement("h1",null,"스토어는 준비중이에요!")},
     "@/lib/products":{getProducts:async()=>{calls.catalog++;return[product];},getProduct:async()=>{calls.catalog++;return product;}},
     "@/lib/server-product-prices":{getServerProductPrices:async()=>{calls.prices++;return{};}},
@@ -52,6 +54,45 @@ for(const enabled of[false,true])for(const file of pages){
   if(!enabled){assert.match(html,/스토어는 준비중이에요!/);assert.deepEqual(calls,{catalog:0,prices:0});assert.doesNotMatch(html,/portone|장바구니/);}
   else{assert.doesNotMatch(html,/스토어는 준비중이에요!/);if(file.includes("products")||file.includes("store/"))assert.ok(calls.catalog>0&&calls.prices>0,"Reopening restores the existing catalog and price path");if(file.includes("checkout"))assert.match(html,/https:\/\/cdn.portone.io\/v2\/browser-sdk.js/);}
   if(page.generateMetadata){const before=calls.catalog;const meta=await page.generateMetadata({params:Promise.resolve({slug:"qa-core"})});if(enabled)assert.equal(meta.alternates.canonical,"https://www.mypassmate.com/products/qa-core/");else assert.equal(meta.robots.index,false);assert.equal(calls.catalog-before,enabled?1:0);}
+}
+const approved = ["iz","ja","jc","s2","dk","df","gk","pf","cev","gx"].map(id => "note-" + id);
+const notes = JSON.parse(read("lib/store-opening.json"));
+assert.deepEqual(notes.map(note => note.slug).sort(), [...approved].sort());
+assert.equal(notes.flatMap(note => note.pages).reduce((s,n) => s+n, 0), 1086);
+for (const note of notes) {
+  assert.equal(note.price, 5900);
+  assert.equal(note.pages.length, 3);
+  assert.deepEqual(Object.keys(note).sort(), ["name","notice","pages","price","slug","topics","units"]);
+}
+for (const file of pages) {
+  const calls = {catalog:0,prices:0};
+  const page = load(file,false,calls,true);
+  for (const slug of [...approved,"computer-literacy-2","computer-literacy-2-pass","note-da","not-a-note","constructor"]) {
+    const props = {params: Promise.resolve({slug})};
+    const html = renderToStaticMarkup(await page.default(props));
+    assert.doesNotMatch(html,/portone|구매하기|장바구니|href="\/(?:cart|checkout)|\.pdf|master_key|supabase/i);
+    if (file.includes("[slug]")) {
+      const note = notes.find(n => n.slug === slug);
+      const meta = await page.generateMetadata(props);
+      if (note) {
+        assert.equal(meta.alternates.canonical, "https://www.mypassmate.com/products/"+slug+"/");
+        assert.ok(html.includes(note.name) && html.includes(note.notice) && html.includes(note.topics));
+        assert.match(html,/아직 결제할 수 없습니다/);
+        assert.match(html,/5,900원/);
+        for (const count of note.pages) assert.ok(html.includes(">"+count+"쪽<"));
+      } else {
+        assert.equal(meta.robots.index,false);
+        assert.match(html,/스토어는 준비중이에요!/);
+      }
+    } else if (file.includes("/cart/") || file.includes("/checkout/")) {
+      assert.match(html,/스토어는 준비중이에요!/);
+    } else {
+      assert.equal(page.metadata.alternates.canonical,"https://www.mypassmate.com/store/");
+      assert.match(html,/판매 준비 중/);
+      assert.deepEqual([...html.matchAll(/href="\/products\/([^/]+)\/"/g)].map(m => m[1]).sort(), [...approved].sort());
+    }
+    assert.deepEqual(calls,{catalog:0,prices:0});
+  }
 }
 assert.match(read("components/site-header.tsx"),/STORE_ENABLED && <Link/);
 assert.match(read("components/auth-nav.tsx"),/STORE_ENABLED && service === "passmate"/);
