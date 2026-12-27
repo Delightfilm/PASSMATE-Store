@@ -68,11 +68,13 @@ const approved = [
   "g5","ccr","q6","caw","kt","d8","cex","nb","kw","cdr",
   "cgs","ea","e4","dv","ex","official-stage-lighting-1","j1","bf","caf","cca",
   "c9","cgq","j3","j6","kk","w6","w5","w4","jf","jn",
-  "rw","ccs","official-stage-lighting-2","official-stage-lighting-3","f1","f2","f3","hh","hi","mn"
+  "rw","ccs","official-stage-lighting-2","official-stage-lighting-3","f1","f2","f3","hh","hi","mn",
+  "cab","b7","ki","cgf","pe","pi","cds","hx","cgg",
+  "ht","cge","cci","pd","ph","b4","ceu","mu","hs"
 ].map(id => "note-" + id);
 const notes = JSON.parse(read("lib/store-opening.json"));
 assert.deepEqual(notes.map(note => note.slug).sort(), [...approved].sort());
-assert.equal(notes.flatMap(note => note.pages).reduce((s,n) => s+n, 0), 7472);
+assert.equal(notes.flatMap(note => note.pages).reduce((s,n) => s+n, 0), 8347);
 for (const note of notes) {
   assert.equal(note.price, 5900);
   assert.equal(note.pages.length, 3);
