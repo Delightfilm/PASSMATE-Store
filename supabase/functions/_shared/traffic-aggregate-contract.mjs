@@ -1,4 +1,4 @@
-export const TRAFFIC_SOURCES = ['naver','google','daum','bing','social','other','unknown'];
+export const TRAFFIC_SOURCES = ['naver','google','daum','bing','social','other','unknown','naver_blog','chatgpt','copilot','perplexity','gemini'];
 const fields=['pageViews','visitStarts','activeMs'];
 const exact=(o,keys)=>o!==null&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).length===keys.length&&keys.every(k=>Object.hasOwn(o,k));
 const validMetrics=m=>exact(m,fields)&&fields.every(k=>Number.isSafeInteger(m[k])&&m[k]>=0)&&m.visitStarts<=m.pageViews;
@@ -9,13 +9,13 @@ export function mergeMetrics(a,b){
 const zero=()=>({pageViews:0,visitStarts:0,activeMs:0});
 const sum=rows=>rows.reduce((m,r)=>mergeMetrics(m,r.metrics),zero());
 const same=(a,b)=>fields.every(k=>a[k]===b[k]);
-const pageKey=k=>typeof k==='string'&&(/^(home|cbt)$/.test(k)||/^[qe]:[\p{L}\p{N}-]{1,200}$/u.test(k));
+export const pageKey=k=>typeof k==='string'&&(/^(home|cbt|practical)$/.test(k)||/^[qegp]:[\p{L}\p{N}(),·-]{1,200}$/u.test(k));
 export function parseAggregatePacket(raw,byteLength){
  try{
   if(!Number.isSafeInteger(byteLength)||byteLength<=0||byteLength>8192||!exact(raw,['version','nonce','totals','sources','pages']))return null;
   if(raw.version!==1||typeof raw.nonce!=='string'||! /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(raw.nonce)||!validMetrics(raw.totals))return null;
   if(raw.totals.pageViews>20||raw.totals.activeMs>60000||fields.every(k=>raw.totals[k]===0))return null;
-  for(const [rows,limit,keyCheck] of [[raw.sources,7,k=>TRAFFIC_SOURCES.includes(k)],[raw.pages,20,pageKey]]){
+  for(const [rows,limit,keyCheck] of [[raw.sources,TRAFFIC_SOURCES.length,k=>TRAFFIC_SOURCES.includes(k)],[raw.pages,20,pageKey]]){
    if(!Array.isArray(rows)||!rows.length||rows.length>limit||new Set(rows.map(r=>r?.key)).size!==rows.length)return null;
    if(rows.some(r=>!exact(r,['key','metrics'])||!keyCheck(r.key)||!validMetrics(r.metrics)))return null;
    if(!same(sum(rows),raw.totals))return null;

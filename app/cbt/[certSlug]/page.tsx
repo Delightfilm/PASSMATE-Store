@@ -24,7 +24,9 @@ export async function generateMetadata({ params }: { params: Promise<{ certSlug:
   const guide = qualificationGuide(qualification.slug);
   const coverage = `${qualification.exams.toLocaleString("ko-KR")}회차 · ${qualification.questions.toLocaleString("ko-KR")}문항`;
   return publicMetadata(
-    `${name}${/기능사$/.test(name) ? " 필기" : ""} 기출문제·CBT 문제은행 | PASSMATE`,
+    qualification.slug === "유통관리사-3급"
+      ? `${name} 기출문제 ${qualification.exams.toLocaleString("ko-KR")}회차 | 무료 CBT 모의시험 · PASSMATE`
+      : `${name}${/기능사$/.test(name) ? " 필기" : ""} 기출문제·CBT 문제은행 | PASSMATE`,
     `${name} ${guide ? `${guide.years}년 ` : ""}기출문제 ${coverage}. 회차를 골라 무료로 풀고, CBT 모의시험과 오답노트로 복습하세요.`,
     qualificationHref(qualification.slug)
   );

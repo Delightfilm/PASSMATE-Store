@@ -45,3 +45,20 @@ test('splitting preserves each marginal sum and keeps every packet within limits
  for(const part of parts){assert.ok(parseAggregatePacket({version:1,nonce:packet().nonce,...part},Buffer.byteLength(JSON.stringify(part))));sum.totals=mergeMetrics(sum.totals,part.totals);for(const row of part.sources)sum.sources=mergeMetrics(sum.sources,row.metrics);for(const row of part.pages)sum.pages=mergeMetrics(sum.pages,row.metrics);}
  for(const m of Object.values(sum))assert.deepEqual(m,original.totals);
 });
+
+test("별도 AI·블로그 유입, 공개 실기 및 가이드만 익명 합계에 포함",async()=>{
+ const {aggregateRowLabel}=await import("../lib/admin-traffic-aggregate-view.mjs");
+ for(const [host,key] of Object.entries({"chatgpt.com":"chatgpt","www.perplexity.ai":"perplexity","gemini.google.com":"gemini","copilot.microsoft.com":"copilot","m.blog.naver.com":"naver_blog","chatgpt.com.fake.net":"other"})){
+  assert.equal(classifyTrafficSource("https://"+host+"/","https://www.mypassmate.com"),key);
+  const raw=packet();raw.sources[0].key=key;assert.ok(parseAggregatePacket(raw,700));
+  assert.notEqual(aggregateRowLabel(key),key);
+ }
+ const q=[...catalog,{slug:"미용사(네일)"},{slug:"컴퓨터활용능력-2급"}];
+ for(const [path,key] of [["/cbt/미용사(네일)/guide/","g:미용사(네일)"],["/cbt/컴퓨터활용능력 2급/practical/","p:컴퓨터활용능력-2급"],["/practical/","practical"]]){
+  assert.equal(trafficPageKey(path,q),key);
+  const raw=packet();raw.pages[0].key=key;
+  assert.ok(parseAggregatePacket(raw,700));assert.ok(verifyTrafficPageKeys(raw,q));
+  assert.notEqual(aggregateRowLabel(key),key);
+ }
+ for(const path of ["/cbt/미용사(네일)/guide/private/","/cbt/전기기능사/practical/wiring/","/cbt/전기기능사/guide/?x=1"])assert.equal(trafficPageKey(path,q),null);
+});

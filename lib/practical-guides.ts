@@ -195,9 +195,9 @@ function stageGuide(field: StageField, grade: 1 | 2 | 3): PracticalGuide {
 export const practicalGuides: PracticalGuide[] = [
   {
     slug: "지게차운전기능사",
-    title: "지게차운전기능사 실기 코스운전 정리",
+    title: "지게차운전기능사 실기 코스 9단계·실격 기준과 모의연습",
     shortTitle: "지게차운전기능사",
-    description: "지게차운전기능사 실기(작업형) 4분 코스운전의 작업 순서, 꼭 기억할 숫자, 실격 기준 18가지를 공식 공개문제 기준으로 정리했습니다.",
+    description: "지게차 실기 코스를 출발부터 주차까지 9단계로 확인하고 전진·후진·상하차를 구간별로 연습해 보세요. 실격 기준 18가지와 모의연습에서 자동 판정하는 항목을 구분해 안내합니다.",
     introduction: "지게차 실기는 정해진 코스를 4분 안에 돌며 화물을 싣고 내리는 작업형 시험입니다. 작업 순서를 먼저 머리에 넣고, 실격으로 이어지는 실수를 하나씩 지워가며 연습해 보세요.",
     examType: "작업형",
     taskName: "코스운전 및 작업",
@@ -825,9 +825,9 @@ function toolGuideBase(input: { slug: string; subject: string; time: string; pas
   const examType = input.examType ?? "작업형";
   return {
     slug: input.slug,
-    title: `${input.slug} 실기 ${examType} 정리`,
+    title: input.slug === "항공무선통신사" ? "항공무선통신사 실기 영문통화표 송신·수신 연습" : `${input.slug} 실기 ${examType} 정리`,
     shortTitle: input.slug,
-    description: `${input.slug} 실기(${examType}, ${input.time}) '${input.subject}'의 시험 방식과 합격 기준을 시행기관 안내 기준으로 정리하고, ${input.tool.title}을 제공합니다.`,
+    description: input.slug === "항공무선통신사" ? "영문통화표를 듣고 받아쓰거나 문자를 통화표로 바꿔 보세요. 항공무선통신사 무선통신술 시험 방식과 송신·수신 연습을 한곳에서 확인할 수 있습니다." : `${input.slug} 실기(${examType}, ${input.time}) '${input.subject}'의 시험 방식과 합격 기준을 시행기관 안내 기준으로 정리하고, ${input.tool.title}을 제공합니다.`,
     introduction: input.introduction,
     examType,
     taskName: input.subject,

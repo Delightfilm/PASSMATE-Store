@@ -48,7 +48,7 @@ function ForkliftPracticalTab({ guide }: { guide: PracticalGuide }) {
     ...SEGMENTS.filter((s) => s.id !== "full").map((s) => ({ id: `seg-${s.id}`, group: "구간 연습", label: s.title, title: `${s.title} 구간`, desc: "", start: { href: practicalSimulatorHref(guide.slug, { mode: "practice", segment: s.id }), label: "연습 시작" } })),
   ];
 
-  return <div className="ptab">
+  return <div className="ptab" id="course-practice">
     {course && <PracticeChooser options={options}
       aside={<RecentRuns items={runs.map((run) => ({ key: run.at, label: <>{run.mode === "exam" ? "실전" : "연습"} <b className={run.faults.length ? "is-bad" : "is-good"}>{run.faults.length ? `실격 ${run.faults.length}` : run.finished ? `완주 ${fmt(run.clock)}` : "중단"}</b></> }))} />} />}
 
@@ -56,11 +56,11 @@ function ForkliftPracticalTab({ guide }: { guide: PracticalGuide }) {
       <ExamFacts facts={guide.facts} />
     </InfoCard>
 
-    <InfoCard no={course ? "03" : "02"} title={`작업 순서 ${STEP_TITLES.length}단계`} desc="제한 4분">
+    <InfoCard id="course-order" no={course ? "03" : "02"} title={`작업 순서 ${STEP_TITLES.length}단계`} desc="제한 4분">
       <PlainList ordered items={STEP_TITLES} />
     </InfoCard>
 
-    <InfoCard no={course ? "04" : "03"} title={`실격 기준 ${rules.length}가지`} desc="회색 항목: 시뮬레이션 미판정">
+    <InfoCard id="course-rules" no={course ? "04" : "03"} title={`실격 기준 ${rules.length}가지`} desc="회색 항목: 시뮬레이션 미판정">
       <ul className="ptab-list">{rules.map((rule) => <li key={rule.id} className={manual.has(rule.id) ? "is-muted" : ""}>{rule.text}</li>)}</ul>
     </InfoCard>
 

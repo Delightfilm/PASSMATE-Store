@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { practicalByCert } from "@/lib/public-slugs.mjs";
 import { archiveYears } from "@/lib/cbt-archive-years";
 import { CATEGORY_ORDER, certCategory } from "@/lib/cbt-catalog-layout";
 import { publicQualifications, qualificationHref } from "@/lib/cbt-home-catalog";
@@ -10,11 +11,18 @@ type Qualification = (typeof publicQualifications)[number];
 
 export function QualificationIntro({ qualification }: { qualification: Qualification }) {
   const guide = qualificationGuide(qualification.slug);
+  const practice = practicalByCert.get(qualification.slug);
+  const lesson = findLearningGuide(qualification.slug);
+  const years = archiveYears(qualification);
+  const coverage = guide?.years ?? (years.length > 1 ? years[years.length-1][0] + "–" + years[0][0] : years[0]?.[0]);
   return <section className="cbt-public-intro container">
     <nav aria-label="페이지 경로"><Link href="/">PASSMATE</Link><span aria-hidden="true"> / </span><Link href="/cbt/">CBT 문제은행</Link></nav>
     <h1>{qualification.title}</h1>
-    <p className="cbt-public-coverage">{qualification.exams.toLocaleString("ko-KR")}회차 · {qualification.questions.toLocaleString("ko-KR")}문항{guide ? ` · ${guide.years}년 자료` : ""}</p>
-    {(findLearningGuide(qualification.slug) || findPracticalGuide(qualification.slug)) && <nav className="cbt-public-links" aria-label={`${qualification.title} 학습 안내`}>{findLearningGuide(qualification.slug) && <Link href={learningGuideHref(qualification.slug)} prefetch={false}>공부 방법과 개념 풀이 예시</Link>}{findPracticalGuide(qualification.slug) && <Link href={practicalGuideHref(qualification.slug)} prefetch={false}>실기 시험 안내</Link>}</nav>}
+    <p className="cbt-public-coverage">{qualification.exams.toLocaleString("ko-KR")}회차 · {qualification.questions.toLocaleString("ko-KR")}문항{coverage ? ` · ${coverage}년 자료` : ""}</p>
+    {(lesson || practice) && <nav className="cbt-public-links" aria-label={`${qualification.title} 학습 안내`}>
+      {lesson && <Link href={learningGuideHref(qualification.slug)} prefetch={false}>{qualification.slug === "지게차운전기능사" ? "필기 공부법과 유압 계산 예시" : "공부 방법과 개념 풀이 예시"}</Link>}
+      {practice && <Link href={practicalGuideHref(practice)} prefetch={false}>{qualification.slug === "지게차운전기능사" ? "지게차 실기 코스 순서와 모의연습" : "실기 시험 안내"}</Link>}
+    </nav>}
   </section>;
 }
 
@@ -94,9 +102,23 @@ export function relatedQualifications(qualification: Qualification, limit = 8) {
  */
 function QualificationBasicGuide({ qualification }: { qualification: Qualification }) {
   const related = relatedQualifications(qualification);
+  const years = archiveYears(qualification);
+  const recent = years[0];
+  const lesson = findLearningGuide(qualification.slug);
+  const href = qualificationHref(qualification.slug);
   const exams = qualification.exams.toLocaleString("ko-KR");
   const questions = qualification.questions.toLocaleString("ko-KR");
   return <section className="cbt-public-guide container" aria-label={`${qualification.title} 문제은행 안내`}>
+    <div className="archive-start">
+      <h2>{qualification.title} 기출로 공부하는 순서</h2>
+      {recent && <p>수록 자료 중 가장 최근 연도는 {recent[0]}년입니다. 이 해의 {recent[1]}회차 중 한 회차를 풀어 보세요.{years[1] && <> 이후 {years[1][0]}년 자료({years[1][1]}회차)에서 같은 개념을 다시 확인할 수 있습니다.</>}</p>}
+      {lesson ? <p>{lesson.introduction}</p> : <p>전체 {exams}회차에서 틀린 문제에 표시해 두고, 해설을 보기 전에 고른 답의 근거를 한 줄로 적어 보세요. 오래된 법령과 기준은 응시하는 회차의 공고와 대조하세요.</p>}
+      <nav className="cbt-public-links" aria-label={`${qualification.title} 복습 도구`}>
+        <a href={href+"#mock"}>모의시험 구성하기</a>
+        {lesson && <Link href={learningGuideHref(qualification.slug)+"#worked-examples"} prefetch={false}>{lesson.examples[0].concept} 풀이 보기</Link>}
+        {related.slice(0,2).map(item => <Link key={item.slug} href={qualificationHref(item.slug)} prefetch={false}>{item.title} 기출문제</Link>)}
+      </nav>
+    </div>
     <details className="cbt-study-details">
       <summary>학습 안내 및 자료 범위<DisclosureArrow /></summary>
       <div className="cbt-study-content">

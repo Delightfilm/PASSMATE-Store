@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { publicMetadata } from "@/lib/seo";
 import { HomeProducts } from "@/components/home-products";
 import { getProducts } from "@/lib/products";
 import { getServerProductPrices } from "@/lib/server-product-prices";
@@ -8,7 +9,7 @@ import { STORE_ENABLED } from "@/lib/store-availability";
 import { StoreUnavailable } from "@/components/store-unavailable";
 
 export const metadata: Metadata = STORE_ENABLED
-  ? { title: "자격증 핵심노트 스토어 | PASSMATE", description: "자격증 핵심노트와 시험대비 완성패키지의 구성과 가격을 확인하세요." }
+  ? publicMetadata("자격증 핵심노트 스토어 | PASSMATE", "자격증 핵심노트와 시험대비 완성패키지의 구성과 가격을 확인하세요.", "/store/")
   : { title: "스토어 준비중 | PASSMATE", description: "패스메이트 스토어는 준비 중입니다. 문제은행에서 기출문제 풀이와 복습을 이용해 보세요.", robots: { index: false, follow: true } };
 export const dynamic = "force-dynamic";
 

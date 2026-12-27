@@ -18,8 +18,8 @@ export function CardHead({ no, title, desc }: { no: string; title: string; desc?
 }
 
 /** 번호 카드 하나 */
-export function InfoCard({ no, title, desc, children }: { no: string; title: string; desc?: string; children: ReactNode }) {
-  return <section className="question-library-card ptab-block"><CardHead no={no} title={title} desc={desc} />{children}</section>;
+export function InfoCard({ id, no, title, desc, children }: { id?: string; no: string; title: string; desc?: string; children: ReactNode }) {
+  return <section id={id} className="question-library-card ptab-block"><CardHead no={no} title={title} desc={desc} />{children}</section>;
 }
 
 /** 시험 기본 정보 (과목·방식·시간·합격 기준) */

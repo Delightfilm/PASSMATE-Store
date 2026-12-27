@@ -3,7 +3,7 @@ export type LearningExample = {
   steps: string[]; answer: string; mistake: string; sourceIds: string[];
   result: { value: number; unit: string };
 };
-type LearningGuide = {
+export type LearningGuide = {
   slug: string; title: string; description: string; introduction: string;
   checkedAt?: string; exampleScope?: string; referenceScope?: string;
   approach: string[]; checkpoints: string[];
@@ -14,7 +14,10 @@ export const learningGuideCheckedAt = "2026-11-13";
 export function learningGuideHref(slug: string) { return `/cbt/${encodeURIComponent(slug)}/guide/`; }
 const physics = "https://openstax.org/books/university-physics-volume-";
 
+import { additionalLearningGuides } from "./learning-guide-exercises";
+
 export const learningGuides: LearningGuide[] = [
+  ...additionalLearningGuides,
   {
     slug: "조주기능사",
     checkedAt: "2026-12-01",
@@ -74,7 +77,7 @@ export const learningGuides: LearningGuide[] = [
   },
   {
     slug: "지게차운전기능사",
-    title: "지게차운전기능사 필기 공부 방법과 기초 계산 예시",
+    title: "지게차운전기능사 필기 공부법과 기출 복습 순서·유압 계산 예시",
     description: "지게차운전기능사 필기 기출의 복습 순서와 유압·모멘트·일률의 자체 제작 기초 계산 예시를 확인하세요. 과거 기출과 현행 기준을 구분해 학습합니다.",
     introduction: "지게차 필기는 장치의 이름을 외우는 데서 그치지 않고 힘이 전달되는 원리, 부품의 역할, 작업 조건을 연결해 복습해 보세요. 이 페이지의 세 계산은 유압과 기초 역학을 이해하기 위한 이상적인 모형입니다.",
     approach: [

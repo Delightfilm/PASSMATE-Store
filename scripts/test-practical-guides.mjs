@@ -50,7 +50,7 @@ assert.ok(guidePage.includes('<PracticalTab guide={guide} />'),'종목별 실기
 assert.doesNotMatch(guidePage,/"use client"/,'검색엔진이 읽도록 서버에서 그린다');
 const hide=/^\/cbt\/[^/]+\/(exam\/|practical\/[^/]+\/)/;
 assert.ok(!hide.test('/cbt/a/practical/')&&hide.test('/cbt/a/practical/written/')&&hide.test('/cbt/a/exam/x/'),'머리말 숨김 규칙');
-assert.match(read('components/cbt-public-content.tsx'),/practicalGuideHref\(qualification\.slug\)/,'CBT 종목 페이지에서 실기 안내로 연결');
+assert.match(read('components/cbt-public-content.tsx'),/practicalGuideHref\(practice\)/,'CBT 종목 페이지에서 실기 안내로 연결');
 assert.match(practicalGuideCheckedAt,/^\d{4}-\d{2}-\d{2}$/);
 assert.equal(new Set(Array.from(practicalGuides,g=>g.slug)).size,practicalGuides.length);
 for(const guide of practicalGuides){

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { findLearningGuide, learningGuideHref } from "@/lib/public-learning-guides";
 import { notFound, permanentRedirect } from "next/navigation";
 import { publicQualifications, qualificationHref } from "@/lib/cbt-home-catalog";
 import { findPracticalGuide, practicalGuideHref } from "@/lib/practical-guides";
@@ -28,7 +29,7 @@ export default async function PracticalSubjectPage({ params }: Props) {
   const guide = findPracticalGuide(raw);
   if (!guide) notFound();
   if (decoded !== guide.slug) permanentRedirect(practicalGuideHref(guide.slug));
-  const qualification = publicQualifications.find((item) => item.slug === guide.slug);
+  const qualification = publicQualifications.find((item) => item.slug === guide.slug.replace(/ /g,"-"));
   const crumbs = [
     { name: "실기", item: `${SITE_URL}/practical/` },
     { name: guide.slug, item: `${SITE_URL}${practicalGuideHref(guide.slug)}` },
@@ -48,9 +49,14 @@ export default async function PracticalSubjectPage({ params }: Props) {
       <h1>{guide.title.replace("실기 실기", "실기")}</h1>
       <nav className="practical-subject__links" aria-label="관련 화면">
         {qualification && <Link href={qualificationHref(qualification.slug)} prefetch={false}>필기 문제은행</Link>}
+        {qualification && findLearningGuide(qualification.slug) && <Link href={learningGuideHref(qualification.slug)} prefetch={false}>필기 공부법과 풀이</Link>}
         <Link href="/practical/" prefetch={false}>다른 실기 종목</Link>
       </nav>
     </header>
+    {guide.simulator === "forklift-course" && <div className="course-summary">
+      <p>지게차 실기 코스는 출발과 상차에서 시작해 전진, 하차, 재상차, 후진을 거쳐 주차로 끝납니다. 전체 순서를 확인한 뒤 헷갈리는 구간을 골라 연습해 보세요.</p>
+      <nav className="cbt-public-links" aria-label="지게차 코스 바로가기"><a href="#course-order">코스 순서 보기</a><a href="#course-rules">실격 기준 확인</a><a href="#course-practice">구간 연습 고르기</a></nav>
+    </div>}
     <PracticalTab guide={guide} />
   </article>;
 }
