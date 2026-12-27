@@ -11,6 +11,11 @@ const root = new URL("../", import.meta.url);
 const read = file => fs.readFileSync(new URL(file, root), "utf8");
 assert.match(read("lib/store-availability.ts"), /export const STORE_ENABLED = (?:true|false);/);
 const opening = loadAnalyticsTs("components/store-opening.tsx", {}, {"./store-opening.css": {}});
+const {noteMatches} = loadAnalyticsTs("components/note-filter.tsx");
+assert.ok(noteMatches("DIAT 정보통신AI상식","diat 정보통신 ai"));
+assert.ok(noteMatches("미용사(일반)","미용사 일반"));
+assert.ok(noteMatches("RFID-GL","rfid gl"));
+assert.equal(noteMatches("전산회계 1급","전산회계2급"),false);
 function load(file, enabled, calls, showOpening = false) {
   const exports = {}, product = { slug:"qa-core", code:"PM-C2", title:"QA", year:2027, description:"QA" };
   const component = ({children}) => React.createElement("div", null, children);
@@ -55,10 +60,19 @@ for(const enabled of[false,true])for(const file of pages){
   else{assert.doesNotMatch(html,/스토어는 준비중이에요!/);if(file.includes("products")||file.includes("store/"))assert.ok(calls.catalog>0&&calls.prices>0,"Reopening restores the existing catalog and price path");if(file.includes("checkout"))assert.match(html,/https:\/\/cdn.portone.io\/v2\/browser-sdk.js/);}
   if(page.generateMetadata){const before=calls.catalog;const meta=await page.generateMetadata({params:Promise.resolve({slug:"qa-core"})});if(enabled)assert.equal(meta.alternates.canonical,"https://www.mypassmate.com/products/qa-core/");else assert.equal(meta.robots.index,false);assert.equal(calls.catalog-before,enabled?1:0);}
 }
-const approved = ["iz","ja","jc","s2","dk","df","gk","pf","cev","gx"].map(id => "note-" + id);
+const approved = [
+  "iz","ja","jc","s2","dk","df","gk","pf","cev","gx",
+  "h1","ga","mc","k1","j5","he","r2","fb","cew","dp",
+  "c8","c7","d2","h2","g9","jv","cco","cgv","jd","je",
+  "cgr","c4","vv","e6","du","cau","fa","k4","jm","cag",
+  "g5","ccr","q6","caw","kt","d8","cex","nb","kw","cdr",
+  "cgs","ea","e4","dv","ex","official-stage-lighting-1","j1","bf","caf","cca",
+  "c9","cgq","j3","j6","kk","w6","w5","w4","jf","jn",
+  "rw","ccs","official-stage-lighting-2","official-stage-lighting-3","f1","f2","f3","hh","hi","mn"
+].map(id => "note-" + id);
 const notes = JSON.parse(read("lib/store-opening.json"));
 assert.deepEqual(notes.map(note => note.slug).sort(), [...approved].sort());
-assert.equal(notes.flatMap(note => note.pages).reduce((s,n) => s+n, 0), 1086);
+assert.equal(notes.flatMap(note => note.pages).reduce((s,n) => s+n, 0), 7472);
 for (const note of notes) {
   assert.equal(note.price, 5900);
   assert.equal(note.pages.length, 3);
@@ -67,7 +81,8 @@ for (const note of notes) {
 for (const file of pages) {
   const calls = {catalog:0,prices:0};
   const page = load(file,false,calls,true);
-  for (const slug of [...approved,"computer-literacy-2","computer-literacy-2-pass","note-da","not-a-note","constructor"]) {
+  const testSlugs = file.includes("[slug]") ? [...approved,"computer-literacy-2","computer-literacy-2-pass","note-da","not-a-note","constructor"] : [approved[0]];
+  for (const slug of testSlugs) {
     const props = {params: Promise.resolve({slug})};
     const html = renderToStaticMarkup(await page.default(props));
     assert.doesNotMatch(html,/portone|구매하기|장바구니|href="\/(?:cart|checkout)|\.pdf|master_key|supabase/i);
