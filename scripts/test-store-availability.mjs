@@ -75,9 +75,16 @@ const approved = [
   "hm","ccf","hr","pg","ez","hj","fd","cap","eh"
 ].map(id => "note-" + id);
 const notes = JSON.parse(read("lib/store-opening.json"));
+const samples = JSON.parse(read("data/opening-samples.json"));
+assert.deepEqual(Object.keys(samples).sort(), [...approved].sort());
 assert.deepEqual(notes.map(note => note.slug).sort(), [...approved].sort());
 assert.equal(notes.flatMap(note => note.pages).reduce((s,n) => s+n, 0), 9418);
 for (const note of notes) {
+  const sample = samples[note.slug];
+  assert.match(sample.version, /^[0-9]{4}-v[0-9.]+-p5-[a-f0-9]{12}$/);
+  assert.equal(sample.pages.length, 5);
+  assert.equal(new Set(sample.pages.slice(0,3)).size, 3);
+  sample.pages.forEach((n,i) => assert.ok(Number.isInteger(n) && n >= 3 && n <= note.pages[Math.max(0,i-2)]));
   assert.equal(note.price, 5900);
   assert.equal(note.pages.length, 3);
   assert.deepEqual(Object.keys(note).sort(), ["name","notice","pages","price","slug","topics","units"]);
@@ -97,17 +104,26 @@ for (const file of pages) {
         assert.equal(meta.alternates.canonical, "https://www.mypassmate.com/products/"+slug+"/");
         assert.ok(html.includes(note.name) && html.includes(note.notice) && html.includes(note.topics));
         assert.match(html,/아직 결제할 수 없습니다/);
+        assert.match(html,/본문 미리보기/);
+        assert.match(html,/크게 보기/);
+        assert.equal((html.match(/aria-pressed=/g) || []).length, 5);
+        const base = "/store-previews/PM-" + slug.slice(5).toUpperCase() + "/" + samples[slug].version + "/";
+        const images = [...html.matchAll(/<img\b[^>]*\bsrc="([^"]+)"/g)].map(m=>m[1]);
+        assert.equal(new Set(images).size,5);
+        for(let i=1; i<=5; i++) assert.ok(images.some(url=>url.endsWith(base+"0"+i+".webp")));
         assert.match(html,/5,900원/);
         for (const count of note.pages) assert.ok(html.includes(">"+count+"쪽<"));
       } else {
         assert.equal(meta.robots.index,false);
         assert.match(html,/스토어는 준비중이에요!/);
+        assert.doesNotMatch(html,/store-previews|note-sampler/);
       }
     } else if (file.includes("/cart/") || file.includes("/checkout/")) {
       assert.match(html,/스토어는 준비중이에요!/);
     } else {
       assert.equal(page.metadata.alternates.canonical,"https://www.mypassmate.com/store/");
       assert.match(html,/판매 준비 중/);
+      assert.doesNotMatch(html,/store-previews|note-sampler/);
       assert.deepEqual([...html.matchAll(/href="\/products\/([^/]+)\/"/g)].map(m => m[1]).sort(), [...approved].sort());
     }
     assert.deepEqual(calls,{catalog:0,prices:0});
