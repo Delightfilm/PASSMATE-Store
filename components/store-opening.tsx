@@ -43,7 +43,7 @@ function Cover({ note }: { note: Note }) {
   const units = titleWidth(title);
   return <div className="opening-cover" data-note={note.slug} data-wide={units > 10} data-tone={note.slug.charCodeAt(note.slug.length - 1) % 4} aria-hidden="true">
     <span>PASSMATE</span>
-    {subject && <small>{subject[1]}</small>}
+    {subject && <span className="opening-qualifier">{subject[1]}</span>}
     <strong style={{ fontSize: Math.min(12.5, 90 / units).toFixed(2) + "cqw" }}>{title}</strong>
     <b>핵심노트</b>
     <svg viewBox="0 0 140 76" fill="none" stroke="currentColor" strokeWidth="1.1">
