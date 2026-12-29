@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 export const SITE_URL = "https://www.mypassmate.com";
 export const SITE_NAME = "패스메이트 PASSMATE";
 export const HOME_TITLE = "무료 CBT 문제은행 | 자격증 필기 기출문제 풀기 · 패스메이트 PASSMATE";
-export const HOME_DESCRIPTION = "패스메이트에서 자격증과 공무원 시험 기출문제를 무료로 풀어보세요. 회차별로 바로 채점하거나 모의시험을 보고, 틀린 문제만 모아 다시 풀 수 있습니다.";
+export const HOME_DESCRIPTION = "패스메이트에서 자격증과 공무원 시험 기출문제를 무료로 풀어보세요. 오늘의 문제와 회차별 모의시험을 풀고 오답을 복습하세요. 7일 학습표를 기기에 저장해 공부를 이어갈 수 있습니다.";
 
 export function publicMetadata(title: string, description: string, path: string): Metadata {
   const url = `${SITE_URL}${path}`;

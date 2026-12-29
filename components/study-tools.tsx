@@ -1,5 +1,6 @@
 "use client";
 
+import { calendarEvent, changePlan, planKey, readPlans } from "@/lib/return-study";
 import { useEffect, useState } from "react";
 import { calculate, daysUntil, examNotice, koreanDay, notice, subjects, toolFor, tools, welfare, welfareResult } from "@/lib/study-tools";
 
@@ -80,6 +81,16 @@ export function StudyTools({slug}:{slug:string}) {
   const social=slug===welfare, tool=toolFor(slug);
   const day=useStudyDay();
   const reminder=social&&day?examNotice(day):"";
+  useEffect(()=>{
+    const sync=()=>{
+      if(window.location.hash!=="#study-tools") return;
+      const panel=document.querySelector<HTMLDetailsElement>("#study-tools details");
+      if(panel){panel.open=true;panel.scrollIntoView({block:"start"});}
+    };
+    sync();
+    window.addEventListener("hashchange",sync);
+    return ()=>window.removeEventListener("hashchange",sync);
+  },[slug]);
   if(!social && !tool && slug!=="조주기능사") return null;
   return <div className="bk-tools" id="study-tools">
     {social&&<><div className="bk-timing">{reminder && <b>{reminder}</b>}
@@ -92,36 +103,65 @@ export function StudyTools({slug}:{slug:string}) {
   </div>;
 }
 
-function saveReminder(day:string,title:string) {
+function saveReminder(day:string,title:string,slug:string) {
   const d=day.replaceAll("-","");
-  const tag=Array.from(title).map(c=>c.codePointAt(0)?.toString(36)).join("");
-  const text=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//PASSMATE//Study//KO","BEGIN:VEVENT",
-    "UID:review-"+d+"-"+tag+"@mypassmate.com","DTSTAMP:"+new Date().toISOString().replace(/[-:]/g,"").slice(0,15)+"Z",
-    "DTSTART:"+d+"T100000Z","DTEND:"+d+"T101500Z","SUMMARY:"+title.replace(/[\r\n;,\\]/g," ")+" 오답 복습",
-    "URL:https://www.mypassmate.com/cbt/wrong-notes/","BEGIN:VALARM","TRIGGER:-PT10M","ACTION:DISPLAY","DESCRIPTION:PASSMATE","END:VALARM","END:VEVENT","END:VCALENDAR",""].join("\r\n");
+  const text=calendarEvent(day,title,slug,new Date());
   const file=URL.createObjectURL(new Blob([text],{type:"text/calendar;charset=utf-8"}));
   const a=document.createElement("a");a.href=file;a.download="passmate-"+d+".ics";a.click();
   setTimeout(()=>URL.revokeObjectURL(file),3000);
 }
 
-export function StudyPlan({title,day,social}:{title:string;day:string;social:boolean}) {
+export function StudyPlan({title,day,social,slug}:{title:string;day:string;social:boolean;slug:string}) {
   const [chosen,setDate]=useState("");
   const [count,setCount]=useState("70");
+  const [checks, setChecks]=useState<boolean[]>(()=>Array(7).fill(false));
+  const [saved, setSaved]=useState(false);
+  const [message, setMessage]=useState("");
+  useEffect(()=>{
+    function load() {
+      try {
+        const plan=readPlans(localStorage.getItem(planKey)).find(p=>p.slug===slug);
+        setSaved(!!plan);
+        if (plan) { setDate(plan.target); setCount(plan.count); setChecks(plan.checked); }
+      } catch { setMessage("저장할 수 없는 환경입니다. 인쇄 기능을 이용해 주세요."); }
+    }
+    load();
+    function sync(e:StorageEvent) { if(e.key===planKey || e.key===null) load(); }
+    window.addEventListener("storage",sync);
+    return ()=>window.removeEventListener("storage",sync);
+  },[slug]);
   const end=chosen||(social && day && day<="2027-01-16"?"2027-01-16":"");
   const days=day&&end?daysUntil(day,end):NaN;
   const next=day?new Date(Date.parse(day)+86400000).toISOString().slice(0,10):"";
-  return <details className="bk-plan">
+  function write(remove=false, checked=checks, amount=count, target=end) {
+    if (!remove && !/^[1-9]\d{0,5}$/.test(amount)) {
+      setMessage("남은 문제 수를 1 이상으로 입력한 뒤 저장하세요.");
+      return;
+    }
+    try {
+      const nextPlans=changePlan(readPlans(localStorage.getItem(planKey)),slug,
+        remove ? undefined : {slug,target,count:amount,checked,updated:Date.now()});
+      if (nextPlans.length) localStorage.setItem(planKey,JSON.stringify(nextPlans));
+      else localStorage.removeItem(planKey);
+      setSaved(!remove);
+      if(remove) {setChecks(Array(7).fill(false));setDate("");setCount("70");}
+      setMessage(remove ? "이 기기에서 이 종목의 학습표를 삭제했습니다." : "이 브라우저에 저장했습니다. 홈에서 이어서 공부할 수 있어요.");
+    } catch {setMessage("저장에 실패했습니다. 학습표를 인쇄해 주세요.");}
+  }
+  return <details className="bk-plan" id="weekly-plan">
     <summary>공부량 계산 · 복습 일정 · 학습표 인쇄</summary>
     <div className="bk-inside">
       <div className="bk-fields">
-        <label>목표 시험일<input type="date" min={day} value={end} onChange={e=>setDate(e.target.value)}/></label>
-        <label>남은 문제 수<input maxLength={6} inputMode="numeric" value={count} onChange={e=>setCount(e.target.value)}/></label>
+        <label>목표 시험일<input type="date" min={day} value={end} onChange={e=>{setDate(e.target.value);setMessage("");}} onBlur={()=>{if(saved) write();}}/></label>
+        <label>남은 문제 수<input maxLength={6} inputMode="numeric" value={count} onChange={e=>{setCount(e.target.value);setMessage("");}} onBlur={()=>{if(saved) write();}}/></label>
       </div>
       <div className="bk-answer" role="status">{days>0 && /^[1-9]\d{0,5}$/.test(count)?'D-'+days+' · 오늘부터 전날까지 하루 '+Math.ceil(Number(count)/days)+'문제씩 풀어 보세요.':days===0?'시험 당일입니다. 오답을 가볍게 점검하세요.':'미래 날짜와 남은 문제 수를 입력하세요.'}</div>
       <h3>{title} · 7일 학습표</h3>
-      <ol>{(social?["기초 1교시","실천 2교시","정책과 제도 3교시","과락 위험 과목","자주 틀린 보기","교시별 시간 연습","법령과 오답 최종 확인"]:["첫 기출 풀기","취약 단원 정리","두 번째 기출","틀린 보기 확인","취약 단원 재도전","모의시험","오답 최종 확인"]).map((line,i)=><li key={line}><label><input type="checkbox"/> {i+1}일 · {line}</label></li>)}</ol>
-      <p>체크는 이 화면에서만 유지됩니다. 캘린더 파일을 열어 추가하면 내일 오후 7시(한국 기준) 복습 일정을 저장할 수 있습니다.</p>
-      <div className="bk-actions"><button type="button" disabled={!next} onClick={()=>saveReminder(next,title)}>내일 복습 일정 받기</button>
+      <ol>{(social?["기초 1교시","실천 2교시","정책과 제도 3교시","과락 위험 과목","자주 틀린 보기","교시별 시간 연습","법령과 오답 최종 확인"]:["첫 기출 풀기","취약 단원 정리","두 번째 기출","틀린 보기 확인","취약 단원 재도전","모의시험","오답 최종 확인"]).map((line,i)=><li key={line}><label><input type="checkbox" checked={checks[i]} onChange={()=>{const updated=checks.map((b,n)=>n===i?!b:b);setChecks(updated);if(saved) write(false,updated);}}/> {i+1}일 · {line}</label></li>)}</ol>
+      <p>{saved?"체크와 입력 내용은 이 브라우저에 자동 저장됩니다.":"학습표를 저장하면 이 브라우저에서만 체크한 내용과 목표를 이어서 볼 수 있습니다."} 복습 일정은 캘린더에 추가한 뒤 내일 오후 7시(한국 시간)에 열어 보세요.</p>
+      <p role="status">{message}</p>
+      <div className="bk-actions">{saved?<button type="button" onClick={()=>write(true)}>저장한 학습표 삭제</button>:<button type="button" className="bk-solve" onClick={()=>write()}>이 기기에 학습표 저장</button>}
+        <button type="button" disabled={!next} onClick={()=>saveReminder(next,title,slug)}>내일 복습 일정 받기</button>
       <button type="button" onClick={()=>window.print()}>인쇄 / PDF 저장</button></div>
     </div>
   </details>;

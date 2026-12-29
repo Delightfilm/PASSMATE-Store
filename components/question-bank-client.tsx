@@ -21,6 +21,7 @@ import { QuestionMemo, QuestionResponseStats } from "@/components/cbt-question-r
 import { recordQuestionResponses } from "@/lib/cbt-question-stats";
 import { recordInstantReview, saveQuestionMemo } from "@/lib/cbt-review-state";
 import { DailyPractice, ResultCard } from "@/components/study-daily";
+import { ReturnStudy, Reminder } from "@/components/return-study";
 import { StudyLinks } from "@/components/study-links";
 import { QuestionBankLoading } from "@/components/question-bank-loading";
 import { drawMockExam, planMockExam, shuffleFair } from "@/lib/mock-exam";
@@ -248,7 +249,7 @@ function CbtHome({ dataset, store }: { dataset: Dataset; store: LocalStore }) {
           {finder}
         </div>}
     {popular.length > 0 && !word && <SubjectShortcuts items={popular} />}
-    {!word && !builder && <StudyLinks/>}
+    {!word && !builder && <><ReturnStudy /><StudyLinks/></>}
     <div ref={listTop} className="cbt-dir-anchor" id="browse" />
     {multi && <div className="study-section-heading"><h2>종목 둘러보기</h2></div>}
     {multi && <div ref={chipBar} className="study-filters" role="group" aria-label="종목 분류">{["전체", ...categories].map((name) => <button className={category === name ? "is-active" : ""} aria-pressed={category === name} onClick={() => chooseCategory(name, (listTop.current?.getBoundingClientRect().top ?? 0) < 0)} key={name}>{name}<small>{(name === "전체" ? matching.length : matching.filter((cert) => cert.category === name).length).toLocaleString()}</small></button>)}</div>}
@@ -686,6 +687,7 @@ function ResultScreen({ guest, displayName, dataset, cert, attempt, questions, r
       <button type="button" className="bk-btn-line" disabled={!retryIds.length} onClick={() => onRetry(retryIds)}><CbtIcon name="redo" size={18} />{retryLabel}만 다시 풀기</button>
     </div>
     <div className="bk-rmore"><Link href="/cbt/wrong-notes/">오답노트 보기</Link><GuideReviewLink slug={certSlug(cert)} name={cert.name} />{wrongIds.length > 0 && unanswered > 0 && <button type="button" onClick={() => onRetry(skippedIds)}>안 푼 문제만 풀기</button>}<button type="button" onClick={() => onRetry(attempt.questionIds)}>전체 다시 풀기</button><Link href={`/cbt/${encodeURIComponent(certSlug(cert))}/`}>종목으로 돌아가기</Link><label className="cbt-reshuffle"><CustomCheckbox checked={reshuffle} onChange={() => setReshuffle(!reshuffle)} />다시 풀 때 순서 섞기</label></div>
+    <Reminder slug={certSlug(cert)} title={cert.name} />
     {subjectStats.length > 1 && <section className="bk-subj-sec" aria-labelledby="bk-subj-title">
       <h2 id="bk-subj-title">과목별 점수</h2><p>{ruleText}</p>
       <table className={`bk-subj${bySubject ? " has-verdict" : ""}`}>

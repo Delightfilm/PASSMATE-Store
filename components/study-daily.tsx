@@ -20,6 +20,14 @@ export function DailyPractice({slug,title,questions,store,launch}:Props) {
   useEffect(()=>{
     const sync=()=>{
       const hash=window.location.hash;
+      if (["#weekly-plan","#today-practice","#review-wrong"].includes(hash)) {
+        const plan=document.querySelector<HTMLDetailsElement>("#weekly-plan");
+        if(plan && hash==="#weekly-plan") plan.open=true;
+        const control=document.querySelector<HTMLElement>(hash==="#weekly-plan" ? "#weekly-plan summary"
+          : hash==="#review-wrong" ? ".bk-daily .bk-wrong, .bk-daily .bk-no-wrong" : ".bk-daily .bk-solve");
+        control?.scrollIntoView({block:"center"});
+        control?.focus({preventScroll:true});
+      }
       const review=social && /^#review-[123]$/.test(hash);
       if(review){
         setLink("");choose(Number(hash.slice(-1)));setMessage("");setFallback("");
@@ -33,7 +41,7 @@ export function DailyPractice({slug,title,questions,store,launch}:Props) {
     };
     sync();window.addEventListener("hashchange",sync);
     return ()=>window.removeEventListener("hashchange",sync);
-  },[social,day]);
+  },[social,day,!!questions.length]);
   const selectedDay=link?link.slice(7,17):day;
   const pick=useMemo(()=>dailySet(questions,slug,selectedDay,period),[questions,slug,selectedDay,period]);
   const wrong=useMemo(()=>questions.filter(q=>{
@@ -61,7 +69,7 @@ export function DailyPractice({slug,title,questions,store,launch}:Props) {
       }
     }catch(e){if((e as Error).name!=="AbortError")setFallback(shareUrl);}
   }
-  return <section className="bk-daily" aria-label="매일 기출 연습">
+  return <section id="today-practice" className="bk-daily" aria-label="매일 기출 연습">
     {invalid?<div role="alert">문항 구성이 바뀌었거나 올바르지 않은 공유 링크입니다. <button type="button" onClick={()=>change(0)}>오늘 문제 보기</button></div>:pick&&<>
       <div className="bk-actions">
         {social&&<select aria-label="연습 교시" value={period} onChange={e=>change(Number(e.target.value))}>
@@ -71,13 +79,14 @@ export function DailyPractice({slug,title,questions,store,launch}:Props) {
         <button type="button" onClick={()=>share(false)}>문제 링크 복사</button>
         {typeof navigator.share==="function"&&<button type="button" onClick={()=>share(true)}>공유하기</button>}
         {link&&<button type="button" onClick={()=>change(0)}>오늘 문제로</button>}
-        {!!wrong.length&&<button type="button" onClick={()=>launch(wrong,"오답 복습")}>오답 {wrong.length}개 다시 풀기</button>}
+        {!!wrong.length&&<button id="review-wrong" className="bk-wrong" type="button" onClick={()=>launch(wrong,"오답 복습")}>오답 {wrong.length}개 다시 풀기</button>}
       </div>
+      {!wrong.length&&<p className="bk-no-wrong" id="review-wrong" tabIndex={-1}>이 종목에 복습할 오답이 없습니다. 오늘의 문제로 연습해 보세요.</p>}
       {fallback&&<label>아래 링크를 복사하세요<input aria-label="같은 문제 링크" value={fallback} readOnly onFocus={e=>e.target.select()}/></label>}
       {message&&<p role="status">{message}</p>}
     </>}
     <div className="bk-days"><span>최근 7일 중 {done}일 풀이 완료</span><span aria-hidden="true">{week.map(d=><i key={d} data-active={days.has(d)}/>)}</span></div>
-    <StudyPlan title={title} day={day} social={social}/>
+    <StudyPlan slug={slug} title={title} day={day} social={social}/>
   </section>;
 }
 export function ResultCard({title,score,total}:{title:string;score:number;total:number}) {
