@@ -100,7 +100,7 @@ body .clean-foot .footer-copyright{font-size:13px;color:#5b6c82;margin-top:10px}
 .clean-body .subject-shortcuts{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:0;padding:0}
 .clean-body .subject-shortcuts a{display:flex;flex-direction:column;align-items:center;gap:13px;padding:9px 0 13px;text-align:center;border-radius:17px;min-width:0;background:transparent;color:var(--cl-ink);height:auto;border:none;box-shadow:none}
 .clean-body .subject-shortcuts a:hover{background:var(--cl-bg)}
-.clean-body .subject-shortcuts img{width:68px;height:68px;filter:saturate(1.23) drop-shadow(0 5px 4px #1830480b)}
+.clean-body .subject-shortcuts img{width:68px;height:68px}
 .clean-body .subject-shortcuts b{font-weight:625;font-size:16px;letter-spacing:-.025em}
 .clean-resume{margin:0 0 33px}
 .resume-line{gap:22px;border:1px solid var(--cl-line);border-radius:21px;background:#fff;padding:30px 34px;box-shadow:0 4px 12px #102d5805;color:var(--cl-ink)}
@@ -137,15 +137,8 @@ body .clean-bank .cbt-dir-list .cbt-dir-item:hover,.year-index .year-row:hover{b
 body .clean-bank .cbt-dir-item strong{font-size:17px;font-weight:650;align-self:end;white-space:normal;word-break:keep-all;line-height:1.4;color:var(--cl-ink)}
 body .clean-bank .cbt-dir-item span{grid-area:2/2;align-self:start;color:var(--cl-dim);font-size:14px}
 body .clean-bank .cbt-dir-item>svg{grid-area:1/3/3/4;color:var(--cl-dim)}
-.cbt-dir-item i{grid-area:1/1/3/2;display:grid;place-items:center;border-radius:12px;width:44px;height:44px;color:#687992;background:var(--cl-bg) var(--pic,none) center / 36px 36px no-repeat}
-.cbt-dir-item [data-cert="정보처리기사"]{--pic:url(/learn/icon0.webp)}
-.cbt-dir-item [data-cert="전기기능사"]{--pic:url(/learn/icon1.webp)}
-.cbt-dir-item [data-cert="지게차운전기능사"]{--pic:url(/learn/icon2.webp)}
-.cbt-dir-item [data-cert="한식조리기능사"]{--pic:url(/learn/icon3.webp)}
-.cbt-dir-item [data-cert="컴퓨터활용능력 1급"]{--pic:url(/learn/icon4.webp)}
-.cbt-dir-item [data-cert="산업안전기사"]{--pic:url(/learn/icon5.webp)}
-.cbt-dir-item [data-cert="사회복지사 1급"]{--pic:url(/learn/icon6.webp)}
-.cbt-dir-item i:is([data-cert="정보처리기사"],[data-cert="전기기능사"],[data-cert="지게차운전기능사"],[data-cert="한식조리기능사"],[data-cert="컴퓨터활용능력 1급"],[data-cert="산업안전기사"],[data-cert="사회복지사 1급"]) svg{display:none}
+.cbt-dir-item i{grid-area:1/1/3/2;display:grid;place-items:center;border-radius:12px;width:44px;height:44px;background:#f7f9fc}
+.cbt-dir-item i img{display:block;width:36px;height:36px;object-fit:contain}
 .show-more,.cert-actions button,.back-years{border:1px solid var(--cl-line);border-radius:13px;background:#fff;font-size:16px;font-weight:650;min-height:48px;display:flex;justify-content:center;gap:6px;align-items:center;padding:0 20px;color:var(--cl-ink);cursor:pointer}
 .show-more{margin:24px 0;width:100%}
 .cert-heading,.cert-actions,.year-index button,.year-index b{display:flex;align-items:center}
