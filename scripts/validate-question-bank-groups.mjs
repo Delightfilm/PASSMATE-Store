@@ -44,6 +44,44 @@ assert.deepEqual(groupSourceIdsForAttempt(certs, { certId: "cek", examIds: ["cen
 const snapshot = JSON.parse(read("../data/cbt-home-catalog.generated.json"));
 const allCerts = snapshot.qualifications.map(q => cert(q.code, q.title, q.questions, q.exams));
 const allGroups = qualificationGroups(allCerts);
+const iconModule = await import(urlFor(read("../lib/qualification-icon.ts")));
+const { qualificationIcon, defaultQualificationIcon } = iconModule;
+const iconPaths = new Set([defaultQualificationIcon]);
+for (const { name } of allGroups) {
+  const src = qualificationIcon(name);
+  assert.notEqual(src, defaultQualificationIcon, "Assign a field icon for " + name);
+  iconPaths.add(src);
+}
+for (const src of iconPaths) {
+  const svg = fs.readFileSync(resolve("public" + src), "utf8");
+  assert.match(svg, /<svg\b/, src);
+  assert.doesNotMatch(svg, /<(?:linearGradient|radialGradient|filter|image|script)\b/i, src);
+}
+for (const [keyword, src] of [
+  ["방사선", "/learn/emoji/radioactive.svg"],
+  ["청소년", "/learn/emoji/school.svg"],
+  ["웹디자인", "/learn/css-badge.svg"],
+  ["ERP", "/learn/emoji/briefcase.svg"],
+]) {
+  const matches = allGroups.filter(({ name }) => name.includes(keyword));
+  assert.ok(matches.length, keyword);
+  for (const { name } of matches) assert.equal(qualificationIcon(name), src, name);
+}
+assert.equal(qualificationIcon("웹 디자인 기능사"), "/learn/css-badge.svg");
+assert.equal(qualificationIcon("erp 회계 2급 실무"), qualificationIcon("ERP 인사 2급 이론"));
+assert.notEqual(qualificationIcon("전산회계 2급"), qualificationIcon("ERP 회계 2급 실무"));
+assert.notEqual(qualificationIcon("직업상담사 1급"), qualificationIcon("청소년상담사 1급"));
+assert.notEqual(qualificationIcon("시각디자인기사"), qualificationIcon("웹디자인개발기능사"));
+assert.notEqual(qualificationIcon("자기비파괴검사기사"), qualificationIcon("방사선비파괴검사기사"));
+for (const [name, expected] of [
+  ["전기기사", "전기기능사"], ["전기산업기사", "전기기능사"], ["전기공사기사", "전기기능사"],
+  ["컴퓨터활용능력 2급", "컴퓨터활용능력 1급"], ["건설안전기사", "산업안전기사"],
+  ["전기철도기사", "철도차량기사"], ["소방설비기사(전기분야)", "소방설비기사(기계분야)"],
+]) assert.equal(qualificationIcon(name), qualificationIcon(expected), name);
+assert.notEqual(qualificationIcon("전기철도기사"), qualificationIcon("전기기사"));
+assert.notEqual(qualificationIcon("굴착기운전기능사"), qualificationIcon("지게차운전기능사"));
+assert.notEqual(qualificationIcon("잠수산업기사"), qualificationIcon("수산양식기사"));
+assert.equal(qualificationIcon("신규 종목"), defaultQualificationIcon);
 assert.equal(allGroups.flatMap(g => g.memberIds).length, allCerts.length);
 assert.equal(new Set(allGroups.flatMap(g => g.memberIds)).size, allCerts.length, "Exactly one group per source");
 assert.equal(allGroups.reduce((n, g) => n + g.questionCount, 0), allCerts.reduce((n, q) => n + q.questionCount, 0));
@@ -98,6 +136,7 @@ const customRequire = (name) => {
     return presentation.exports;
   }
   if (name === "@/lib/question-bank-groups") return groups;
+  if (name === "@/lib/qualification-icon") return iconModule;
   if (name === "@/components/saved-qualifications") return { SavedQualifications: () => null };
   if (name === "@/components/learning-shortcuts") return { ResumeExam: () => null };
   if (name === "@/components/return-study") return { ReturnStudy: () => null, Reminder: () => null };
@@ -121,6 +160,7 @@ const customRequire = (name) => {
 new Script(`(function(require,module,exports){${code}\nexports.CbtHome=CbtHome;exports.CertDetail=CertDetail;})`).runInThisContext()(customRequire, module, module.exports);
 const markup = renderToStaticMarkup(React.createElement(module.exports.CbtHome, { dataset: { certs: certs.slice(0, 3), exams: [], subjects: [], questions: [], totalQuestions: 3114 } }));
 assert.equal((markup.match(/class="cbt-dir-item"/g) || []).length, 1);
+assert.ok(markup.includes(`src="${qualificationIcon("감정평가사 1차")}"`));
 assert.match(markup, /감정평가사 1차/); assert.doesNotMatch(markup, /감정평가사 1차 1교시\(구\)/);
 assert.match(markup, /3,114/); assert.match(markup, /기출 시험지 34/);
 console.log(`Grouping OK: ${allCerts.length} source qualifications -> ${allGroups.length} cards; all counts and source IDs preserved; grade/authority/hiring boundaries, legacy URLs, periods/dates, exact saved-attempt hydration and one-card render passed. No DB writes.`);

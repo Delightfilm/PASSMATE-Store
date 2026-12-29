@@ -37,7 +37,8 @@ import { loadingDisplayName } from "@/lib/question-bank-loading";
 import dynamic from "next/dynamic";
 import { PRACTICAL_SLUGS } from "@/lib/practical-slugs";
 import { byName, certCategory, matchItems, normalizeWord, searchFields, orderCategories, popularItems, PREVIEW_COUNT, sortSearchResults, topByQuestions } from "@/lib/cbt-catalog-layout";
-import { SubjectShortcuts } from "@/components/subject-shortcuts";
+import { qualificationIcon } from "@/lib/qualification-icon";
+import Image from "next/image";
 import { CbtHomeSearch } from "@/components/cbt-home-search";
 import { CbtMyStudy, firstUnanswered, hasMyStudy, resumableAttempt, VerdictText } from "@/components/cbt-my-study";
 import { CbtIcon } from "@/components/cbt-icons";
@@ -239,7 +240,16 @@ function CbtHome({ dataset, store }: { dataset: Dataset; store: LocalStore }) {
     window.history.replaceState({}, "", `${url.pathname}${url.search}${url.hash}`);
     if (scroll) scrollToList();
   }
-  const item = (cert: (typeof certs)[number]) => <li key={cert.id}><Link href={href(cert)} className="cbt-dir-item" prefetch={false} title={`기출 시험지 ${examCount(cert).toLocaleString()}개 · 문제 ${questionCount(cert).toLocaleString()}문항`}><i aria-hidden="true" data-cert={cert.name}><CbtIcon name="note" size={21}/></i><strong><HighlightQuery text={cert.name} query={query} /></strong><span>자료 {examCount(cert).toLocaleString()}개 · {questionCount(cert).toLocaleString()}문항</span><CbtIcon name="chevron" size={17}/></Link></li>;
+  const item = (cert: (typeof certs)[number]) => (
+    <li key={cert.id}>
+      <Link href={href(cert)} className="cbt-dir-item" prefetch={false} title={`기출 시험지 ${examCount(cert).toLocaleString()}개 · 문제 ${questionCount(cert).toLocaleString()}문항`}>
+        <i aria-hidden="true"><Image src={qualificationIcon(cert.name)} width={36} height={36} unoptimized alt="" /></i>
+        <strong><HighlightQuery text={cert.name} query={query} /></strong>
+        <span>자료 {examCount(cert).toLocaleString()}개 · {questionCount(cert).toLocaleString()}문항</span>
+        <CbtIcon name="chevron" size={17}/>
+      </Link>
+    </li>
+  );
   const sorted = (list: typeof certs) => sort === "name" ? [...list].sort(byName) : topByQuestions(list, list.length);
   const multi = certs.length > 1;
   const finder = <CbtHomeSearch key={query} items={searchItems} initialQuery={query}

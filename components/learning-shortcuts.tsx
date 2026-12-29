@@ -51,7 +51,7 @@ export function ResumeExam({inHistory=false}:{inHistory?:boolean}={}) {
   return <section className="clean-resume">
     {!inHistory && <div className="clean-heading"><h2>내 학습</h2><Link href="/cbt/history/">학습 기록 <CbtIcon name="chevron" size={16}/></Link></div>}
     <Link className="resume-line" href={`${qualificationHref(item.slug)}exam/${encodeURIComponent(attempt.id)}/`} prefetch={false}>
-      <Image src="/learn/icon6.webp" unoptimized width={77} height={77} alt="" />
+      <Image src="/learn/icon6.svg" unoptimized width={77} height={77} alt="" />
       <div className="resume-copy"><strong>{item.title}</strong><span>{attempt.config.gradeMode === "instant" ? "즉시 채점" : "한번에 채점"}　<b>{done}</b> / {attempt.questionIds.length}</span>
         <progress aria-label="응답 진행률" value={done} max={attempt.questionIds.length} /></div>
       <div className="resume-week"><span>최근 7일 <b>{week.filter(d=>d.done).length}일 학습</b></span><ol>{week.map(d=><li key={d.day} className={d.done?"done":""} aria-label={d.day+(d.done?" 학습 완료":" 학습 없음")}>{d.done?<CbtIcon name="check" size={15} />:d.name}</li>)}</ol></div>
