@@ -14,6 +14,7 @@ const paths = {
   bookmark: <path d="M6.5 4h11v16l-5.5-3.6L6.5 20z" />,
   flag: <path d="M6 21V4h10l-1.5 3.8L16 11.5H6" />,
   search: <><circle cx="11" cy="11" r="6.5" /><path d="m20 20-4-4" /></>,
+  lock: <><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></>,
   clock: <><circle cx="12" cy="12" r="8" /><path d="M12 8v4l2.6 1.6" /></>,
   grid: <><rect x="4.5" y="4.5" width="6" height="6" rx="1" /><rect x="13.5" y="4.5" width="6" height="6" rx="1" /><rect x="4.5" y="13.5" width="6" height="6" rx="1" /><rect x="13.5" y="13.5" width="6" height="6" rx="1" /></>,
   x: <path d="M7 7l10 10M17 7 7 17" />,

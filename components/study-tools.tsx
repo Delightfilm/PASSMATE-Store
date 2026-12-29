@@ -20,21 +20,25 @@ function WelfareCalculator() {
   const [scores,set]=useState(["","",""]);
   const result=welfareResult(scores);
   return <>
-    <p>1교시 20개, 2·3교시 각 30개 이상이면서 합계 120개 이상이면 필기 점수 기준을 충족합니다. 과락은 8개 영역을 묶은 3개 과목별로 판단합니다.</p>
-    <p>1교시는 인간행동과 사회환경·조사론, 2교시는 실천론·실천기술론·지역사회복지론, 3교시는 정책론·행정론·법제론입니다. 각 영역은 25문항입니다.</p>
+    <p>각 교시에서 맞힌 문제 수를 입력하세요.</p>
     <div className="bk-fields">{subjects.map((s,i)=><label key={s.code}>{i+1}교시 · {s.name}
       <span><input inputMode="numeric" maxLength={3} placeholder="정답 수" value={scores[i]} onChange={e=>set(scores.map((a,j)=>i===j?e.target.value:a))} /> / {s.max}</span>
     </label>)}</div>
-    <div className="bk-answer" role="status">{result ? <>
+    <div className="bk-answer" role="status" data-outcome={result ? result.needed ? "below" : "met" : undefined}>{result ? <>
       <strong>{result.total} / 200점 · {result.needed?'최소 '+result.needed+'문제 더 필요':'필기 점수 기준 충족'}</strong>
       <div>{result.gaps.map((gap,i)=>gap>0?<span key={i}>{i+1}교시 과락 해소까지 {gap}개 · </span>:null)}
       {result.total<120?'총점 기준까지 '+(120-result.total)+'개':'총점 기준 충족'}</div>
     </> : scores.some((x,i)=>x && (!/^\d{1,2}$/.test(x)||Number(x)>subjects[i].max)) ? '각 과목의 문항 수 범위 안에서 정수를 입력하세요.' : '세 과목에 각각 맞힌 문제 수를 입력하세요.'}</div>
-    <p>예를 들어 19·51·50개를 맞히면 총점은 120점이지만 1교시가 1개 부족합니다. 최종 합격에는 응시자격 서류심사 등이 필요합니다.</p>
     <div className="bk-actions">
       {result?.gaps.map((gap,i)=>gap>0 && <a key={i} href={"#review-"+(i+1)}>{i+1}교시 연습으로</a>)}
       <button type="button" onClick={()=>set(["","",""])}>다시 계산하기</button>
     </div>
+    <details className="score-proof">
+      <summary>합격 기준과 계산 예시 보기</summary>
+    <p>1교시 20개, 2·3교시 각 30개 이상이면서 합계 120개 이상이면 필기 점수 기준을 충족합니다. 과락은 8개 영역을 묶은 3개 과목별로 판단합니다.</p>
+    <p>1교시는 인간행동과 사회환경·조사론, 2교시는 실천론·실천기술론·지역사회복지론, 3교시는 정책론·행정론·법제론입니다. 각 영역은 25문항입니다.</p>
+    <p>예를 들어 19·51·50개를 맞히면 총점은 120점이지만 1교시가 1개 부족합니다. 최종 합격에는 응시자격 서류심사 등이 필요합니다.</p>
+    </details>
   </>;
 }
 

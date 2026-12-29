@@ -64,6 +64,8 @@ const clientRequire = (name) => {
   if (name === "@/components/question-choice-content") return { QuestionChoiceContent: ({ choice }) => React.createElement("span", null, choice.text) };
   if (name === "@/components/practical/practical-tab") return { PracticalTab: () => null };
   if (name === "@/components/study-daily") return { DailyPractice: () => null };
+  if (name === "@/components/saved-qualifications") return { SavedQualifications: () => null };
+  if (name === "@/components/learning-shortcuts") return { ResumeExam: () => null };
   if (name === "@/components/return-study") return { ReturnStudy: () => null, Reminder: () => null };
   if (name === "@/components/study-links") return { StudyLinks: () => null };
   if (name === "@/components/subject-shortcuts") return { SubjectShortcuts: () => null };

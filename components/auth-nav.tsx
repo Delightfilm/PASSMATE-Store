@@ -3,7 +3,8 @@
 import { CbtIcon } from "./cbt-icons";
 import Link from "next/link";
 import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
-import { usePathname } from "next/navigation";
+import { AuthForm } from "./auth-form";
+import { usePathname, useRouter } from "next/navigation";
 import type { User } from "@supabase/supabase-js";
 import { getSupabaseBrowserClient } from "@/lib/supabase-browser";
 import { readLocalStore, type LocalAttempt } from "@/lib/question-bank";
@@ -18,6 +19,30 @@ export function AuthNav({ service = "passmate" }: { service?: "passmate" | "cbt"
   const [ongoing, setOngoing] = useState<LocalAttempt | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const pathname = usePathname();
+  const router = useRouter();
+  const [loginPath, setLoginPath] = useState("");
+  const [signOutError, setSignOutError] = useState(false);
+  const dialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => { if (loginPath) dialog.current?.showModal(); }, [loginPath]);
+  useEffect(() => { dialog.current?.close(); }, [pathname, user?.id]);
+  function openLogin() {
+    setMenuOpen(false);
+    if (pathname.startsWith("/account/")) {
+      router.push("/account/login/?next=/account/");
+      return;
+    }
+    setLoginPath(window.location.pathname + window.location.search + window.location.hash);
+  }
+  async function logout() {
+    setSignOutError(false);
+    try {
+      const { error } = await getSupabaseBrowserClient().auth.signOut();
+      if (error) throw error;
+      setMenuOpen(false);
+      router.replace("/");
+      router.refresh();
+    } catch { setSignOutError(true); }
+  }
   const menuRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
 
@@ -153,22 +178,39 @@ export function AuthNav({ service = "passmate" }: { service?: "passmate" | "cbt"
     return <div className="auth-nav" aria-hidden="true" />;
   }
 
+  const label = displayName || "내 계정";
+  const masked = user?.email?.replace(/^(.).*@/u, "$1•••@");
   return (
-    <div className={`auth-nav${user ? " auth-nav--signed-in" : ""}`}>
-      <div className="auth-menu" ref={menuRef} onKeyDown={moveMenu} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setMenuOpen(false); }}>
-        <button ref={triggerRef} type="button" className="auth-nav-link auth-menu-trigger" aria-label={user ? `${displayName ? `${displayName} 님의 ` : ""}계정 메뉴` : "메뉴"} aria-haspopup="true" aria-expanded={menuOpen} aria-controls="account-menu-panel" onClick={() => setMenuOpen((open) => !open)}><svg className="auth-menu-user-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="12" cy="8" r="3.5" /><path d="M4.5 20c0-4 3-6.5 7.5-6.5s7.5 2.5 7.5 6.5" /></svg><span className="auth-menu-label">{user ? <span className="auth-greeting"><span className="auth-greeting-name">{displayName ? `${displayName} 님` : "내 계정"}</span><span className="auth-greeting-wave" aria-hidden="true">👋</span></span> : "메뉴"}</span><svg className="auth-menu-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="m3 6 5 5 5-5" /></svg><span className="auth-menu-icon" aria-hidden="true"><CbtIcon name="bars" size={22} stroke={1.9} /></span></button>
-        <nav id="account-menu-panel" className="auth-menu-panel" aria-label="계정 및 서비스 메뉴" hidden={!menuOpen}>
-          {user && <span className="auth-menu-email">{user.email}</span>}
+    <div className={`auth-nav clean-auth${user ? " auth-nav--signed-in" : ""}`}>
+      {!user && <button className="pm-login" type="button" aria-haspopup="dialog" onClick={openLogin}>로그인</button>}
+      <div className="auth-menu" ref={menuRef} onKeyDown={moveMenu} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setMenuOpen(false); }}>
+        <button ref={triggerRef} type="button" className="pm-person" aria-label={user ? "계정 메뉴" : "전체 메뉴"} aria-expanded={menuOpen} aria-controls="account-menu-panel" onClick={() => setMenuOpen(!menuOpen)}>
+          {user && <><span className="pm-avatar">{Array.from(label)[0]}</span><span className="pm-name">{label}{displayName && " 님"}</span><CbtIcon name="down" size={16}/></>}
+          <span className="pm-hamb"><CbtIcon name="bars" size={22}/></span>
+        </button>
+        <nav id="account-menu-panel" className="auth-menu-panel pm-options" aria-label="계정 및 서비스 메뉴" hidden={!menuOpen}>
+          <button type="button" className="pm-close-menu" aria-label="메뉴 닫기" onClick={()=>{setMenuOpen(false);triggerRef.current?.focus()}}><CbtIcon name="x" size={20}/></button>
+          {user && <div className="pm-identity"><span className="pm-avatar">{Array.from(label)[0]}</span><div><strong>{label}{displayName && " 님"}</strong><small>{masked}</small></div></div>}
+          <Link href="/cbt/history/"><CbtIcon name="book" size={19}/>내 학습</Link>
           {service === "cbt" && ongoing && <ResumeLink attempt={ongoing} />}
-          {STORE_ENABLED && <Link className="auth-menu-store-link" href="/products/">요약노트</Link>}
-          <Link className="auth-menu-store-link" href="/library/">내 자료</Link>
+          <Link href="/library/"><CbtIcon name="checklist" size={19}/>내 자료</Link>
+          {user && <Link href="/account/profile/"><CbtIcon name="grid" size={19}/>내 정보</Link>}
+          {user && <Link href="/account/"><CbtIcon name="history" size={19}/>계정 학습 통계</Link>}
           {isAdmin && <Link href="/admin/">관리자</Link>}
+          <Link href="/store/" className="pm-mobile-store"><CbtIcon name="book" size={19}/>스토어</Link>
+          {STORE_ENABLED && <Link href="/products/">요약노트</Link>}
           {STORE_ENABLED && service === "passmate" && <Link href={user ? "/cart/" : "/account/login/?next=%2Fcart%2F"}>장바구니</Link>}
-          <Link href={user ? "/account/" : `/account/login/?next=${encodeURIComponent(service === "cbt" ? "/cbt/" : "/")}`}>{user ? "내 계정" : "로그인"}</Link>
-          <Link href="/terms/" prefetch={false}>이용약관</Link>
-          <Link href="/privacy/" prefetch={false}>개인정보처리방침</Link>
+          {!user && <><Link href="/terms/" prefetch={false}>이용약관</Link><Link href="/privacy/" prefetch={false}>개인정보처리방침</Link></>}
+          {user && <button type="button" className="pm-signout" onClick={logout}>로그아웃</button>}
+          {signOutError && <span role="alert">로그아웃하지 못했습니다.</span>}
         </nav>
       </div>
+      <dialog ref={dialog} className="pm-dialog" aria-labelledby="pm-login-heading" onClose={()=>setLoginPath("")} onClick={e=>{if(e.target===e.currentTarget) dialog.current?.close()}}>
+        {loginPath && <div className="pm-login-inner">
+          <button type="button" className="pm-login-x" aria-label="로그인 닫기" onClick={()=>dialog.current?.close()}><CbtIcon name="x" size={22}/></button>
+          <AuthForm mode="login" returnPath={loginPath} onDismiss={()=>dialog.current?.close()} />
+        </div>}
+      </dialog>
     </div>
   );
 }
