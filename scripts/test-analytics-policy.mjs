@@ -5,6 +5,13 @@ const policy = await import('../lib/analytics-policy.mjs').catch(() => ({}));
 const contract = await import('../supabase/functions/_shared/analytics-contract.mjs').catch(() => ({}));
 const catalog = [{slug:'전기기능사',title:'전기기능사'},{slug:'무대음향-1급',title:'무대음향 1급'}];
 const base = 'https://www.mypassmate.com';
+test('social profile landing keeps the source and strips query data from page location', () => {
+  for (const [source,content] of [['youtube','profile'],['instagram','ig_profile']]) {
+    const url = base+'/cbt/video/?utm_source='+source+'&utm_medium=social&utm_campaign=study_tools&utm_content='+content+'&fbclid=ignored';
+    assert.equal(policy.sanitizePage(url,catalog).location,base+'/cbt/video/');
+    assert.deepEqual(policy.sanitizeCampaign(url),{utm_source:source,utm_medium:'social',utm_campaign:'study_tools',utm_content:content});
+  }
+});
 function api(mod, name) { assert.equal(typeof mod[name], 'function', `${name} must implement the safety contract`); return mod[name]; }
 
 test('policy rejects private and malformed paths without leaking original URL', () => {

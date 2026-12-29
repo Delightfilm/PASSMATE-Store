@@ -3,6 +3,21 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  // The profiles already link to the home URL. Keep their campaign query,
+  // including on older posts, without changing other visitors' home page.
+  async redirects() {
+    return [["youtube", "profile"], ["instagram", "ig_profile"]].map(([channel, content]) => ({
+      source: "/",
+      has: [
+        { type: "query" as const, key: "utm_source", value: channel },
+        { type: "query" as const, key: "utm_medium", value: "social" },
+        { type: "query" as const, key: "utm_campaign", value: "study_tools" },
+        { type: "query" as const, key: "utm_content", value: content },
+      ],
+      destination: "/cbt/video/",
+      permanent: false,
+    }));
+  },
   async headers() {
     return [{
       source: "/:path*",
