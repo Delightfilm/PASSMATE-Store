@@ -43,6 +43,7 @@ const clientPath = resolve("components/question-bank-client.tsx");
 const clientOutput = ts.transpileModule(readFileSync(clientPath, "utf8"), { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, target: ts.ScriptTarget.ES2022 } }).outputText;
 const client = { exports: {} };
 const clientRequire = (name) => {
+  if (name === "@/lib/question-bank-groups") return loadAnalyticsTs("lib/question-bank-groups.ts");
   if (name === "@/components/guide-review-link") return loadAnalyticsTs("components/guide-review-link.tsx");
   if (name === "@/components/highlight-query" || name === "@/components/result-rate-bar") {
     const file = resolve(name.slice(2) + ".tsx"), presentation = { exports: {} };
@@ -75,7 +76,24 @@ const clientRequire = (name) => {
   if (name.startsWith("@/lib/")) return { certSlug: (cert) => cert.name, readAttemptMeta: () => ({}), writeAttemptMeta: () => {} };
   return createRequire(clientPath)(name);
 };
-new Script(`(function(require,module,exports){${clientOutput}\nexports.LearningScreen=LearningScreen;})`).runInThisContext()(clientRequire, client, client.exports);
+new Script(`(function(require,module,exports){${clientOutput}\nexports.LearningScreen=LearningScreen;exports.historyMatches=historyMatches;})`).runInThisContext()(clientRequire, client, client.exports);
+// Period 2 is part of a group whose primary ID belongs to period 1.
+const periods = {
+  certs: [1, 2].map(n => ({ id: "f" + n, name: `사회복지사 1급(${n}교시)` })),
+  exams: [{ id: "f220250111", certId: "f2", year: 2025, round: "1회" }],
+  subjects: [], questions: [{ id: "q", certId: "f2" }],
+};
+const periodAttempt = {
+  id: "test-2", status: "submitted", questionIds: ["q"], submittedAt: "2026-12-29T00:00:00Z",
+  config: { certId: "f1", examIds: ["f220250111"], sourceCertIds: ["f2"] },
+};
+assert.equal(client.exports.historyMatches(periodAttempt, periods, "f1"), false);
+assert.equal(client.exports.historyMatches(periodAttempt, periods, "f2"), true);
+const periodList = renderToStaticMarkup(React.createElement(client.exports.LearningScreen, {
+  mode: "history", dataset: periods, store: { attempts: [periodAttempt], bookmarks: [], wrongNotes: {} },
+  user: {}, authReady: true, saveStore() { throw new Error("History rendering must not write data"); },
+}));
+assert.match(periodList, /<span>사회복지사 1급<small>2025년 2교시/);
 const questions = Array.from({ length: 25 }, (_, i) => ({ id: `q${i}`, certId: "test", subjectId: "test", no: i + 1, stem: `검증용 문항 ${i + 1}` }));
 const wrongNotes = Object.fromEntries(questions.map((question) => [question.id, { wrongCount: 3, lastWrongAt: "2026-10-01T00:00:00Z", memo: "", mastered: false }]));
 questions.unshift({ id: "memo-only", certId: "test", subjectId: "test", no: 0, stem: "정답 메모 전용 문항" });
