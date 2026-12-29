@@ -1,0 +1,33 @@
+import assert from "node:assert/strict";
+import { loadAnalyticsTs as load } from "./helpers/load-analytics-ts.mjs";
+const {checkNumber}=load('lib/quick-practice.ts');
+const {readPlans,changePlan,returnTopics,calendarEvent}=load('lib/return-study.ts');
+const {learningGuides}=load("lib/public-learning-guides.ts");
+const examples=learningGuides.flatMap(g=>g.examples);
+for(const item of examples) {
+  assert.equal(checkNumber(String(item.result.value),item),"correct",item.id);
+  assert.equal(checkNumber(item.answer.match(/-?[\d,.]+/)[0],item),"correct",item.id);
+  for(const input of ["","1+1","1,2","NaN","Infinity","0x10","1e5"]) assert.equal(checkNumber(input,item),"invalid");
+  assert.equal(checkNumber(String(item.result.value+1),item),"retry");
+}
+const topic={slug:"무대음향-3급",title:"무대음향 3급",codes:["sound"]};
+const day="2026-12-29";
+const plan={slug:topic.slug,target:"2027-01-04",count:"70",checked:[true,false,false,false,false,false,false],updated:1};
+const plans=readPlans(JSON.stringify(changePlan([],topic.slug,plan)));
+assert.equal(readPlans("not valid").length,0);
+assert.equal(readPlans(JSON.stringify([{...plan,checked:["true"]}])).length,0);
+assert.equal(changePlan(plans,topic.slug,plan).length,1);
+assert.equal(changePlan(plans,topic.slug).length,0);
+const attempt = submittedAt=>({config:{certId:"sound"},questionIds:["x"],status:"submitted",submittedAt});
+const attempts=["2026-12-22T14:59:00Z","2026-12-22T15:00:00Z","2026-12-28T15:00:00Z","2026-12-28T15:01:00Z","2026-12-29T15:01:00Z"].map(attempt);
+const [recent]=returnTopics({attempts},plans,[topic],day);
+assert.equal(recent.days,2);assert.equal(recent.doneToday,true);assert.equal(recent.steps,1);
+assert.equal(returnTopics({attempts:[]},plans,[topic],day)[0].days,0);
+assert.equal(returnTopics({attempts:[]},[],[topic],day).length,0);
+assert.equal(returnTopics({attempts},plans,[],day).length,0);
+const ics=calendarEvent(day,topic.title,topic.slug,new Date());
+assert.ok(ics.split("\r\n").every(line=>Buffer.byteLength(line)<=75));
+assert.ok(ics.includes("DTSTART:20261229T100000Z"));
+assert.ok(ics.replaceAll("\r\n ","").includes("https://www.mypassmate.com/cbt/"+encodeURIComponent(topic.slug)+"/#today-practice"));
+assert.ok(!/exam\/|answer|score|attempt/.test(ics));
+console.log("PASS: "+examples.length+" practice answers, unit/format, device plan, KST history, anonymous calendar");

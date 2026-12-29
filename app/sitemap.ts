@@ -6,7 +6,7 @@ import { practicalGuides, practicalGuideHref, practicalGuideCheckedAt } from "@/
 
 // An illustration or an exercise changes the page even if its source review date stays the same.
 const contentUpdate: Record<string, string> = {
-  ...Object.fromEntries(learningGuides.map(item => [learningGuideHref(item.slug), "2026-12-27"])),
+  ...Object.fromEntries(learningGuides.map(item => [learningGuideHref(item.slug), "2026-12-29"])),
   [practicalGuideHref("지게차운전기능사")]: "2026-12-27",
   [practicalGuideHref("항공무선통신사")]: "2026-12-27",
 };

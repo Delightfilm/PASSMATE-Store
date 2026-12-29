@@ -55,6 +55,7 @@ for(const guide of learningGuides){
  assert.ok(review.includes(`href="${learningGuideHref(guide.slug)}#worked-examples"`),guide.slug);
  const params=Promise.resolve({certSlug:encodeURIComponent(guide.slug)});
  const html=renderToStaticMarkup(await route.default({params}));
+ assert.ok(html.includes('id="quick-practice"') && html.includes('#today-practice') && html.includes('#weekly-plan'),guide.slug);
  assert.ok(html.includes('id="worked-examples"') && !html.includes('href="/products/'));
  const structured=[...html.matchAll(/<script[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)].map(match=>JSON.parse(match[1]));
  const breadcrumb=structured.find(item=>item['@type']==='BreadcrumbList');
@@ -98,7 +99,7 @@ for(const guide of learningGuides){
  assert.equal(meta.twitter.images[0].url,image.url);
  assert.equal(meta.alternates.canonical,`https://www.mypassmate.com${learningGuideHref(guide.slug)}`);
  assert.equal(sitemap.filter(e=>e.url===meta.alternates.canonical).length,1);
- assert.equal(sitemap.find(e=>e.url===meta.alternates.canonical).lastModified,[guide.checkedAt ?? learningGuideCheckedAt,'2026-12-27'].sort().at(-1),'Illustrations update the page without rewriting source review dates');
+ assert.equal(sitemap.find(e=>e.url===meta.alternates.canonical).lastModified,[guide.checkedAt ?? learningGuideCheckedAt,'2026-12-29'].sort().at(-1),'Interactive exercises update the page without rewriting source review dates');
  assert.ok(!/noindex|문제 데이터를 불러오지 못/.test(html));
 }
 for(const slug of ['missing-guide','jo','산림기능사','%E0%A4%A']){

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ReturnStudy } from "./return-study";
 import { StudyLinks } from "./study-links";
 import { CertificationSearch } from "./certification-search";
 import { QuickExams, ResumeExam } from "./learning-shortcuts";
@@ -20,6 +21,7 @@ export function LearningHome() {
       <CertificationSearch />
     </div>
     <ResumeExam />
+    <ReturnStudy />
     <SubjectShortcuts items={shortcuts} />
     <StudyLinks />
     <QuickExams />
