@@ -1,9 +1,11 @@
 import Link from "next/link";
+import { notice } from "@/lib/study-tools";
+import { StudyLinks } from "./study-links";
 import { StudyTools } from "./study-tools";
 import { practicalByCert } from "@/lib/public-slugs.mjs";
 import { archiveYears } from "@/lib/cbt-archive-years";
 import { CATEGORY_ORDER, certCategory } from "@/lib/cbt-catalog-layout";
-import { publicQualifications, qualificationHref } from "@/lib/cbt-home-catalog";
+import { publicQualifications, qualificationHref, rankedQualifications } from "@/lib/cbt-home-catalog";
 import { priorityQualifications, qualificationGuide } from "@/lib/cbt-public-content";
 import { findLearningGuide, learningGuides, learningGuideHref } from "@/lib/public-learning-guides";
 import { findPracticalGuide, practicalGuideHref } from "@/lib/practical-guides";
@@ -12,7 +14,6 @@ type Qualification = (typeof publicQualifications)[number];
 
 export function QualificationIntro({ qualification }: { qualification: Qualification }) {
   const guide = qualificationGuide(qualification.slug);
-  const practice = practicalByCert.get(qualification.slug);
   const lesson = findLearningGuide(qualification.slug);
   const years = archiveYears(qualification);
   const coverage = guide?.years ?? (years.length > 1 ? years[years.length-1][0] + "–" + years[0][0] : years[0]?.[0]);
@@ -21,12 +22,32 @@ export function QualificationIntro({ qualification }: { qualification: Qualifica
     <h1>{qualification.title}</h1>
     <p className="cbt-public-coverage">{qualification.slug === "사회복지사-1급" ? `교시별 자료 ${qualification.exams}개` : `${qualification.exams.toLocaleString("ko-KR")}회차`} · {qualification.questions.toLocaleString("ko-KR")}문항{coverage ? ` · ${coverage}년 자료` : ""}</p>
     {qualification.slug === "여성복기능사" && <p className="bk-alias"><a href="https://www.q-net.or.kr/cst006.do?artlSeq=5219125&brdId=Q006&code=1204&gId=&gSite=Q&id=cst00602" target="_blank" rel="noreferrer">구 양장기능사 · 큐넷 명칭 변경 안내 ↗</a></p>}
+  </section>;
+}
+
+export function QualificationTools({qualification}:{qualification:Qualification}) {
+  const lesson = findLearningGuide(qualification.slug);
+  const practice = practicalByCert.get(qualification.slug);
+  return <>
     <StudyTools key={qualification.slug} slug={qualification.slug} />
     {(lesson || practice) && <nav className="cbt-public-links" aria-label={`${qualification.title} 학습 안내`}>
       {lesson && <Link href={learningGuideHref(qualification.slug)+"#quick-practice"} prefetch={false}>{lesson.examples[0].concept} 등 {lesson.examples.length}문제 연습</Link>}
       {lesson && <Link href={learningGuideHref(qualification.slug)} prefetch={false}>{qualification.slug === "지게차운전기능사" ? "필기 공부법과 유압 계산 예시" : "공부 방법과 개념 풀이 예시"}</Link>}
       {practice && <Link href={practicalGuideHref(practice)} prefetch={false}>{qualification.slug === "지게차운전기능사" ? "지게차 실기 코스 순서와 모의연습" : "실기 시험 안내"}</Link>}
     </nav>}
+  </>;
+}
+
+export function QualificationInfo({qualification}:{qualification:Qualification}) {
+  const guide=qualificationGuide(qualification.slug);
+  return <section className="cert-info">
+    <h2>{qualification.title} 시험정보</h2>
+    {guide && <p>{guide.introduction}</p>}
+    {qualification.slug==="사회복지사-1급" && <>
+      <p>필기 점수 기준은 1교시 20개, 2·3교시 각각 30개 이상이면서 총 120개 이상입니다. 최종 합격에는 응시자격 서류심사 등이 필요합니다.</p>
+      <a href={notice} target="_blank" rel="noreferrer">큐넷 제25회 시험 시행계획 ↗</a></>}
+    <ArchiveBreakdown qualification={qualification}/>
+    <p>수록된 기출문제는 현재 시험의 과목 구성이나 출제기준과 다를 수 있습니다.</p>
   </section>;
 }
 
@@ -205,9 +226,19 @@ function DisclosureArrow() {
 export function FooterSeoLinks() {
   const skills = priorityQualifications.filter(item => !item.title.startsWith("무대")).sort((a, b) => a.title.localeCompare(b.title, "ko"));
   const stages = ["무대음향", "무대기계", "무대조명"].flatMap(field => [1, 2, 3].map(grade => priorityQualifications.find(item => item.slug === `${field}-${grade}급`)).filter((item): item is (typeof priorityQualifications)[number] => Boolean(item)));
+  const shortcuts = [...rankedQualifications.slice(0,6),
+    ...publicQualifications.filter(item=>["전기기사","굴착기운전기능사"].includes(item.title))];
   return <div className="footer-seo-links">
+    <nav aria-label="내 학습 바로가기"><strong>내 학습</strong>
+      <Link href="/cbt/history/" prefetch={false}>학습 기록</Link>
+      <Link href="/cbt/wrong-notes/" prefetch={false}>오답노트</Link>
+      <Link href="/cbt/bookmarks/" prefetch={false}>북마크</Link>
+    </nav>
+    <StudyLinks/>
     <nav aria-label="자격증 바로가기"><strong>문제은행</strong>
       {skills.map(item => <Link key={item.slug} href={qualificationHref(item.slug)} prefetch={false}>{item.title}</Link>)}
+      {shortcuts.filter((item,i)=>shortcuts.findIndex(q=>q.slug===item.slug)===i && !priorityQualifications.some(p=>p.slug===item.slug)).map(item=>
+        <Link key={item.slug} href={qualificationHref(item.slug)} prefetch={false}>{item.title}</Link>)}
       {stages.map(item => <Link key={item.slug} href={qualificationHref(item.slug)} prefetch={false} aria-label={`${item.title} 문제풀이`}>{item.title}</Link>)}
     </nav>
     <nav aria-label="종목별 학습 안내"><strong>공부 방법</strong>

@@ -12,7 +12,7 @@ export function SiteFooter({ links }: { links?: ReactNode } = {}) {
   const pathname = usePathname();
   if (/^\/cbt\/[^/]+\/(exam\/|practical\/[^/]+\/)/.test(pathname)) return null;
   return (
-    <footer className="site-footer site-footer--business">
+    <footer className="site-footer site-footer--business clean-foot">
       <div className="footer-container">
         <div className="footer-topline">
           <p className="footer-brand">PASSMATE</p>
@@ -23,7 +23,7 @@ export function SiteFooter({ links }: { links?: ReactNode } = {}) {
             <Link href="/library/" prefetch={false}>내 자료</Link>
           </nav>
         </div>
-        {links}
+        <details className="all-study"><summary>전체 학습 메뉴</summary>{links}</details>
         <div className="footer-business-block">
           <nav className="footer-legal" aria-label="약관 및 문의">
             <Link href="/terms/" prefetch={false}>이용약관</Link>

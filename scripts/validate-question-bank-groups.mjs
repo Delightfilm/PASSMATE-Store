@@ -90,7 +90,7 @@ const file = resolve("components/question-bank-client.tsx");
 const code = ts.transpileModule(fs.readFileSync(file, "utf8"), { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, target: ts.ScriptTarget.ES2022 } }).outputText;
 const module = { exports: {} };
 const customRequire = (name) => {
-  if (name === "@/components/highlight-query" || name === "@/components/result-rate-bar") {
+  if (name === "@/components/cbt-icons" || name === "@/components/highlight-query" || name === "@/components/result-rate-bar") {
     const presentationFile = resolve(name.slice(2) + ".tsx");
     const compiled = ts.transpileModule(fs.readFileSync(presentationFile, "utf8"), { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, target: ts.ScriptTarget.ES2022 } }).outputText;
     const presentation = { exports: {} };
@@ -98,6 +98,8 @@ const customRequire = (name) => {
     return presentation.exports;
   }
   if (name === "@/lib/question-bank-groups") return groups;
+  if (name === "@/components/saved-qualifications") return { SavedQualifications: () => null };
+  if (name === "@/components/learning-shortcuts") return { ResumeExam: () => null };
   if (name === "@/components/return-study") return { ReturnStudy: () => null, Reminder: () => null };
   if (name === "@/components/study-links") return { StudyLinks: () => null };
   if (name === "@/components/cbt-home-search") return { CbtHomeSearch: () => null };

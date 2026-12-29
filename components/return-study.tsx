@@ -7,7 +7,7 @@ import { readLocalStore, STORE_KEY } from "@/lib/question-bank";
 import { calendarEvent, planKey, readPlans, returnTopics } from "@/lib/return-study";
 import { useStudyDay } from "./study-tools";
 
-export function ReturnStudy() {
+export function ReturnStudy({compact=false}:{compact?:boolean}={}) {
   const day = useStudyDay();
   const [topics, setTopics] = useState<ReturnType<typeof returnTopics>>([]);
   const [index, select] = useState(0);
@@ -34,6 +34,12 @@ export function ReturnStudy() {
   const item = topics[index] || topics[0];
   if (!item) return null;
   const href = qualificationHref(item.slug);
+  if(compact) return <section className="clean-resume">
+    <div className="clean-heading"><h2>내 학습</h2><Link href="/cbt/history/">학습 기록 ›</Link></div>
+    <div className="resume-line completed">
+      <div className="resume-copy"><strong>{item.title}</strong><span>최근 7일 중 {item.days}일 학습</span></div>
+      <Link className="resume-go" href={href+(item.doneToday ? "#review-wrong" : "#today-practice")}>{item.doneToday ? "복습하기" : "오늘의 문제"} →</Link>
+    </div></section>;
   return <section className="bk-return" aria-label="내 기기에서 최근 공부한 종목">
     <div>
       <span>{item.doneToday ? "오늘 풀이 완료" : "오늘의 기출 연습"} · 최근 7일 중 {item.days}일 학습</span>

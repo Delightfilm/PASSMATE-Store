@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { CbtIcon } from "./cbt-icons";
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { User } from "@supabase/supabase-js";
@@ -12,7 +13,7 @@ import { AccountReveal } from "@/components/account-reveal";
 
 type Profile = { id: string; display_name: string | null; role: string };
 
-export function AccountClient({ qualificationNames }: { qualificationNames: Record<string, string> }) {
+export function AccountClient({ qualificationNames, profileOnly=false }: { qualificationNames: Record<string, string>; profileOnly?: boolean }) {
   const router = useRouter();
   const [user, setUser] = useState<User | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
@@ -37,7 +38,7 @@ export function AccountClient({ qualificationNames }: { qualificationNames: Reco
         if (!active) return;
         if (!userData.user) {
           if (error && error.name !== "AuthSessionMissingError" && error.status !== 401) throw error;
-          router.replace("/account/login/?next=/account/");
+          router.replace(profileOnly ? "/account/login/?next=/account/profile/" : "/account/login/?next=/account/");
           return;
         }
         if (error) throw error;
@@ -96,14 +97,15 @@ export function AccountClient({ qualificationNames }: { qualificationNames: Reco
 
   return (
     <div className="account-dashboard">
-      <div className="account-welcome">
+      {!profileOnly && <><div className="account-welcome">
         <div><h2>{name ? `${name} 님의 학습 현황` : "나의 학습 현황"}</h2><p className="account-muted">로그인 계정에 저장된 기록을 모았어요.</p></div>
         <div className="account-primary-actions"><Link className="button button-primary" href="/cbt/">문제 풀기</Link><Link className="button button-ghost" href="/library/">내 자료</Link></div>
       </div>
       {user && <AccountStudy key={user.id} userId={user.id} qualificationNames={qualificationNames} />}
+      </>}
       <AccountReveal className="account-panel account-settings" labelledBy="account-settings-title">
-        <h3 id="account-settings-title">계정 설정</h3>
-        <p className="account-email account-muted">{user?.email}</p>
+        <h3 id="account-settings-title">{profileOnly ? "계정 이메일" : "계정 설정"}</h3>
+        <p className="account-email account-muted">{user?.email?.replace(/^(.).*@/u, "$1•••@")}</p>
         <form className="auth-form account-profile-form" onSubmit={saveProfile}>
           <div className="auth-field"><label htmlFor="profile-name">표시 이름</label><input id="profile-name" value={displayName} onChange={(e) => setDisplayName(e.target.value)} minLength={2} required /></div>
           <button className="button button-primary auth-submit" type="submit" disabled={saving}>{saving ? "저장 중..." : "이름 저장"}</button>
@@ -111,7 +113,8 @@ export function AccountClient({ qualificationNames }: { qualificationNames: Reco
         <p className="account-save-status account-muted" role="status">{message}</p>
         <div className="account-settings-actions">
           {profile?.role === "admin" && <Link className="account-text-link" href="/admin/">관리자 대시보드</Link>}
-          <Link className="account-text-link" href="/account/forgot-password/">비밀번호 변경</Link>
+          <Link className="account-text-link" href="/account/forgot-password/">{profileOnly && <CbtIcon name="lock" size={20}/>}비밀번호 변경{profileOnly && <CbtIcon name="chevron" size={16}/>}</Link>
+          {profileOnly && <Link className="account-text-link" href="/library/"><CbtIcon name="book" size={20}/>내 자료<CbtIcon name="chevron" size={16}/></Link>}
           <button className="account-text-link" type="button" onClick={signOut}>로그아웃</button>
         </div>
       </AccountReveal>

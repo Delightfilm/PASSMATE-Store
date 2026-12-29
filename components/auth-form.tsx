@@ -10,13 +10,14 @@ import { clearPendingOAuth, readRecentLogin, rememberPendingOAuth, rememberRecen
 type Mode = "login" | "signup" | "forgot" | "reset";
 type OAuthProvider = "google" | "kakao";
 
-export function AuthForm({ mode }: { mode: Mode }) {
+export function AuthForm({ mode, returnPath, onDismiss }: { mode: Mode; returnPath?: string; onDismiss?: () => void }) {
+  const [showEmail, setShowEmail] = useState(!onDismiss);
   const router = useRouter();
   const [displayName, setDisplayName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [passwordConfirm, setPasswordConfirm] = useState("");
-  const [nextPath, setNextPath] = useState("/library/");
+  const [nextPath, setNextPath] = useState(() => getSafeNextPath(returnPath ?? null));
   const [busy, setBusy] = useState(false);
   const [oauthBusy, setOAuthBusy] = useState<OAuthProvider | null>(null);
   const [message, setMessage] = useState<{ kind: "error" | "success"; text: string } | null>(null);
@@ -25,6 +26,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
   useEffect(() => {
     if (mode === "login") setRecentLogin(readRecentLogin());
     clearPendingOAuth();
+    if (returnPath) { setNextPath(getSafeNextPath(returnPath)); return; }
     const params = new URLSearchParams(window.location.search);
     setNextPath(getSafeNextPath(params.get("next")));
 
@@ -43,7 +45,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
         }
       });
     }
-  }, [mode, router]);
+  }, [mode, router, returnPath]);
 
   async function signInWithOAuth(provider: OAuthProvider) {
     if (busy || oauthBusy) return;
@@ -86,6 +88,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
         const { data, error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
         if (data.session) rememberRecentLogin("email");
+        onDismiss?.();
         router.replace(nextPath);
         router.refresh();
         return;
@@ -166,7 +169,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
 
   return (
     <div className="account-shell">
-      <h1 className="page-title">{copy.title}</h1>
+      {onDismiss ? <><h2 id="pm-login-heading">로그인</h2><p className="login-lead">계정에 저장한 학습 기록을 다른 기기에서도 확인하세요.</p></> : <h1 className="page-title">{copy.title}</h1>}
       {(mode === "forgot" || mode === "reset") && <p className="page-lead">{copy.lead}</p>}
       <div className={`auth-card${mode === "login" ? " auth-card--login" : ""}`}>
         {supportsOAuth && (
@@ -183,22 +186,24 @@ export function AuthForm({ mode }: { mode: Mode }) {
                 {mode === "login" && recentLogin === "kakao" && <span className="auth-recent-badge" title="이 브라우저에서 최근 로그인한 방식">최근 로그인</span>}
               </button>
             </div>
-            <div className="auth-divider"><span>또는</span></div>
+            {showEmail ? <div className="auth-divider"><span>또는</span></div>
+              : <button className="auth-email-shortcut" type="button" disabled={isBusy} onClick={()=>setShowEmail(true)}>이메일로 로그인{recentLogin==="email" && <small>최근 로그인</small>}</button>}
           </>
         )}
-        <form className="auth-form" onSubmit={submit}>
+        {showEmail && <form className="auth-form" onSubmit={submit}>
           {mode === "signup" && <div className="auth-field"><label htmlFor="display-name">이름</label><input id="display-name" value={displayName} onChange={(e) => setDisplayName(e.target.value)} autoComplete="name" required /></div>}
-          {mode !== "reset" && <div className="auth-field"><label htmlFor="email">이메일</label><input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" required /></div>}
+          {mode !== "reset" && <div className="auth-field"><label htmlFor="email">이메일</label><input autoFocus={!!onDismiss} id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" required /></div>}
           {(mode === "login" || mode === "signup" || mode === "reset") && <div className="auth-field"><label htmlFor="password">{mode === "reset" ? "새 비밀번호" : "비밀번호"}</label><input id="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete={mode === "login" ? "current-password" : "new-password"} minLength={8} required /></div>}
           {(mode === "signup" || mode === "reset") && <div className="auth-field"><label htmlFor="password-confirm">비밀번호 확인</label><input id="password-confirm" type="password" value={passwordConfirm} onChange={(e) => setPasswordConfirm(e.target.value)} autoComplete="new-password" minLength={8} required /></div>}
           <button className="button button-primary button-wide auth-submit auth-method-button" type="submit" disabled={isBusy}>{busy ? "처리 중..." : copy.submit}{mode === "login" && recentLogin === "email" && <span className="auth-recent-badge" title="이 브라우저에서 최근 로그인한 방식">최근 로그인</span>}</button>
-        </form>
+        </form>}
         {message && <p className={`auth-message auth-message--${message.kind}`} role="status">{message.text}</p>}
         {mode === "login" ? (
           <div className="auth-links"><Link href={`/account/signup/${nextQuery}`}>회원가입</Link><Link href="/account/forgot-password/">비밀번호 찾기</Link></div>
         ) : (
           <div className="auth-links"><Link href={`/account/login/${nextQuery}`}>로그인으로 돌아가기</Link></div>
         )}
+        {onDismiss && <button type="button" className="login-skip" onClick={onDismiss}>로그인 없이 계속하기 ›</button>}
       </div>
     </div>
   );

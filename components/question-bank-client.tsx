@@ -21,6 +21,8 @@ import { QuestionMemo, QuestionResponseStats } from "@/components/cbt-question-r
 import { recordQuestionResponses } from "@/lib/cbt-question-stats";
 import { recordInstantReview, saveQuestionMemo } from "@/lib/cbt-review-state";
 import { DailyPractice, ResultCard } from "@/components/study-daily";
+import { SavedQualifications } from "@/components/saved-qualifications";
+import { ResumeExam } from "@/components/learning-shortcuts";
 import { ReturnStudy, Reminder } from "@/components/return-study";
 import { StudyLinks } from "@/components/study-links";
 import { QuestionBankLoading } from "@/components/question-bank-loading";
@@ -213,6 +215,9 @@ function CbtHome({ dataset, store }: { dataset: Dataset; store: LocalStore }) {
   const filtered = category === "전체" ? matching : matching.filter(cert => cert.category === category);
   const groups = categories.map((item) => ({ name: item, certs: filtered.filter((cert) => cert.category === item), total: certs.filter((cert) => cert.category === item).length })).filter((group) => group.certs.length);
   const popular = popularItems(searchItems);
+  const [limit,setLimit] = useState(12);
+  const priority = ["사회복지사 1급",...popular.map(item=>item.name)];
+  const rank=(name:string)=>priority.indexOf(name)<0 ? priority.length : priority.indexOf(name);
   // 전체(검색어 없음): 분류마다 문제 많은 종목만 먼저. 분류를 고르면 그 분류 전부. 검색 결과면 맞는 종목 전부
   const preview = category === "전체" && !word && certs.length > PREVIEW_COUNT;
   const listTop = useRef<HTMLDivElement>(null);
@@ -234,41 +239,32 @@ function CbtHome({ dataset, store }: { dataset: Dataset; store: LocalStore }) {
     window.history.replaceState({}, "", `${url.pathname}${url.search}${url.hash}`);
     if (scroll) scrollToList();
   }
-  const item = (cert: (typeof certs)[number]) => <li key={cert.id}><Link href={href(cert)} className="cbt-dir-item" prefetch={false} title={`기출 시험지 ${examCount(cert).toLocaleString()}개 · 문제 ${questionCount(cert).toLocaleString()}문항`}><strong><HighlightQuery text={cert.name} query={query} /></strong><span>{questionCount(cert).toLocaleString()}문항</span></Link></li>;
+  const item = (cert: (typeof certs)[number]) => <li key={cert.id}><Link href={href(cert)} className="cbt-dir-item" prefetch={false} title={`기출 시험지 ${examCount(cert).toLocaleString()}개 · 문제 ${questionCount(cert).toLocaleString()}문항`}><i aria-hidden="true" data-cert={cert.name}><CbtIcon name="note" size={21}/></i><strong><HighlightQuery text={cert.name} query={query} /></strong><span>자료 {examCount(cert).toLocaleString()}개 · {questionCount(cert).toLocaleString()}문항</span><CbtIcon name="chevron" size={17}/></Link></li>;
   const sorted = (list: typeof certs) => sort === "name" ? [...list].sort(byName) : topByQuestions(list, list.length);
   const multi = certs.length > 1;
   const finder = <CbtHomeSearch key={query} items={searchItems} initialQuery={query}
     onClear={() => chooseCategory(category, false, "")}
     onShowAll={value => chooseCategory("전체", true, value)} />;
-  const summary = <p>{certs.length.toLocaleString("ko-KR")}개 종목 · 기출 {(dataset.totalQuestions ?? dataset.questions.length).toLocaleString("ko-KR")}문항</p>;
+  const top = preview ? [...certs].sort((a,b)=>rank(a.name)-rank(b.name)||questionCount(b)-questionCount(a)) : [];
   return <PageShell>
-    {hasMyStudy(store)
-      ? <CbtMyStudy dataset={dataset} store={store} finder={<>{finder}{summary}</>} />
-      : <div className="study-banner bank-banner">
-          <div className="study-heading"><h2>{builder ? "맞춤 시험지 만들기" : "필기 문제은행"}</h2>{summary}</div>
-          {finder}
-        </div>}
-    {popular.length > 0 && !word && <SubjectShortcuts items={popular} />}
-    {!word && !builder && <><ReturnStudy /><StudyLinks/></>}
+    <div className="clean-bank">
+    <h2>{builder ? "맞춤 시험지 만들기" : "문제은행"}</h2>
+    {finder}
     <div ref={listTop} className="cbt-dir-anchor" id="browse" />
-    {multi && <div className="study-section-heading"><h2>종목 둘러보기</h2></div>}
     {multi && <div ref={chipBar} className="study-filters" role="group" aria-label="종목 분류">{["전체", ...categories].map((name) => <button className={category === name ? "is-active" : ""} aria-pressed={category === name} onClick={() => chooseCategory(name, (listTop.current?.getBoundingClientRect().top ?? 0) < 0)} key={name}>{name}<small>{(name === "전체" ? matching.length : matching.filter((cert) => cert.category === name).length).toLocaleString()}</small></button>)}</div>}
     {word && <div className="cbt-dir-query"><span role="status">‘{query.trim()}’ 검색 결과 <b>{filtered.length.toLocaleString()}개</b></span><button type="button" onClick={() => chooseCategory(category, false, "")}>검색 지우기</button></div>}
     {!preview && !word && multi && category !== "전체" && <div className="cbt-dir-sort" role="group" aria-label="정렬"><button type="button" aria-pressed={sort === "count"} onClick={() => setSort("count")}>문제 많은 순</button><button type="button" aria-pressed={sort === "name"} onClick={() => setSort("name")}>가나다순</button></div>}
-    {groups.length ? groups.map((group) => {
-      if (preview) {
-        const top = topByQuestions(group.certs);
-        return <section className="cbt-dir-section" key={group.name}>
-          <div className="cbt-dir-head"><h2>{group.name}<small>{group.total.toLocaleString()}개<span className="cbt-dir-hint"> · 문제 많은 순</span></small></h2>{group.total > top.length && <button type="button" className="cbt-dir-more" onClick={() => chooseCategory(group.name, true)}>{group.name} {group.total.toLocaleString()}개 모두 보기<span aria-hidden="true">→</span></button>}</div>
-          <ul className="cbt-dir-list is-preview">{top.map(item)}</ul>
-          {group.total > top.length && <button type="button" className="cbt-dir-more-bottom" onClick={() => chooseCategory(group.name, true)}>{group.name} {group.total.toLocaleString()}개 모두 보기</button>}
-        </section>;
-      }
+    {preview ? <section className="cbt-dir-section">
+      <h3>종목 {top.length}개</h3>
+      <ul className="cbt-dir-list">{top.slice(0,limit).map(item)}</ul>
+      {limit<top.length && <button className="show-more" onClick={()=>setLimit(limit+24)}>더 보기 <CbtIcon name="down" size={18}/></button>}
+    </section> : groups.length ? groups.map((group) => {
       return <section className="cbt-dir-section" key={group.name}>
         {multi && <div className="cbt-dir-head"><h2>{group.name}<small>{group.certs.length.toLocaleString()}개</small></h2></div>}
         <ul className="cbt-dir-list">{(word ? sortSearchResults(group.certs, word) : sorted(group.certs)).map(item)}</ul>
       </section>;
     }) : <EmptyState title="검색 결과가 없습니다." action="검색 초기화" onAction={() => chooseCategory("전체", false, "")} />}
+    </div>
   </PageShell>;
 }
 
@@ -307,6 +303,9 @@ function CertDetail({ dataset, cert, store, saveStore, user }: { dataset: Datase
   const [showGuide, setShowGuide] = useState(false);
   const [roundMode, setRoundMode] = useState<GradeMode>("instant");
   // 회차 선택은 마지막으로 푼 회차(풀이 중 우선)가 있는 연도에서 연다. 직접 고른 뒤에는 바꾸지 않는다.
+  const [pickOpen,setPickOpen] = useState(false);
+  const [period,setPeriod] = useState(0);
+  const [showYears,setShowYears] = useState(false);
   const roundPicked = useRef(false);
   useEffect(() => {
     if (roundPicked.current) return;
@@ -322,6 +321,7 @@ function CertDetail({ dataset, cert, store, saveStore, user }: { dataset: Datase
   const displayName = typeof user?.user_metadata?.display_name === "string" ? user.user_metadata.display_name : "수험자";
   useEffect(() => subscribeToLearningLocation(() => {
     const next = readTabState();
+    setPickOpen(window.location.hash==="#rounds");
     setTabState(next === "practical" && !practical ? "exams" : next ?? "exams");
   }), [practical]);
   function setTab(value: typeof tab) { setTabState(value); writeTabState(value); }
@@ -348,19 +348,40 @@ function CertDetail({ dataset, cert, store, saveStore, user }: { dataset: Datase
   const tabPanel = { role: "tabpanel", id: "qb-tabpanel", "aria-labelledby": `qb-tab-${tab}` } as const;
   return <PageShell>
     {/* 종목 이름·회차 수·경로는 서버에서 그린 위쪽 소개(QualificationIntro)에 있어 여기서 다시 보여 주지 않는다 */}
-    {sourceCerts.some((source) => isHistoricalTitle(source.name)) && <p className="cbt-guidance">개편 전 기출도 보관되어 있습니다. 과거 문항의 과목·법령·시험 구성은 현재와 다를 수 있습니다.</p>}
-    {subjectCollection && <p className="cbt-guidance">과목별 기출을 모은 목록입니다. 직렬이나 선택과목을 추정해 완성된 실전 시험지로 합치지 않습니다.</p>}
     {tab === "exams" && <DailyPractice key={cert.id} title={cert.name} slug={certSlug(cert)} questions={practicePool} store={store}
       launch={(ids, label) => begin(ids, [], "instant", null, true, [], "custom", label)} />}
-    <div className="question-bank-tabs" role="tablist" aria-label="학습 방식" onKeyDown={(event) => { if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return; event.preventDefault(); const tabs = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]')); const index = tabs.indexOf(event.target as HTMLButtonElement); const next = event.key === "Home" ? 0 : event.key === "End" ? tabs.length - 1 : (index + (event.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length; tabs[next]?.click(); tabs[next]?.focus(); tabs[next]?.scrollIntoView({ block: "nearest", inline: "nearest" }); }}>{([['exams','회차별 기출'],['subjects','단원별'],['mock','모의시험'],['builder','맞춤 시험지'],...(practical ? [['practical','실기']] as const : []),['records','내 기록']] as const).map(([value, label]) => <button type="button" role="tab" id={`qb-tab-${value}`} aria-controls="qb-tabpanel" aria-selected={tab === value} tabIndex={tab === value ? 0 : -1} className={tab === value ? "is-active" : ""} onClick={() => setTab(value)} key={value} aria-label={label}>{value === "exams" || value === "builder" ? <>
+    <div id="paper-start" className="paper-controls">
+    {tab==="exams" && !pickOpen && <div className="year-index" {...tabPanel}>
+      <div className="clean-heading"><h2>연도별 기출문제</h2>
+        {certSlug(cert)==="사회복지사-1급" && <select aria-label="교시 선택" value={period} onChange={e=>setPeriod(Number(e.target.value))}>
+          <option value={0}>전체 교시</option>{[1,2,3].map(n=><option value={n} key={n}>{n}교시</option>)}</select>}
+      </div>
+      {(showYears ? years : years.slice(0,6)).map(y=>{
+        const entries=certExams.filter(e=>e.year===y);
+        const matches=period ? entries.filter(e=>sourceCerts.some(c=>c.id===e.certId&&c.name.includes(period+"교시"))) : entries;
+        if(!matches.length) return null;
+        return <button key={y} className="year-row" type="button" onClick={()=>{
+          roundPicked.current=true;setYear(y);setSelectedExamId(matches[0].id);setPickOpen(true);
+          requestAnimationFrame(()=>document.querySelector<HTMLButtonElement>(".bk-opt.is-on")?.focus());
+        }}><CbtIcon name="note" size={20}/><strong>{y}년 기출문제</strong><small>{period ? period+"교시" : certSlug(cert)==="사회복지사-1급" && entries.length===3?"1~3교시":entries.length+"개 자료"}</small><b>풀기 <CbtIcon name="chevron" size={16}/></b></button>;
+      })}
+      {years.length > 6 && <button type="button" className="more-years" aria-expanded={showYears} onClick={()=>setShowYears(value=>!value)}>{showYears?"최근 연도만 보기":"이전 연도 "+(years.length-6)+"개 더 보기"}</button>}
+    </div>}
+    {tab==="exams" && pickOpen && <button type="button" className="back-years" onClick={()=>{setTab("exams");setPickOpen(false)}}>‹ 연도별 기출문제</button>}
+    <div className="paper-modes">
+    <div className="question-bank-tabs" role="tablist" aria-label="학습 방식" onKeyDown={(event) => { if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return; event.preventDefault(); const tabs = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]')); const index = tabs.indexOf(event.target as HTMLButtonElement); const next = event.key === "Home" ? 0 : event.key === "End" ? tabs.length - 1 : (index + (event.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length; tabs[next]?.click(); tabs[next]?.focus(); tabs[next]?.scrollIntoView({ block: "nearest", inline: "nearest" }); }}>{([['exams','회차별 기출'],['subjects','단원별'],['mock','모의시험'],['builder','맞춤 시험지'],...(practical ? [['practical','실기']] as const : []),['records','내 기록']] as const).map(([value, label]) => <button type="button" role="tab" id={`qb-tab-${value}`} aria-controls="qb-tabpanel" aria-selected={tab === value} tabIndex={tab === value ? 0 : -1} className={tab === value ? "is-active" : ""} onClick={() => {setPickOpen(value==="exams");setTab(value)}} key={value} aria-label={label}>{value === "exams" || value === "builder" ? <>
       <span className="tab-full">{label}</span><span className="tab-short">{value === "exams" ? "회차별" : "맞춤"}</span>
     </> : label}</button>)}</div>
-    {tab === "exams" && <RoundPicker tabPanel={tabPanel} exams={certExams} years={years} year={year} setYear={(item) => { roundPicked.current = true; setYear(item); setSelectedExamId(certExams.find((exam) => exam.year === item)?.id || ""); }} selectedId={selectedExamId} setSelectedId={(id) => { roundPicked.current = true; setSelectedExamId(id); }} examLabel={examLabel} store={store} mode={roundMode} setMode={setRoundMode} onStart={(examId) => beginExam(examId, roundMode)} onResume={(attempt) => router.push(`/cbt/${encodeURIComponent(certSlug(cert))}/exam/${attempt.id}/`)} />}
+    </div>
+    {tab === "exams" && pickOpen && <RoundPicker tabPanel={tabPanel} exams={certExams} years={years} year={year} setYear={(item) => { roundPicked.current = true; setYear(item); setSelectedExamId(certExams.find((exam) => exam.year === item)?.id || ""); }} selectedId={selectedExamId} setSelectedId={(id) => { roundPicked.current = true; setSelectedExamId(id); }} examLabel={examLabel} store={store} mode={roundMode} setMode={setRoundMode} onStart={(examId) => beginExam(examId, roundMode)} onResume={(attempt) => router.push(`/cbt/${encodeURIComponent(certSlug(cert))}/exam/${attempt.id}/`)} />}
     {tab === "subjects" && <div className="question-bank-grid" {...tabPanel}><section className="question-library-card cbt-subject-card"><CardHead no="02" title="단원 선택" /><div className="cbt-select-all"><button onClick={() => setSelectedSubjects(selectedSubjects.length === subjects.length ? [] : subjects.map((subject) => subject.id))}>{selectedSubjects.length === subjects.length ? "전체 해제" : "전체 선택"}</button><span>{selectedSubjects.length.toLocaleString()}개 선택</span></div><div className="cbt-subject-list">{subjects.map((subject) => { const checked = selectedSubjects.includes(subject.id); const total = dataset.questions.filter((question) => question.subjectId === subject.id).length; return <label className={`cbt-subject-row${checked ? " is-selected" : ""}`} key={subject.id}><CustomCheckbox checked={checked} onChange={() => setSelectedSubjects(checked ? selectedSubjects.filter((id) => id !== subject.id) : [...selectedSubjects, subject.id])} /><strong>{subjectLabel(subject)}</strong><small>{total.toLocaleString()}문항</small></label>; })}</div></section><aside className="question-selection-panel"><span className="eyebrow">단원 연습</span><h2>선택한 단원으로 연습</h2><div className="question-selection-actions"><button className="button button-primary" disabled={!selectedSubjects.length} onClick={() => begin(dataset.questions.filter((question) => selectedSubjects.includes(question.subjectId)).map((question) => question.id), certExams.map((exam) => exam.id), "submit", null)}>시험 시작</button>{!selectedSubjects.length && <small className="cbt-guidance">단원을 1개 이상 선택해 주세요.</small>}</div></aside></div>}
     {tab === "builder" && <div className="question-builder-grid custom-builder" {...tabPanel}><section className="builder-card"><div className="custom-builder-heading"><div><span className="eyebrow">맞춤 출제</span><h2>맞춤 시험지</h2></div><span className="builder-limit-chip">최대 120문항</span></div><fieldset className="cbt-builder-group"><legend>회차 선택</legend><div className="builder-quick"><button type="button" onClick={() => setSelectedExamIds(certExams.map((exam) => exam.id))}>전체</button><button type="button" onClick={() => setSelectedExamIds(certExams.slice(0, 5).map((exam) => exam.id))}>최근 5회</button><button type="button" onClick={() => setSelectedExamIds([])}>해제</button><span>{selectedExamIds.length.toLocaleString()}/{certExams.length.toLocaleString()}회차 선택</span></div><div className="builder-chip-row">{certExams.map((exam) => <button type="button" className={selectedExamIds.includes(exam.id) ? "is-active" : ""} aria-pressed={selectedExamIds.includes(exam.id)} onClick={() => setSelectedExamIds(selectedExamIds.includes(exam.id) ? selectedExamIds.filter((id) => id !== exam.id) : [...selectedExamIds, exam.id])} key={exam.id}>{exam.year}년 {examLabel(exam)}</button>)}</div></fieldset><fieldset className="cbt-builder-group"><legend>출제 대상</legend><div className="builder-chip-row">{([['all','전체'],['unanswered','안 푼 문제'],['wrong','틀렸던 문제'],['bookmark','북마크']] as const).map(([value, label]) => <button type="button" className={target === value ? "is-active" : ""} aria-pressed={target === value} onClick={() => setTarget(value)} key={value}>{label}</button>)}</div></fieldset><label className="builder-field-label">문제 순서<select value={order} onChange={(event) => setOrder(event.target.value as typeof order)}><option value="random">섞어서</option><option value="ordered">회차순</option></select></label></section><aside className="builder-summary-card custom-builder-summary"><span className="eyebrow">시험지 구성</span><h2>문항 수와 진행 방식</h2><div className="builder-subject-counts">{subjects.map((subject) => <div className="builder-subject-count" key={subject.id}><div><label htmlFor={`builder-count-${subject.id}`}>{subjectLabel(subject)}</label><small>가용 {dataset.questions.filter((question) => question.subjectId === subject.id).length.toLocaleString()}문항</small></div><QuestionCountInput id={`builder-count-${subject.id}`} label={subjectLabel(subject)} value={builderCounts[subject.id] ?? 0} onChange={(value) => setBuilderCounts((counts) => ({ ...counts, [subject.id]: value }))} /></div>)}</div><div className="builder-total"><span>총 문항 수</span><strong>{Object.values(builderCounts).reduce((sum, value) => sum + value, 0)}문항</strong></div>{Object.values(builderCounts).reduce((sum, value) => sum + value, 0) > 120 && <p className="builder-warning" role="alert">120문항을 넘었습니다. 한 문제씩 학습 모드로 풀어 보세요.</p>}<div className="builder-summary-fields"><label>제한시간<select value={timeLimit === null ? "none" : timeLimit} onChange={(event) => setTimeLimit(event.target.value === "none" ? null : Number(event.target.value))}><option value="60">60분</option><option value="30">30분</option><option value="90">90분</option><option value="none">제한 없음</option></select></label><label>채점 방식<select value={gradeMode} onChange={(event) => setGradeMode(event.target.value as GradeMode)}><option value="submit">제출 후 채점</option><option value="instant">즉시 채점</option></select></label></div><div className="builder-action-row"><button className="button button-primary" disabled={!selectedExamIds.length || !pool.length || Object.values(builderCounts).reduce((sum, value) => sum + value, 0) < 1 || Object.values(builderCounts).reduce((sum, value) => sum + value, 0) > 120} onClick={beginBuilder}>시험지 시작</button>{user && <button className="button button-secondary" onClick={() => { const builderTotal = Object.values(builderCounts).reduce((sum, value) => sum + value, 0); const config = { certId: cert.id, certSlug: certSlug(cert), examIds: selectedExamIds, subjectIds: selectedSubjects, count: builderTotal, order, target, gradeMode, timeLimitMinutes: timeLimit }; saveStore({ ...store, presets: [...store.presets, { name: `${cert.name} 맞춤 시험지`, config }] }); setToast("맞춤 시험지를 저장했습니다."); }}>시험지 저장</button>}</div></aside></div>}
     {tab === "mock" && <div className="mock-exam-layout" {...tabPanel}><section className="mock-exam-card mock-preflight"><h2>{cert.name}</h2><label className="builder-field-label">연습할 자료<select aria-label="모의시험 자료 범위" value={mockSourceId} onChange={(event) => setMockSourceId(event.target.value)}>{!subjectCollection && <><option value="current">{currentSources.length ? "개편 전 표시 없는 자료" : "보유 과거 기출"}</option><option value="all">전체 자료 · 개편 전 기출 포함</option></>}{sourceCerts.map((source) => <option value={source.id} key={source.id}>{sourceVariantLabel(source) || source.name}</option>)}</select></label><strong className="mock-preflight-total">{mockExam.questionCount}문항 · {mockExam.durationMinutes}분</strong><p>100점 만점 · 합격 기준 {mockExam.passScore}점 이상</p><div className="mock-subject-list">{mockPlan.quotas.filter((quota) => quota.count > 0).map((quota) => { const subject = subjects.find((item) => item.id === quota.subjectId); return <div key={quota.subjectId}><span>{subject ? subjectLabel(subject) : "기타"}</span><strong>{quota.count}문항</strong></div>; })}</div>{mockPlan.reference && <p className="mock-reference">{mockPlan.papers > 1 ? `최근 ${mockPlan.papers}회차` : `${mockPlan.reference.year}년 ${mockPlan.reference.round}`} 시험지 과목 구성 기준</p>}<div className="mock-candidate"><span>수험자 <b>{displayName}</b></span></div></section><aside className="mock-exam-start"><h2>모의시험</h2><p className="mock-rights">{CBT_RIGHTS_NOTICE}</p><label className="mock-guide-toggle"><input type="checkbox" checked={showGuide} onChange={(event) => setShowGuide(event.target.checked)} />시험 전 안내 보기</label><button className="button button-primary" disabled={!mockExam.questionCount} onClick={() => showGuide ? setGuideOpen(true) : setStartExamId("__mock__")}>{showGuide ? "안내 보기 →" : "시험 시작"}</button><small>전체 {mockQuestions.length.toLocaleString()}문항에서 과목별 무작위 출제</small></aside></div>}
     {tab === "practical" && practical && <div {...tabPanel}><PracticalTabBySlug slug={certSlug(cert)} /></div>}
     {tab === "records" && <div {...tabPanel}><Records cert={cert} dataset={dataset} store={store} /></div>}
+    {sourceCerts.some((source) => isHistoricalTitle(source.name)) && <p className="cbt-guidance">개편 전 기출도 보관되어 있습니다. 과거 문항의 과목·법령·시험 구성은 현재와 다를 수 있습니다.</p>}
+    {subjectCollection && <p className="cbt-guidance">과목별 기출을 모은 목록입니다. 직렬이나 선택과목을 추정해 완성된 실전 시험지로 합치지 않습니다.</p>}
+    </div>
     {startExamId && <StartModal exam={startExamId === "__mock__" ? mockExam : certExams.find((exam) => exam.id === startExamId)!} gradeMode={gradeMode} setGradeMode={setGradeMode} onClose={() => setStartExamId("")} onStart={startExamId === "__mock__" ? beginMock : () => beginExam()} />}
     {guideOpen && <Modal title="시험 전 안내" onClose={() => setGuideOpen(false)}><MockExamGuide name={displayName} onStart={() => { setGuideOpen(false); setStartExamId("__mock__"); }} /></Modal>}
     <Toast message={toast} onDone={() => setToast("")} />
@@ -771,11 +792,13 @@ function LearningScreen({ mode, dataset, store, saveStore, user, authReady }: { 
     router.push(`/cbt/${encodeURIComponent(certSlug(cert))}/exam/${id}/`);
   }
 
-  const recTabs = [["wrong-notes", "오답노트"], ["bookmarks", "북마크"], ["history", "내 기록"]] as const;
+  const recTabs = [["history", "학습 기록"], ["wrong-notes", "오답노트"], ["bookmarks", "북마크"]] as const;
   return <PageShell><div className="bk-rec">
-    <div className="bk-rec-head"><h1>{title}</h1>
+    <div className="bk-rec-head"><h1>{mode==="history"?"내 학습":title}</h1>
       <nav className="bk-rec-tabs" aria-label="내 학습">{recTabs.map(([key, label]) => <Link href={`/cbt/${key}/`} aria-current={key === mode ? "page" : undefined} key={key}>{label}</Link>)}</nav>
     </div>
+    {mode==="history" && <><ResumeExam inHistory/><ReturnStudy/>{hasMyStudy(store) && <details className="history-more"><summary>이어 풀기 · 최근 학습</summary><CbtMyStudy dataset={dataset} store={store} finder={<Link href="/cbt/">다른 시험 찾기</Link>}/></details>}</>}
+    {mode==="bookmarks" && <SavedQualifications/>}
     {guestNote}
     {(mode !== "bookmarks" || hasBookmarks) && <div className="cbt-learning-filters" aria-label="학습 필터">
       <select aria-label="종목 필터" value={certId} onChange={(event) => { setCertId(event.target.value); setSubjectId("all"); resetPage(); }}><option value="all">전체 종목</option>{dataset.certs.map((cert) => <option value={cert.id} key={cert.id}>{cert.name}</option>)}</select>
