@@ -145,13 +145,16 @@ export function SubjectSkeleton({ social, practical }: { social: boolean; practi
 
 export function RecordsSkeleton({ mode, count }: { mode: "history" | "wrong-notes" | "bookmarks"; count: number }) {
   const wrong = mode === "wrong-notes";
+  const emptyTitle = mode === "history" ? "응시 기록이 없습니다." : wrong ? "조건에 맞는 오답이 없습니다." : "저장한 북마크가 없습니다.";
   const filters = mode === "history" ? [240] : wrong ? [240, count ? 126 : 98, 104, 134] : count ? [240, 126] : [];
   return <DelayedSkeleton label="학습 기록을 불러오는 중">
     {filters.length > 0 && <div className="cbt-learning-filters">
       {filters.map((width, i) => <select key={i} disabled style={{ width }} className="sk-bone" />)}
     </div>}
     {count === 0 ? <div className="question-empty cbt-empty">
-      <Bone w="min(65%, 195px)" h={26} /><Bone w={108} h={48} r={11} />
+      {/* Preserve the real line box and responsive action width without a live link. */}
+      <strong className="sk-bone"><span>{emptyTitle}</span></strong>
+      <span className="button button-primary sk-bone"><span>{mode === "history" ? "종목 선택" : "문제 풀기"}</span></span>
     </div> : <section className="records-card">
       {mode === "history" ? <h2><Ink w={86} /></h2> : <div className="cbt-section-head"><h2><Ink w={95} /></h2><Bone w="min(100%, 185px)" h={44} r={10} /></div>}
       {wrong && <p className="cbt-list-range"><Ink w="min(100%, 25em)" /> <a><Ink w="14em" /></a></p>}
