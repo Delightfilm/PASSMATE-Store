@@ -15,7 +15,7 @@ const number=(value:number|null|undefined)=>typeof value==='number'?value.toLoca
 const date=(value:string|null)=>value?new Date(value).toLocaleString('ko-KR',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}):'기록 없음';
 const providerName=(value:string)=>({email:'이메일',google:'Google',kakao:'카카오'})[value]||'기타';
 
-function useAdminReport<T>(name:string,input:object,revision=0){
+export function useAdminReport<T>(name:string,input:object,revision=0){
   const key=JSON.stringify(input);
   const [state,setState]=useState<{key:string;data:T|null;error:string;busy:boolean}>({key:'',data:null,error:'',busy:true});
   useEffect(()=>{
@@ -32,7 +32,7 @@ function useAdminReport<T>(name:string,input:object,revision=0){
         const result=await response.json() as T;
         if(active)setState({key,data:result,error:'',busy:false});
       }catch(error){
-        if(active){const code=error instanceof Error?error.message:'';setState({key,data:null,busy:false,error:code==='permission'||code==='session'?'관리자 로그인과 권한을 확인해 주세요.':code==='configuration'?'회원 조회 서버 연결이 필요합니다. 배포 설정을 확인한 뒤 다시 조회해 주세요.':'데이터를 불러오지 못했습니다. 다시 조회해 주세요.'});}
+        if(active){const code=error instanceof Error?error.message:'';setState({key,data:null,busy:false,error:code==='permission'||code==='session'?'관리자 로그인과 권한을 확인해 주세요.':code==='configuration'?'관리자 조회 서버 연결이 필요합니다. 배포 설정을 확인한 뒤 다시 조회해 주세요.':'데이터를 불러오지 못했습니다. 다시 조회해 주세요.'});}
       }finally{clearTimeout(timeout);}
     })();
     return()=>{active=false;clearTimeout(timeout);controller.abort();};

@@ -3,3 +3,4 @@ export function createGoogleAnalyticsClient(config:{propertyId:string;serviceAcc
 export function buildReportRequests(request:AnalyticsRequest):{kind:'standard'|'realtime';body:Record<string,unknown>}[];
 export function normalizeReports(request:AnalyticsRequest,replies:unknown[],meta:AnalyticsResponse['meta']):ReportData;
 export function assertReportCompatible(requested:{dimensions?:{name:string}[];metrics?:{name:string}[]},reply:{dimensionCompatibilities?:{dimensionMetadata?:{apiName:string};compatibility:string}[];metricCompatibilities?:{metricMetadata?:{apiName:string};compatibility:string}[]}):void;
+export function createGoogleSearchClient(config:Parameters<typeof createGoogleAnalyticsClient>[0]):(body:unknown)=>Promise<unknown>;

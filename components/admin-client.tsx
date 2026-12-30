@@ -13,6 +13,7 @@ import { CbtIcon } from "./cbt-icons";
 const AdminAnalytics = dynamic(() => import("@/components/admin-analytics").then(module => module.AdminAnalytics), { loading: () => <p role="status">방문 분석을 여는 중입니다.</p> });
 const AdminTrafficAggregate = dynamic(() => import("@/components/admin-traffic-aggregate").then(module => module.AdminTrafficAggregate), { loading: () => <p role="status">자체 집계를 여는 중입니다.</p> });
 const AdminExamUsage = dynamic(() => import("@/components/admin-exam-usage").then(module => module.AdminExamUsage), { loading: () => <p role="status">인기 시험을 여는 중입니다.</p> });
+const AdminOperations = dynamic(() => import("@/components/admin-operations"), { loading: () => <p role="status">운영 현황을 여는 중입니다.</p> });
 const AdminMembers = dynamic(() => import("@/components/admin-members").then(module => module.AdminMembers), { loading: () => <p role="status">회원 관리를 여는 중입니다.</p> });
 const AdminAudienceOverview = dynamic(() => import("@/components/admin-members").then(module => module.AdminAudienceOverview), { loading: () => <p role="status">방문·회원 현황을 여는 중입니다.</p> });
 
@@ -612,7 +613,7 @@ export function AdminClient() {
         <header className="store-admin-topbar">
           <AdminMenuDialog active={activeMenu} select={navigate} />
           <h1 tabIndex={-1} ref={titleRef}>{menuTitle(activeMenu)}</h1>
-          {activeMenu === "overview" && (
+          {(activeMenu === "overview" || activeMenu === "operations") && (
             <div className="ops-period" role="group" aria-label="방문과 가입 집계 기간">
               {([7, 30] as const).map(n => <button type="button" key={n} aria-pressed={n === days} onClick={() => setDays(n)}>최근 {n}일</button>)}
             </div>
@@ -626,6 +627,7 @@ export function AdminClient() {
         {error && <p className="auth-message auth-message--error" role="alert">{error}</p>}
         {notice && <p className="auth-message auth-message--success" role="status">{notice}</p>}
 
+        {activeMenu === "operations" && <AdminOperations revision={audienceRevision} days={days} navigate={navigate} />}
         {activeMenu === "questionBank" && <QuestionBankAdmin />}
         {activeMenu === "analytics" && <AdminTrafficAggregate initialDays={days} />}
         {activeMenu === "ga4Analytics" && <AdminAnalytics />}
@@ -635,6 +637,7 @@ export function AdminClient() {
         {activeMenu === "overview" && (
           <section className="store-admin-view">
             <AdminAudienceOverview days={days} revision={audienceRevision} onMembers={() => navigate("members")} onTraffic={() => navigate("analytics")} />
+            <AdminOperations summary revision={audienceRevision} days={days} navigate={navigate} />
             <div className="ops-lower">
               <section className="admin-panel ops-tasks">
                 <h2>확인할 항목</h2>

@@ -4,6 +4,7 @@ import { CbtIcon } from "./cbt-icons";
 
 const menu = {
   overview: ["대시보드", "M3 3h7v8H3z M14 3h7v5h-7z M3 15h7v6H3z M14 12h7v9h-7z"],
+  operations: ["운영 리포트", "M4 3h16v18H4z M8 7h8M8 11h4M8 17v-2m4 2v-3m4 3v-6"],
   analytics: ["방문 분석", "M3 3v18h18M7 15l5-6 3 3 6-8"],
   members: ["회원 관리", "M15 20v-1a5 5 0 0 0-5-5H7a5 5 0 0 0-5 5v1M12.5 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0M16 4a3.4 3.4 0 0 1 0 6.5M18 14q4 1 4 6"],
   examUsage: ["인기 시험", "M6 3h12v5a6 6 0 0 1-12 0z M6 5H2q0 6 5 6M18 5h4q0 6-5 6 M12 14v6m-4 1h8"],
@@ -21,7 +22,7 @@ export type MenuKey = keyof typeof menu;
 export const menuTitle = (key: MenuKey) => menu[key][0];
 
 const groups: [string, MenuKey[]][] = [
-  ["운영 현황", ["overview", "analytics", "members", "examUsage", "ga4Analytics"]],
+  ["운영 현황", ["overview", "operations", "analytics", "members", "examUsage", "ga4Analytics"]],
   ["학습 · 상품", ["questionBank", "products", "versions"]],
   ["주문 · 발행", ["orders", "issuance"]],
   ["시스템", ["test", "settings"]],

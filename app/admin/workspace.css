@@ -364,3 +364,59 @@ body:has(.pm-admin) .site-header--admin .service-switcher__tab:hover {color:var(
   .pm-admin .analytics-metrics:has(>.analytics-metric:nth-child(3):last-child) .analytics-metric {padding-inline:9px}
   .ops-mobile dialog {padding-inline:12px}
 }
+
+/* Operations summary and detailed, read-only reports */
+.pm-admin .op-goal,.op-grid header,.op-meter>div,.op-health li,.op-wait {display:flex;align-items:center;justify-content:space-between;gap:12px}
+.pm-admin .op-goal {gap:clamp(22px,4vw,56px);padding-block:18px}
+.op-goal>div:first-child {flex:none}
+.op-goal span,.op-report p,.op-wait,.op-metrics dt {font-size:14px;line-height:1.55;color:var(--muted)}
+.op-goal strong {font-size:23px;color:var(--ink)}
+.op-meter {flex:1;min-width:0}
+.op-meter b {color:var(--blue);font-size:18px}
+.op-meter progress {display:block;width:100%;margin:8px 0;height:8px;appearance:none;background:#eaf0fa;border:0;border-radius:6px;overflow:hidden}
+.op-meter progress::-webkit-progress-bar {background:#eaf0fa}
+.op-meter progress::-webkit-progress-value {background:var(--blue);border-radius:6px}
+.op-meter progress::-moz-progress-bar {background:var(--blue);border-radius:6px}
+.pm-admin :is(.op-wait,.op-goal,.op-grid) :is(button,a) {border:0;background:none;padding:0;display:inline-flex;align-items:center;gap:6px;min-height:44px;font-size:14px;color:var(--blue);font-weight:650;white-space:nowrap;text-decoration:none}
+.pm-admin .op-goal button {padding-inline:15px;background:#edf4ff;border-radius:10px}
+.op-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space)}
+.pm-admin .op-grid>section {display:block}
+.op-grid header {margin:-6px 0 4px}
+.op-grid h3 {font-size:17px;color:var(--ink);margin:24px 0 10px}
+.op-report p {margin:7px 0 0;word-break:keep-all;overflow-wrap:anywhere}
+.op-report p.op-period {margin:0}
+.op-metrics {display:flex;gap:8px;margin:14px 0 16px}
+.op-metrics div {flex:1;min-width:0}
+.op-metrics dd {color:var(--ink);font-size:clamp(21px,2vw,28px);font-weight:740;line-height:1.35;margin:3px 0 0;overflow-wrap:anywhere}
+.op-health {padding:0;margin:4px 0 12px;list-style:none}
+.op-health li {border-bottom:1px solid var(--line);min-height:38px;font-size:14px}
+.op-health li b {margin-left:auto;color:#b54322}
+.op-health li b[data-ok=true] {color:#00756a}
+.op-health li span:last-child {color:var(--muted);text-align:right;min-width:68px}
+.pm-admin .op-table {width:100%;min-width:0;table-layout:fixed;border-collapse:collapse;margin:12px 0;font-size:14px;line-height:1.45}
+.pm-admin .op-table :is(td,th) {font-size:inherit;text-align:right;padding:9px 6px;white-space:normal;overflow-wrap:anywhere;border:0;border-bottom:1px solid var(--line);color:var(--ink)}
+.pm-admin .op-table th {background:var(--soft);color:var(--muted);font-weight:600}
+.pm-admin .op-table :is(td,th):first-child {text-align:left;width:56%;font-weight:600}
+@media(max-width:900px){
+  .op-grid {grid-template-columns:minmax(0,1fr)}
+  .pm-admin .op-goal {gap:18px}
+}
+@media(max-width:680px){
+  .pm-admin .op-goal {display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+  .op-goal>div:first-child {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 8px}
+  .op-goal strong {font-size:20px}
+  .op-goal button {justify-content:center}
+  .pm-admin .op-grid h2,.pm-admin .op-goal h2 {font-size:18px}
+  .op-grid header {gap:6px}
+  .op-grid h3 {font-size:16px}
+  .op-goal span,.pm-admin .op-table,.op-metrics dt,.op-report p,.op-health li {font-size:13px}
+  .op-metrics dd {font-size:clamp(16px,5vw,22px)}
+  .pm-admin .op-table :is(td,th) {padding:9px 4px}
+}
+@media(max-width:380px){
+  .pm-admin .store-admin-topbar:has(.ops-period) {flex-wrap:wrap}
+  .pm-admin .store-admin-topbar:has(.ops-period) .ops-period {order:4;width:100%}
+  .pm-admin .store-admin-topbar:has(.ops-period) .ops-period button {flex:1}
+  .op-health li {gap:5px}
+  .op-health li span:last-child {min-width:57px}
+}
