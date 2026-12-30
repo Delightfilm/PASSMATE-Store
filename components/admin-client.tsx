@@ -2,30 +2,19 @@
 
 import Link from "next/link";
 import dynamic from "next/dynamic";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { getPublicSupabaseConfig } from "@/lib/public-supabase-config";
 import { getSupabaseBrowserClient } from "@/lib/supabase-browser";
 import { QuestionBankAdmin } from "@/components/question-bank-admin";
+import { AdminIcon, AdminMenuDialog, AdminNavigation, menuTitle, type MenuKey } from "./admin-navigation";
+import { CbtIcon } from "./cbt-icons";
+
 const AdminAnalytics = dynamic(() => import("@/components/admin-analytics").then(module => module.AdminAnalytics), { loading: () => <p role="status">방문 분석을 여는 중입니다.</p> });
 const AdminTrafficAggregate = dynamic(() => import("@/components/admin-traffic-aggregate").then(module => module.AdminTrafficAggregate), { loading: () => <p role="status">자체 집계를 여는 중입니다.</p> });
 const AdminExamUsage = dynamic(() => import("@/components/admin-exam-usage").then(module => module.AdminExamUsage), { loading: () => <p role="status">인기 시험을 여는 중입니다.</p> });
 const AdminMembers = dynamic(() => import("@/components/admin-members").then(module => module.AdminMembers), { loading: () => <p role="status">회원 관리를 여는 중입니다.</p> });
 const AdminAudienceOverview = dynamic(() => import("@/components/admin-members").then(module => module.AdminAudienceOverview), { loading: () => <p role="status">방문·회원 현황을 여는 중입니다.</p> });
-
-type MenuKey =
-  | "overview"
-  | "members"
-  | "analytics"
-  | "ga4Analytics"
-  | "examUsage"
-  | "products"
-  | "questionBank"
-  | "versions"
-  | "orders"
-  | "issuance"
-  | "test"
-  | "settings";
 
 type Summary = {
   orders_total: number;
@@ -241,28 +230,21 @@ function statusLabel(value: string | null): string {
   return value ? labels[value] ?? value : "-";
 }
 
-function menuTitle(menu: MenuKey): string {
-  const titles: Record<MenuKey, string> = {
-    overview: "대시보드",
-    members: "회원 관리",
-    analytics: "방문 분석",
-    ga4Analytics: "GA4 동의자 분석",
-    examUsage: "인기 시험",
-    products: "상품 관리",
-    questionBank: "문제은행 관리",
-    versions: "콘텐츠 · 버전",
-    orders: "주문 관리",
-    issuance: "발행 · 다운로드",
-    test: "테스트 센터",
-    settings: "관리자 설정",
-  };
-  return titles[menu];
-}
-
 export function AdminClient() {
   const router = useRouter();
   const [access, setAccess] = useState<"loading" | "admin" | "denied">("loading");
   const [activeMenu, setActiveMenu] = useState<MenuKey>("overview");
+  const [days, setDays] = useState<7 | 30>(7);
+  const [refreshing, setRefreshing] = useState(false);
+  const editorTrigger = useRef<HTMLButtonElement | null>(null);
+  const titleRef = useRef<HTMLHeadingElement>(null);
+
+  function navigate(menu: MenuKey) {
+    setActiveMenu(menu);
+    window.scrollTo({ top: 0, behavior: "instant" });
+    requestAnimationFrame(() => titleRef.current?.focus({ preventScroll: true }));
+  }
+
   const [audienceRevision, setAudienceRevision] = useState(0);
   const [summary, setSummary] = useState<Summary | null>(null);
   const [orders, setOrders] = useState<OrderRow[]>([]);
@@ -449,16 +431,20 @@ export function AdminClient() {
   }, [router]);
 
   async function refresh() {
+    if (refreshing) return;
     setAudienceRevision(value => value + 1);
     const accessToken = await token();
     if (!accessToken) return;
     setError("");
     setNotice("");
+    setRefreshing(true);
     try {
       await loadAll(accessToken);
     } catch (refreshError) {
       console.error("[PASSMATE] admin refresh failed", refreshError);
       setError("새로고침에 실패했습니다.");
+    } finally {
+      setRefreshing(false);
     }
   }
 
@@ -601,7 +587,7 @@ export function AdminClient() {
   }
 
   if (access === "loading") {
-    return <p className="admin-loading">관리자 계정을 확인하고 있습니다...</p>;
+    return <p className="admin-loading" role="status">관리자 계정을 확인하고 있습니다...</p>;
   }
 
   if (access === "denied") {
@@ -619,133 +605,62 @@ export function AdminClient() {
   return (
     <div className="store-admin-shell">
       <aside className="store-admin-sidebar">
-        <AdminNavGroup label="관리">
-          <AdminNavButton active={activeMenu === "overview"} onClick={() => setActiveMenu("overview")}>
-            홈
-          </AdminNavButton>
-          <AdminNavButton active={activeMenu === "analytics"} onClick={() => setActiveMenu("analytics")}>
-            방문 분석
-          </AdminNavButton>
-          <AdminNavButton active={activeMenu === "members"} onClick={() => setActiveMenu("members")}>
-            회원 관리
-          </AdminNavButton>
-          <AdminNavButton active={activeMenu === "examUsage"} onClick={() => setActiveMenu("examUsage")}>
-            인기 시험
-          </AdminNavButton>
-          <AdminNavButton active={activeMenu === "ga4Analytics"} onClick={() => setActiveMenu("ga4Analytics")}>
-            GA4 동의자 분석
-          </AdminNavButton>
-        </AdminNavGroup>
-
-        <AdminNavGroup label="상품 · 데이터">
-          <AdminNavButton active={activeMenu === "products"} onClick={() => setActiveMenu("products")}>
-            상품 관리
-          </AdminNavButton>
-          <AdminNavButton active={activeMenu === "questionBank"} onClick={() => setActiveMenu("questionBank")}>
-            문제은행
-          </AdminNavButton>
-          <AdminNavButton active={activeMenu === "versions"} onClick={() => setActiveMenu("versions")}>
-            콘텐츠 · 버전
-          </AdminNavButton>
-        </AdminNavGroup>
-
-        <AdminNavGroup label="주문 · 발행">
-          <AdminNavButton active={activeMenu === "orders"} onClick={() => setActiveMenu("orders")}>
-            주문 관리
-          </AdminNavButton>
-          <AdminNavButton active={activeMenu === "issuance"} onClick={() => setActiveMenu("issuance")}>
-            발행 · 다운로드
-          </AdminNavButton>
-        </AdminNavGroup>
-
-        <AdminNavGroup label="도구">
-          <AdminNavButton active={activeMenu === "test"} onClick={() => setActiveMenu("test")}>
-            테스트 센터
-          </AdminNavButton>
-          <AdminNavButton active={activeMenu === "settings"} onClick={() => setActiveMenu("settings")}>
-            관리자 설정
-          </AdminNavButton>
-        </AdminNavGroup>
-
-        <div className="store-admin-sidebar-foot">
-          <Link href="/question-bank/">문제은행 열기 ↗</Link>
-          <Link href="/products/">스토어 열기 ↗</Link>
-          <Link href="/library/">내 자료 열기 ↗</Link>
-        </div>
+        <AdminNavigation active={activeMenu} select={navigate} />
       </aside>
 
-      <main className="store-admin-main">
+      <div className="store-admin-main">
         <header className="store-admin-topbar">
-          <div>
-            <h1>{menuTitle(activeMenu)}</h1>
-          </div>
-          <button className="button button-ghost" type="button" onClick={refresh}>
-            새로고침
-          </button>
+          <AdminMenuDialog active={activeMenu} select={navigate} />
+          <h1 tabIndex={-1} ref={titleRef}>{menuTitle(activeMenu)}</h1>
+          {activeMenu === "overview" && (
+            <div className="ops-period" role="group" aria-label="방문과 가입 집계 기간">
+              {([7, 30] as const).map(n => <button type="button" key={n} aria-pressed={n === days} onClick={() => setDays(n)}>최근 {n}일</button>)}
+            </div>
+          )}
+          {!["analytics", "ga4Analytics", "examUsage", "members", "questionBank"].includes(activeMenu) &&
+            <button className="ops-refresh" type="button" aria-label="새로고침" title="새로고침" disabled={refreshing} onClick={refresh}>
+              <AdminIcon name="refresh" />
+            </button>}
         </header>
 
-        {error && <p className="auth-message auth-message--error">{error}</p>}
-        {notice && <p className="auth-message auth-message--success">{notice}</p>}
+        {error && <p className="auth-message auth-message--error" role="alert">{error}</p>}
+        {notice && <p className="auth-message auth-message--success" role="status">{notice}</p>}
 
         {activeMenu === "questionBank" && <QuestionBankAdmin />}
-        {activeMenu === "analytics" && <AdminTrafficAggregate />}
+        {activeMenu === "analytics" && <AdminTrafficAggregate initialDays={days} />}
         {activeMenu === "ga4Analytics" && <AdminAnalytics />}
         {activeMenu === "examUsage" && <AdminExamUsage />}
-        {activeMenu === "members" && <AdminMembers revision={audienceRevision} />}
+        {activeMenu === "members" && <AdminMembers revision={audienceRevision} initialDays={days} />}
 
         {activeMenu === "overview" && (
           <section className="store-admin-view">
-            <AdminAudienceOverview revision={audienceRevision} onMembers={() => setActiveMenu("members")} onTraffic={() => setActiveMenu("analytics")} />
-            <div className="admin-overview">
-              <DashboardMetric label="전체 상품" value={products.length} note="등록 데이터" />
-              <DashboardMetric label="판매중" value={activeProducts} note="고객 노출" />
-              <DashboardMetric label="전체 주문" value={summary?.orders_total ?? 0} note="누적" />
-              <DashboardMetric label="결제 완료" value={summary?.orders_paid ?? 0} note="paid" />
-              <DashboardMetric label="자료 완료" value={summary?.orders_ready ?? 0} note="다운로드 가능" />
-              <DashboardMetric label="오늘 다운로드" value={summary?.downloads_today ?? 0} note="오늘" />
-            </div>
-
-            <div className="admin-home-grid">
-              <section className="admin-panel">
-                <div className="admin-panel-head">
-                  <div>
-                    <span className="eyebrow">QUICK</span>
-                    <h2>빠른 작업</h2>
-                  </div>
-                </div>
-                <div className="admin-home-actions">
-                  <button type="button" onClick={() => setActiveMenu("products")}>
-                    <b>상품 데이터 수정</b>
-                    <span>가격 · 문구 · 구성 · 공개상태</span>
-                  </button>
-                  <Link href="/admin/products/preview/?code=PM-SS3-CORE">
-                    <b>무대음향 상품 미리보기</b>
-                    <span>비공개 테스트 상품 확인</span>
-                  </Link>
-                  <button type="button" onClick={() => setActiveMenu("versions")}>
-                    <b>버전 확인</b>
-                    <span>초안 · 게시 · 보관 상태</span>
-                  </button>
-                  <button type="button" onClick={() => setActiveMenu("test")}>
-                    <b>판매 흐름 테스트</b>
-                    <span>스토어 · Library · 미리보기</span>
-                  </button>
+            <AdminAudienceOverview days={days} revision={audienceRevision} onMembers={() => navigate("members")} onTraffic={() => navigate("analytics")} />
+            <div className="ops-lower">
+              <section className="admin-panel ops-tasks">
+                <h2>확인할 항목</h2>
+                <div className="admin-attention-list">
+                  <StatusLine label="발행 대기" value={summary && summary.jobs_queued + summary.jobs_retry_wait} onClick={() => navigate("issuance")} />
+                  <StatusLine label="수동 확인 필요" value={summary?.jobs_dead_letter} onClick={() => navigate("issuance")} alert />
+                  <StatusLine label="자료 무결성 확인" value={summary?.artifacts_integrity_attention} onClick={() => navigate("issuance")} alert />
+                  <StatusLine label="결제 대기 주문" value={summary?.orders_payment_pending} onClick={() => navigate("orders")} />
+                  <StatusLine label="비공개 상품" value={summary && products.length - activeProducts} onClick={() => { setSearch(""); setStatusFilter("inactive"); navigate("products"); }} />
                 </div>
               </section>
-
-              <section className="admin-panel">
-                <div className="admin-panel-head">
-                  <div>
-                    <span className="eyebrow">ATTENTION</span>
-                    <h2>확인할 것</h2>
-                  </div>
+              <section className="admin-panel ops-store">
+                <h2>상품과 주문</h2>
+                <div className="admin-overview">
+                  <DashboardMetric label="전체 상품" value={summary && products.length} />
+                  <DashboardMetric label="공개 상품" value={summary && activeProducts} />
+                  <DashboardMetric label="전체 주문" value={summary?.orders_total} />
+                  <DashboardMetric label="결제 완료" value={summary?.orders_paid} />
+                  <DashboardMetric label="자료 준비 완료" value={summary?.orders_ready} />
+                  <DashboardMetric label="오늘 다운로드" value={summary?.downloads_today} />
                 </div>
-                <div className="admin-attention-list">
-                  <StatusLine label="비공개 상품" value={products.length - activeProducts} />
-                  <StatusLine label="결제 대기 주문" value={summary?.orders_payment_pending ?? 0} />
-                  <StatusLine label="발행 대기" value={(summary?.jobs_queued ?? 0) + (summary?.jobs_retry_wait ?? 0)} />
-                  <StatusLine label="수동 확인 필요" value={summary?.jobs_dead_letter ?? 0} alert />
-                  <StatusLine label="무결성 확인 필요" value={summary?.artifacts_integrity_attention ?? 0} alert />
+                <div className="ops-links">
+                  <button type="button" onClick={() => navigate("products")}>상품 수정</button>
+                  <Link href="/admin/products/preview/?code=PM-SS3-CORE">무대음향 미리보기</Link>
+                  <button type="button" onClick={() => navigate("versions")}>버전 확인</button>
+                  <button type="button" onClick={() => navigate("test")}>판매 흐름 테스트</button>
                 </div>
               </section>
             </div>
@@ -757,13 +672,13 @@ export function AdminClient() {
             <div className="admin-toolbar-row">
               <div className="admin-filter-row">
                 <input
-                  className="admin-search"
+                  className="admin-search" aria-label="상품 검색" type="search"
                   value={search}
                   onChange={(event) => setSearch(event.target.value)}
                   placeholder="상품명, 코드, 주소 검색"
                 />
                 <select
-                  className="admin-select"
+                  className="admin-select" aria-label="상품 공개 상태"
                   value={statusFilter}
                   onChange={(event) => setStatusFilter(event.target.value as typeof statusFilter)}
                 >
@@ -772,7 +687,7 @@ export function AdminClient() {
                   <option value="inactive">비공개</option>
                 </select>
               </div>
-              <button className="button button-primary" type="button" onClick={openCreate}>
+              <button className="button button-primary" type="button" onClick={event => { editorTrigger.current = event.currentTarget; openCreate(); }}>
                 + 상품 추가
               </button>
             </div>
@@ -803,23 +718,23 @@ export function AdminClient() {
                         const cat = catalog.find((row) => row.product_id === product.id);
                         return (
                           <tr key={product.id}>
-                            <td>
+                            <td data-label="상품">
                               <strong>{product.title}</strong>
                               <small>{product.code} · /{product.slug}</small>
                             </td>
-                            <td>{product.price_krw.toLocaleString("ko-KR")}원</td>
-                            <td>
+                            <td data-label="가격">{product.price_krw.toLocaleString("ko-KR")}원</td>
+                            <td data-label="상태">
                               <span className={product.is_active ? "admin-state admin-state--on" : "admin-state"}>
                                 {product.is_active ? "판매중" : "비공개"}
                               </span>
                             </td>
-                            <td>
+                            <td data-label="최신 버전">
                               <strong>{cat?.latest_version ?? "-"}</strong>
                               <small>{statusLabel(cat?.latest_version_status ?? null)}</small>
                             </td>
-                            <td>
+                            <td data-label="관리">
                               <div className="admin-row-actions">
-                                <button type="button" onClick={() => openEdit(product)}>수정</button>
+                                <button type="button" onClick={event => { editorTrigger.current = event.currentTarget; openEdit(product); }}>수정</button>
                                 <Link href={`/admin/products/preview/?code=${encodeURIComponent(product.code)}`}>
                                   미리보기
                                 </Link>
@@ -838,6 +753,7 @@ export function AdminClient() {
 
               {editorMode && (
                 <ProductEditor
+                  key={editingProductId ?? "create"}
                   mode={editorMode}
                   form={form}
                   setForm={setForm}
@@ -846,6 +762,7 @@ export function AdminClient() {
                   onClose={() => {
                     setEditorMode(null);
                     setEditingProductId(null);
+                    requestAnimationFrame(() => editorTrigger.current?.focus());
                   }}
                 />
               )}
@@ -930,18 +847,18 @@ export function AdminClient() {
                   <tbody>
                     {orders.map((order) => (
                       <tr key={order.order_id}>
-                        <td><code>{shortId(order.order_id)}</code></td>
-                        <td>{order.product_summary}</td>
-                        <td>{order.total_amount_krw.toLocaleString("ko-KR")}원</td>
-                        <td>{statusLabel(order.status)}
+                        <td data-label="주문"><code>{shortId(order.order_id)}</code></td>
+                        <td data-label="상품">{order.product_summary}</td>
+                        <td data-label="금액">{order.total_amount_krw.toLocaleString("ko-KR")}원</td>
+                        <td data-label="결제">{statusLabel(order.status)}
                           {order.status === "paid" && order.payment_provider === "portone_inicis" && (
                             <button type="button" disabled={!!refundOrder} onClick={() => refundOrderInFull(order)}>
                               {refundOrder === order.order_id ? "확인 중…" : "전액 환불"}
                             </button>
                           )}
                         </td>
-                        <td>{statusLabel(order.fulfillment_status)}</td>
-                        <td>{new Date(order.created_at).toLocaleString("ko-KR")}</td>
+                        <td data-label="자료">{statusLabel(order.fulfillment_status)}</td>
+                        <td data-label="일시">{new Date(order.created_at).toLocaleString("ko-KR")}</td>
                       </tr>
                     ))}
                     {orders.length === 0 && <tr><td colSpan={6}>아직 주문이 없습니다.</td></tr>}
@@ -955,10 +872,10 @@ export function AdminClient() {
         {activeMenu === "issuance" && (
           <section className="store-admin-view">
             <div className="admin-overview admin-overview--four">
-              <DashboardMetric label="발행 대기" value={summary?.jobs_queued ?? 0} note="queued" />
-              <DashboardMetric label="처리 중" value={summary?.jobs_leased ?? 0} note="worker" />
-              <DashboardMetric label="재시도 대기" value={summary?.jobs_retry_wait ?? 0} note="retry" />
-              <DashboardMetric label="수동 확인" value={summary?.jobs_dead_letter ?? 0} note="dead letter" />
+              <DashboardMetric label="발행 대기" value={summary?.jobs_queued} note="발행 시작 전" />
+              <DashboardMetric label="처리 중" value={summary?.jobs_leased} note="자료 생성 중" />
+              <DashboardMetric label="재시도 대기" value={summary?.jobs_retry_wait} note="재처리 예정" />
+              <DashboardMetric label="수동 확인" value={summary?.jobs_dead_letter} note="확인 필요" />
             </div>
 
             <section className="admin-panel">
@@ -985,12 +902,12 @@ export function AdminClient() {
                       const canRetry = job.status === "dead_letter" || job.status === "retry_wait";
                       return (
                         <tr key={job.job_id}>
-                          <td>{job.product_code}</td>
-                          <td>{job.product_version}</td>
-                          <td>{statusLabel(job.status)}</td>
-                          <td>G{job.generation}</td>
-                          <td>{job.attempt_count}/{job.max_attempts}</td>
-                          <td>
+                          <td data-label="상품">{job.product_code}</td>
+                          <td data-label="버전">{job.product_version}</td>
+                          <td data-label="상태">{statusLabel(job.status)}</td>
+                          <td data-label="세대">G{job.generation}</td>
+                          <td data-label="시도">{job.attempt_count}/{job.max_attempts}</td>
+                          <td data-label="관리">
                             {canRetry && (
                               <button
                                 className="admin-mini-button"
@@ -1033,12 +950,12 @@ export function AdminClient() {
                   <tbody>
                     {artifacts.map((artifact) => (
                       <tr key={artifact.artifact_id}>
-                        <td>{artifact.product_code}</td>
-                        <td>{artifact.product_version}</td>
-                        <td>{statusLabel(artifact.lifecycle_status)}</td>
-                        <td>{statusLabel(artifact.integrity_status)}</td>
-                        <td>{artifact.size_bytes.toLocaleString("ko-KR")} B</td>
-                        <td>
+                        <td data-label="상품">{artifact.product_code}</td>
+                        <td data-label="버전">{artifact.product_version}</td>
+                        <td data-label="상태">{statusLabel(artifact.lifecycle_status)}</td>
+                        <td data-label="무결성">{statusLabel(artifact.integrity_status)}</td>
+                        <td data-label="크기">{artifact.size_bytes.toLocaleString("ko-KR")} B</td>
+                        <td data-label="관리">
                           <button
                             className="admin-mini-button"
                             type="button"
@@ -1151,11 +1068,11 @@ export function AdminClient() {
                   <tbody>
                     {events.map((event) => (
                       <tr key={event.id}>
-                        <td><strong>{actionLabel(event.action)}</strong><small>{event.action}</small></td>
-                        <td>{event.target_type}{event.target_id ? ` · ${shortId(event.target_id)}` : ""}</td>
-                        <td><code>{JSON.stringify(event.detail) ?? "-"}</code></td>
-                        <td>{event.actor_user_id ? shortId(event.actor_user_id) : "-"}</td>
-                        <td>{new Date(event.created_at).toLocaleString("ko-KR")}</td>
+                        <td data-label="작업"><strong>{actionLabel(event.action)}</strong><small>{event.action}</small></td>
+                        <td data-label="대상">{event.target_type}{event.target_id ? ` · ${shortId(event.target_id)}` : ""}</td>
+                        <td data-label="상세"><code>{JSON.stringify(event.detail) ?? "-"}</code></td>
+                        <td data-label="관리자">{event.actor_user_id ? shortId(event.actor_user_id) : "-"}</td>
+                        <td data-label="일시">{new Date(event.created_at).toLocaleString("ko-KR")}</td>
                       </tr>
                     ))}
                     {events.length === 0 && <tr><td colSpan={5}>아직 운영 변경 이력이 없습니다.</td></tr>}
@@ -1165,43 +1082,8 @@ export function AdminClient() {
             </section>
           </section>
         )}
-      </main>
+      </div>
     </div>
-  );
-}
-
-function AdminNavGroup({
-  label,
-  children,
-}: {
-  label: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className="store-admin-nav-group">
-      <span>{label}</span>
-      <div>{children}</div>
-    </div>
-  );
-}
-
-function AdminNavButton({
-  active,
-  onClick,
-  children,
-}: {
-  active: boolean;
-  onClick: () => void;
-  children: React.ReactNode;
-}) {
-  return (
-    <button
-      className={active ? "store-admin-nav-button store-admin-nav-button--active" : "store-admin-nav-button"}
-      type="button"
-      onClick={onClick}
-    >
-      {children}
-    </button>
   );
 }
 
@@ -1220,11 +1102,16 @@ function ProductEditor({
   onSave: () => void;
   onClose: () => void;
 }) {
+  const editor = useRef<HTMLElement>(null);
+  useEffect(() => {
+    editor.current?.focus({ preventScroll: true });
+    editor.current?.scrollIntoView({ block: "nearest", behavior: "instant" });
+  }, []);
   const set = (key: keyof ProductForm, value: string | boolean) =>
     setForm((current) => ({ ...current, [key]: value }));
 
   return (
-    <aside className="admin-product-editor">
+    <aside className="admin-product-editor" tabIndex={-1} aria-label="상품 편집" ref={editor}>
       <div className="admin-editor-head">
         <div>
           <span className="eyebrow">{mode === "create" ? "NEW PRODUCT" : "EDIT PRODUCT"}</span>
@@ -1326,32 +1213,31 @@ function DashboardMetric({
   note,
 }: {
   label: string;
-  value: number;
-  note: string;
+  value?: number | null;
+  note?: string;
 }) {
   return (
     <article className="admin-overview-card">
       <span>{label}</span>
-      <strong>{value.toLocaleString("ko-KR")}</strong>
-      <small>{note}</small>
+      <strong>{value?.toLocaleString("ko-KR") ?? "—"}</strong>
+      {note && <small>{note}</small>}
     </article>
   );
 }
 
-function StatusLine({
-  label,
-  value,
-  alert = false,
-}: {
+function StatusLine({label, value, alert, onClick}: {
   label: string;
-  value: number;
+  value?: number | null;
   alert?: boolean;
+  onClick: () => void;
 }) {
+  const count = value?.toLocaleString("ko-KR");
   return (
-    <div className={alert && value > 0 ? "admin-attention-row admin-attention-row--alert" : "admin-attention-row"}>
+    <button type="button" className={alert && value ? "admin-attention-row admin-attention-row--alert" : "admin-attention-row"} onClick={onClick}>
       <span>{label}</span>
-      <strong>{value.toLocaleString("ko-KR")}</strong>
-    </div>
+      <strong>{count ?? "—"}</strong>
+      <CbtIcon name="chevron" size={16} />
+    </button>
   );
 }
 

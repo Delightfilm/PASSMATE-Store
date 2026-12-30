@@ -89,7 +89,7 @@ test('SQL is server-only read reporting with no changes to member rows or signup
   assert.ok(!/\b(insert into|update auth|delete from|create trigger|grant select)\b/i.test(sql));
 });
 
-function loadComponent(){
+function loadComponent(name='admin-members'){
   const root=path.resolve(import.meta.dirname,'..'),cache=new Map();
   function load(file){
     for(const suffix of ['','.ts','.tsx','.mjs','.json'])if(fs.existsSync(file+suffix)){file+=suffix;break;}
@@ -101,7 +101,7 @@ function loadComponent(){
     new Script(`(function(require,module,exports){${code}\n})`,{filename:file}).runInThisContext()(require,module,module.exports);
     return module.exports;
   }
-  return load(path.join(root,'components/admin-members.tsx'));
+  return load(path.join(root,'components',name+'.tsx'));
 }
 test('real member rows escape untrusted names and keep descriptive detail buttons',()=>{
   const {MemberRows}=loadComponent();
@@ -116,4 +116,16 @@ test('metrics distinguish unavailable values, loading and true zero',()=>{
 test('signup chart exposes the same actual daily values in a text alternative',()=>{
   const {SignupTrend}=loadComponent();const html=renderToStaticMarkup(React.createElement(SignupTrend,{rows:[{date:'2026-10-16',count:0},{date:'2026-10-17',count:3}]}));
   assert.ok(html.includes('날짜별 수치 보기'));assert.ok(html.includes('2026-10-17: 3명 가입'));assert.ok(html.includes('>0명<'));assert.ok(html.includes('>3명<'));
+});
+
+test('daily visits preserve real zeroes and leave missing measurements blank',()=>{
+  const {VisitTrend}=loadComponent('admin-visit-trend');
+  const rows=[['2026-10-07',12,4],['2026-10-01',0,0],['2026-10-03',3,2]].map(
+    ([key,pageViews,visitStarts])=>({key,metrics:{pageViews,visitStarts,activeMs:0}}));
+  const html=renderToStaticMarkup(React.createElement(VisitTrend,{rows,days:7,startDate:'2026-10-01'}));
+  assert.match(html,/2026-10-01<\/th><td>0<\/td><td>0/);
+  assert.match(html,/2026-10-02<\/th><td>—<\/td><td>—/);
+  assert.match(html,/2026-10-07<\/th><td>12<\/td><td>4/);
+  assert.equal((html.match(/<th scope="row">/g)||[]).length,7);
+  assert.ok(!html.includes('NaN'));
 });
