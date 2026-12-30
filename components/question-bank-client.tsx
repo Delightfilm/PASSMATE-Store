@@ -2,7 +2,8 @@
 
 import { QuestionAnswerInfo } from "@/components/question-answer-info";
 import { historySummary } from "@/lib/cbt-history-summary";
-import { publicQualifications } from "@/lib/cbt-home-catalog";
+import { preload } from "react-dom";
+import { homeCatalog, publicQualifications } from "@/lib/cbt-home-catalog";
 import { acceptedAnswers, isCorrectAnswer, gradingAnswerLabel, reviewGroups } from "@/lib/question-bank-answers";
 import { QuestionChoiceContent } from "@/components/question-choice-content";
 import { QuestionBody } from "@/components/question-body";
@@ -16,7 +17,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { User } from "@supabase/supabase-js";
 import { getSupabaseBrowserClient } from "@/lib/supabase-browser";
 import { timeLeftSeconds } from "@/lib/exam-time";
-import { contentBase, loadContentDataset } from "@/lib/question-bank-content";
+import { contentBase, learningSources, loadContentCatalog, loadContentDataset } from "@/lib/question-bank-content";
 import { loadQuestionCorrections } from "@/lib/question-bank-corrections";
 import { AiQuestionExplanation } from "@/components/ai-question-explanation";
 import { QuestionMemo, QuestionResponseStats } from "@/components/cbt-question-review";
@@ -65,7 +66,19 @@ function scoreAttempt(attempt: LocalAttempt, questions: Question[]) { const corr
 function displayDate(value?: string) { return value ? new Intl.DateTimeFormat("ko-KR", { dateStyle: "medium" }).format(new Date(value)) : "-"; }
 
 export function QuestionBankClient({ mode = "home", certParam = "", attemptId = "" }: { mode?: Mode; certParam?: string; attemptId?: string }) {
+  // Start the same anonymous request while the CBT page hydrates. This hint is
+  // server-only, so client navigations still benefit from the in-memory TTL.
+  const official = contentBase() === "https://content.mypassmate.com";
+  if (official && typeof window === "undefined") {
+    preload("https://content.mypassmate.com/catalog.json", { as: "fetch", crossOrigin: "anonymous" });
+  }
   const [dataset, setDataset] = useState<Dataset | null>(null);
+  // Use the already validated public directory for navigation only. No exam,
+  // question, answer or private data can be sourced from this snapshot.
+  const directory = useMemo<Dataset | null>(() => mode === "home" && official ? {
+    certs: homeCatalog.qualifications.map(item => ({ id: item.code, name: item.title, examCount: item.exams, questionCount: item.questions })),
+    subjects: [], exams: [], questions: [],
+  } : null, [mode, official]);
   const [store, setStore] = useState<LocalStore>(EMPTY_STORE);
   const [hydrated, setHydrated] = useState(false);
   const [dataState, setDataState] = useState<"loading" | "live" | "error" | "cancelled">("loading");
@@ -84,6 +97,8 @@ export function QuestionBankClient({ mode = "home", certParam = "", attemptId = 
     catch { setStorageError("학습 기록을 저장하지 못했어요. 브라우저 저장소 설정과 여유 공간을 확인한 뒤 다시 시도해주세요."); return false; }
   }, []);
 
+  const needsAccount = !!contentBase() && ["exam", "history", "bookmarks", "wrong-notes"].includes(mode);
+  const accountKey = needsAccount ? (authReady ? loadingUserId ?? "" : null) : "";
   const retryDataset = useCallback(() => {
     const version = ++loadVersion.current;
     loadController.current?.abort();
@@ -96,12 +111,36 @@ export function QuestionBankClient({ mode = "home", certParam = "", attemptId = 
     const load = async () => {
       if (!contentBase()) { options.onProgress?.({ stage: "bundle" }); return loadPublishedDataset(controller.signal); }
       let current = readLocalStore();
-      if (["exam", "history", "bookmarks", "wrong-notes"].includes(mode)) { options.onProgress?.({ stage: "account" }); current = await mergeAccountStore(current); controller.signal.throwIfAborted(); setStore(current); persistStore(current); }
-      const live = await loadContentDataset(mode, certParam, attemptId, current, options);
-      // Preserve links to pre-NAS UUID-based exams and saved learning records.
-      const hasLegacyRefs = [...current.bookmarks, ...Object.keys(current.wrongNotes)].some((id) => !/^[a-f0-9]{20}$/.test(id));
-      const needsLegacy = (mode === "cert" && !findCert(live, certParam)) || (mode === "exam" && current.attempts.some((item) => item.id === attemptId && !live.certs.some((cert) => cert.id === item.config.certId))) || (["history", "bookmarks", "wrong-notes"].includes(mode) && (hasLegacyRefs || current.attempts.some((item) => !live.certs.some((cert) => cert.id === item.config.certId))));
-      if (needsLegacy) { const legacy = await loadPublishedDataset(controller.signal); if (legacy) { live.certs.push(...legacy.certs); live.exams.push(...legacy.exams); live.subjects.push(...legacy.subjects); live.questions.push(...legacy.questions); } }
+      let selection: ReturnType<typeof learningSources> = undefined;
+      let legacyRecords = false;
+      if (needsAccount) {
+        options.onProgress?.({ stage: "account" });
+        // Independent reads. The dataset uses the same fresh catalog promise.
+        const [merged, catalog] = await Promise.all([mergeAccountStore(current), loadContentCatalog({ signal: controller.signal })]);
+        controller.signal.throwIfAborted();
+        current = merged;
+        setStore(current);
+        persistStore(current);
+        selection = learningSources(mode, current);
+        if (selection) {
+          const known = new Set(catalog.qualifications.map(item => item.code));
+          legacyRecords = [...selection.ids].some(id => !/^[a-f0-9]{20}$/.test(id))
+            || selection.attempts.some(item => !known.has(item.config.certId));
+        }
+      }
+      const [live, oldRecords] = await Promise.all([
+        loadContentDataset(mode, certParam, attemptId, selection ?? current, options),
+        legacyRecords ? loadPublishedDataset(controller.signal) : undefined,
+      ]);
+      // Retain old UUID-based exams, but a different tab's legacy bookmark or
+      // an unfinished exam must not trigger a full legacy download for history.
+      const legacy = oldRecords ?? ((mode === "cert" && !findCert(live, certParam))
+        || (mode === "exam" && current.attempts.some(item => item.id === attemptId && !live.certs.some(cert => cert.id === item.config.certId)))
+        ? await loadPublishedDataset(controller.signal) : undefined);
+      if (legacy) {
+        live.certs.push(...legacy.certs); live.exams.push(...legacy.exams); live.subjects.push(...legacy.subjects);
+        for (const question of legacy.questions) if (!selection || selection.ids.has(question.id)) live.questions.push(question);
+      }
       return live;
     };
     void load().then((live) => { options.onProgress?.({ stage: "corrections" }); return live; }).then((live) => loadQuestionCorrections(live, options)).then((live) => { if (version !== loadVersion.current || controller.signal.aborted) return; setDataset(live); setDataState("live"); }).catch((error) => {
@@ -109,7 +148,7 @@ export function QuestionBankClient({ mode = "home", certParam = "", attemptId = 
       console.error("[CBT MATE] 운영 문제 데이터를 불러오지 못했습니다.", error);
       setDataset(null); setDataState("error");
     });
-  }, [mode, certParam, attemptId, persistStore]);
+  }, [mode, certParam, attemptId, persistStore, needsAccount]);
 
   const cancelDataset = useCallback(() => {
     loadVersion.current++;
@@ -120,12 +159,16 @@ export function QuestionBankClient({ mode = "home", certParam = "", attemptId = 
 
   useEffect(() => {
     setStore(readLocalStore()); setHydrated(true);
-    retryDataset();
     const supabase = getSupabaseBrowserClient();
     void supabase.auth.getSession().then(({ data }) => { setUser(data.session?.user ?? null); setAuthReady(true); });
     const { data } = supabase.auth.onAuthStateChange((_event, session) => { setUser(session?.user ?? null); setAuthReady(true); });
-    return () => { loadVersion.current++; loadController.current?.abort(); data.subscription.unsubscribe(); };
-  }, [retryDataset]);
+    return () => data.subscription.unsubscribe();
+  }, []);
+  useEffect(() => {
+    if (accountKey === null) return;
+    retryDataset();
+    return () => { loadVersion.current++; loadController.current?.abort(); };
+  }, [accountKey, retryDataset]);
   useEffect(() => {
     if (!loadingUserId) { setLoadingProfile(null); return; }
     const controller = new AbortController();
@@ -134,7 +177,14 @@ export function QuestionBankClient({ mode = "home", certParam = "", attemptId = 
     }, () => { /* Name lookup is optional and never blocks data loading. */ });
     return () => controller.abort();
   }, [loadingUserId]);
-  useEffect(() => { if (!user) return; void mergeAccountStore(readLocalStore()).then((next) => { setStore(next); persistStore(next); }); }, [user, persistStore]);
+  useEffect(() => {
+    if (needsAccount || !loadingUserId) return;
+    let active = true;
+    void mergeAccountStore(readLocalStore()).then(next => {
+      if (active) { setStore(next); persistStore(next); }
+    });
+    return () => { active = false; };
+  }, [needsAccount, loadingUserId, persistStore]);
   useEffect(() => { const refresh = (event: StorageEvent) => { if (event.key === STORE_KEY) setStore(readLocalStore()); }; window.addEventListener("storage", refresh); return () => window.removeEventListener("storage", refresh); }, []);
   const saveStore = useCallback((next: LocalStore) => {
     const current = readLocalStore();
@@ -151,6 +201,9 @@ export function QuestionBankClient({ mode = "home", certParam = "", attemptId = 
   }, [user, dataset, persistStore]);
   const withStorageNotice = (content: React.ReactNode) => <>{storageError && <div className="container" role="alert"><p>{storageError}</p></div>}{content}</>;
 
+  if (hydrated && dataState === "loading" && directory) {
+    return withStorageNotice(<CbtHome dataset={directory} store={store} />);
+  }
   if (!hydrated || dataState === "loading") {
     const practical = mode === "cert" && PRACTICAL_SLUGS.some(slug => certParam === slug || certParam === encodeURIComponent(slug));
     const attempt = mode === "exam" ? store.attempts.find(item => item.id === attemptId) : undefined;

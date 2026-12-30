@@ -178,6 +178,54 @@ try {
   abort.abort(); await assert.rejects(load, { name: "AbortError" });
   block = false; await adapter.loadContentCatalog(); assert.equal(aborted, 1, "aborted cache entry must not block retry");
 } finally { globalThis.fetch = originalFetch; Date.now = originalNow; }
+// The read plan must never shrink the persisted account. Match the data that
+// can actually appear in each view, including orphan notes from older clients.
+const fixture = {
+  attempts: [
+    { status: "submitted", questionIds: ["aa","bb"], config: { certId: "aa", sourceCertIds: ["bb"] } },
+    { status: "in_progress", questionIds: ["cc"], config: { certId: "cc" } },
+  ],
+  questionCerts: { aa: "aa", bb: "bb", cc: "cc", dd: "dd", ee: "ee" },
+  wrongNotes: { dd: { wrongCount: 2 }, ee: { wrongCount: 0, memo: "keep" } }, bookmarks: ["cc"],
+};
+const originalFixture = JSON.stringify(fixture);
+assert.equal(adapter.learningSources("exam", fixture), undefined);
+assert.deepEqual([...adapter.learningSources("history", fixture).ids], ["aa", "bb"]);
+assert.deepEqual(adapter.learningSources("bookmarks", fixture).questionCerts, { cc: "cc" });
+assert.deepEqual(adapter.learningSources("wrong-notes", fixture).questionCerts, { dd: "dd" });
+const orphan = adapter.learningSources("bookmarks", { ...fixture, bookmarks: ["a".repeat(20)] });
+assert.deepEqual(orphan.questionCerts, fixture.questionCerts);
+assert.equal(JSON.stringify(fixture), originalFixture);
+
+let active = 0, peak = 0;
+const requestsByCode = [];
+const speedCatalog = { ...catalog, releaseId: "test-speed", qualifications: catalog.qualifications.map(row => ({ ...row, questions: 2 })) };
+globalThis.fetch = async url => {
+  if (String(url).endsWith("catalog.json")) return Response.json(speedCatalog);
+  const code = String(url).match(/bundles\/(\w+)/)[1];
+  requestsByCode.push(code);
+  active++; peak = Math.max(peak, active);
+  await new Promise(resolve => setTimeout(resolve, code === "bb" ? 10 : 1));
+  active--;
+  return Response.json({ schemaVersion: "passmate.question-bank.bundle.v1", releaseId: "test-speed", qualification: { code },
+    questions: [{ id: code, images: [] }, { id: "unused-" + code, images: [] }], subjects: [], exams: [{}] });
+};
+try {
+  Date.now = () => clock + 120_000;
+  const results = await adapter.loadContentDataset("history", "", "", adapter.learningSources("history", fixture));
+  assert.deepEqual(results.questions.map(q => q.id), ["bb", "aa"], "source order survives out-of-order responses");
+  assert.deepEqual(requestsByCode, ["bb","aa"], "history skips unrelated downloads");
+  assert.equal((await adapter.loadContentBundle(speedCatalog, "bb")).questions.length, 2,
+    "restricted projection did not mutate the cached bundles");
+  // Put the three cold codes first, ahead of the two warmed by the history test.
+  const wide = await adapter.loadContentDataset("history", "", "", {
+    attempts: [], questionCerts: { cc: "cc", dd: "dd", ee: "ee", aa: "aa", bb: "bb" }
+  });
+  assert.equal(wide.questions.length, 10);
+  assert.equal(peak, 3, "bounded parallelism");
+  assert.equal(JSON.stringify(fixture), originalFixture);
+} finally { globalThis.fetch = originalFetch; Date.now = originalNow; }
+
 const correctionSource = read("../lib/question-bank-corrections.ts").replace('import { getSupabaseBrowserClient } from "./supabase-browser";', 'const getSupabaseBrowserClient = () => globalThis.loadingTestSupabase;').replace('from "./question-bank-choices"', `from "${urlFor(read("../lib/question-bank-choices.ts"))}"`).replace('from "../supabase/functions/question-bank-admin/question-review"', `from "${urlFor(read("../supabase/functions/question-bank-admin/question-review.ts"))}"`);
 const { loadQuestionCorrections } = await import(urlFor(correctionSource));
 let correctionReads = 0; let waitForAbort = false; let signalSeen;
@@ -198,6 +246,25 @@ try {
   await new Promise((resolve) => setImmediate(resolve));
   assert.equal(signalSeen, correctionAbort.signal);
   correctionAbort.abort(); await assert.rejects(request, { name: "AbortError" });
+} finally { delete globalThis.loadingTestSupabase; }
+const correctionBatches = [];
+globalThis.loadingTestSupabase = { from() {
+  let group;
+  const query = {
+    select(){return query;}, in(field, values){assert.equal(field,"qualification_code");group=values;return query;},
+    eq(field,value){group=[value];return query;}, order(field){assert.equal(field,"question_ref");return query;},
+    range(start,end){
+      assert.equal(end,start+999);
+      correctionBatches.push([group.length,start]);
+      return Promise.resolve({ data:start===0 && group.length===16 ? Array.from({length:1000},(_,i)=>({question_ref:"other-"+i})) : [],error:null });
+    }
+  };
+  return query;
+}};
+try {
+  const dataset = { questions:Array.from({length:17},(_,i)=>({id:"qid"+i,certId:"code"+i})) };
+  await loadQuestionCorrections(dataset);
+  assert.deepEqual(correctionBatches,[[16,0],[16,1000],[1,0]]);
 } finally { delete globalThis.loadingTestSupabase; }
 const component = read("../components/question-bank-loading.tsx");
 const clientSource = read("../components/question-bank-client.tsx");
