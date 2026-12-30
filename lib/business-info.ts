@@ -5,7 +5,7 @@ export const businessInfo = {
   "representative": "김주환",
   "address": "서울특별시 노원구 상계로 35길 15-8",
   "email": "report@mypassmate.com",
-  "phone": "",
+  "phone": "010-5513-8358",
   "commerceRegistration": "2026-서울노원-1344",
   "supportHours": "",
   "privacyOfficer": "김주환"
