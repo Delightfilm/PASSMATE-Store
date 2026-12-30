@@ -16,7 +16,8 @@ for (const name of names) {
   }
   const text = fs.readFileSync(content, "utf8");
   const frontmatter = text.match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/);
-  const expectedDate = ["terms", "privacy"].includes(name) ? "2026-10-14" : "2026-10-05";
+  const expectedDates = { terms: "2026-10-14", privacy: "2026-12-30" };
+  const expectedDate = expectedDates[name] ?? "2026-10-05";
   const datePattern = new RegExp(`^effectiveDate:\\s*["']?${expectedDate}["']?\\s*$`, "m");
   if (!frontmatter || !/^title:\s*\S+/m.test(frontmatter[1]) || !datePattern.test(frontmatter[1])) issues.push(`${name}: invalid title/effectiveDate frontmatter`);
   const withoutLinks = text.replace(/!?\[[^\]\n]*\]\([^\n]*?\)/g, "").replace(/^\[[^\]\n]+\]:\s*.+$/gm, "");
