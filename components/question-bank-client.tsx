@@ -27,7 +27,7 @@ import { ReturnStudy, Reminder } from "@/components/return-study";
 import { StudyLinks } from "@/components/study-links";
 import { QuestionBankLoading } from "@/components/question-bank-loading";
 import { drawMockExam, planMockExam, shuffleFair } from "@/lib/mock-exam";
-import { CatalogSkeleton, ExamSkeleton, PracticalSkeleton, RecordsSkeleton, SubjectSkeleton } from "@/components/skeleton";
+import { CatalogSkeleton, ExamSkeleton, PracticalSkeleton, RecordsSkeleton, ResultSkeleton, SubjectSkeleton } from "@/components/skeleton";
 import type { LoadOptions, LoadProgress } from "@/lib/question-bank-download";
 import { HighlightQuery } from "@/components/highlight-query";
 import { trackAnalyticsEvent, recordLearningTransition, flushLearningEvents } from "@/lib/analytics";
@@ -149,8 +149,22 @@ export function QuestionBankClient({ mode = "home", certParam = "", attemptId = 
   }, [user, dataset, persistStore]);
   const withStorageNotice = (content: React.ReactNode) => <>{storageError && <div className="container" role="alert"><p>{storageError}</p></div>}{content}</>;
 
-  if (!hydrated) return <ModeSkeleton mode={mode} />;
-  if (dataState === "loading") return <><div className="container sk-status"><QuestionBankLoading key={loadSequence} displayName={loadingDisplayName(loadingProfile?.id === user?.id ? loadingProfile?.name : undefined, user?.user_metadata)} onCancel={cancelDataset} onRetry={retryDataset} progress={loadProgress} /></div><ModeSkeleton mode={mode} /></>;
+  if (!hydrated || dataState === "loading") {
+    const practical = mode === "cert" && PRACTICAL_SLUGS.some(slug => certParam === slug || certParam === encodeURIComponent(slug));
+    const attempt = mode === "exam" ? store.attempts.find(item => item.id === attemptId) : undefined;
+    const result = attempt?.status === "submitted";
+    const notice = hydrated && <div className="sk-status"><QuestionBankLoading key={loadSequence}
+      context={result ? "result" : mode}
+      displayName={loadingDisplayName(loadingProfile?.id === user?.id ? loadingProfile?.name : undefined, user?.user_metadata)}
+      onCancel={cancelDataset} onRetry={retryDataset} progress={loadProgress} /></div>;
+    const pending = mode === "home" ? <PageShell><CatalogSkeleton /></PageShell>
+      : mode === "cert" ? <PageShell><SubjectSkeleton practical={practical} social={certParam === "사회복지사-1급" || certParam === encodeURIComponent("사회복지사-1급")} /></PageShell>
+      : mode === "exam" ? result
+        ? <section className="exam-page exam-redesign bk-result-page"><SiteHeader showOnExam /><ResultSkeleton practice={!attempt.config.examIds.length || attempt.config.certSlug === "사회복지사-1급"} /></section>
+        : <ExamSkeleton count={attempt?.questionIds.length} social={attempt?.config.certSlug === "사회복지사-1급"} />
+      : <LearningFrame mode={mode} store={store} guest={authReady && !user} />;
+    return <>{pending}{notice}</>;
+  }
   if (dataState === "cancelled") return <PageShell><div className="cbt-load-error" role="status"><h1>데이터 불러오기를 취소했습니다.</h1><p>다시 시도하면 문제 데이터를 불러옵니다.</p><button type="button" className="button button-primary" onClick={retryDataset}>다시 시도</button></div></PageShell>;
   if (dataState === "error" || !dataset) return <PageShell><div className="cbt-load-error" role="alert"><h1>문제 데이터를 불러오지 못했습니다.</h1><p>잠시 후 다시 시도해 주세요. 문제가 계속되면 관리자에게 알려 주세요.</p><button type="button" className="button button-primary" onClick={retryDataset}>다시 시도</button></div></PageShell>;
   if (mode === "home") return withStorageNotice(<CbtHome dataset={dataset} store={store} />);
@@ -189,7 +203,6 @@ function writeTabState(value: TabValue | "exams") {
 }
 
 function PageShell({ children }: { children: React.ReactNode }) { return <section className="question-bank-page"><div className="container question-bank-container">{children}</div></section>; }
-function ModeSkeleton({ mode }: { mode: Mode }) { return mode === "cert" ? <SubjectSkeleton /> : mode === "exam" ? <ExamSkeleton /> : mode === "home" ? <CatalogSkeleton /> : <RecordsSkeleton />; }
 
 function CbtHome({ dataset, store }: { dataset: Dataset; store: LocalStore }) {
   // query: 검색창에서 "결과 모두 보기"로 넘어온 검색어 (아래 목록을 거른다)
@@ -763,6 +776,27 @@ function historyMatches(attempt: LocalAttempt, dataset: Dataset, certId: string)
   return sourceCertIds?.length ? sourceCertIds.includes(certId) : attempt.config.certId === certId;
 }
 
+// Keep the title, tabs and local shortcuts in their actual grid while server data arrives.
+function LearningFrame({ mode, store, guest, dataset, children }: {
+  mode: "history" | "wrong-notes" | "bookmarks"; store: LocalStore; guest: boolean; dataset?: Dataset; children?: React.ReactNode;
+}) {
+  // 비회원 기록은 이 브라우저(localStorage)에만 있다. 서버로 보내거나 기기를 식별하지 않고 그대로 보여 준다.
+  const guestNote = !guest ? null : <div className="cbt-guest-note" role="note"><p>이 기록은 <b>이 브라우저에만</b> 저장돼요. 로그인하면 다른 기기에서도 이어서 볼 수 있어요</p><Link href={`/account/login/?next=${encodeURIComponent(`/cbt/${mode}/`)}`}>로그인</Link></div>;
+
+  const recTabs = [["history", "학습 기록"], ["wrong-notes", "오답노트"], ["bookmarks", "북마크"]] as const;
+  return <PageShell><div className="bk-rec">
+    <div className="bk-rec-head"><h1>{mode === "history" ? "내 학습" : mode === "bookmarks" ? "북마크" : "오답노트"}</h1>
+      <nav className="bk-rec-tabs" aria-label="내 학습">{recTabs.map(([key, label]) => <Link href={`/cbt/${key}/`} aria-current={key === mode ? "page" : undefined} key={key}>{label}</Link>)}</nav>
+    </div>
+    {mode==="history" && <><ResumeExam inHistory/><ReturnStudy/>{hasMyStudy(store) && <details className="history-more" inert={!dataset}><summary>이어 풀기 · 최근 학습</summary>{dataset && <CbtMyStudy dataset={dataset} store={store} finder={<Link href="/cbt/">다른 시험 찾기</Link>}/> }</details>}</>}
+    {mode==="bookmarks" && <SavedQualifications/>}
+    {guestNote}
+    {children ?? <RecordsSkeleton mode={mode} count={mode === "bookmarks" ? store.bookmarks.length
+      : mode === "history" ? store.attempts.filter(item => item.status === "submitted").length
+      : Object.values(store.wrongNotes).filter(note => note.wrongCount > 0).length} />}
+  </div></PageShell>;
+}
+
 function LearningScreen({ mode, dataset, store, saveStore, user, authReady }: { mode: "wrong-notes" | "bookmarks" | "history"; dataset: Dataset; store: LocalStore; saveStore: (store: LocalStore) => boolean; user: User | null; authReady: boolean }) {
   const router = useRouter();
   const [certId, setCertId] = useState("all");
@@ -775,11 +809,8 @@ function LearningScreen({ mode, dataset, store, saveStore, user, authReady }: { 
   const [editingMemoId, setEditingMemoId] = useState<string | null>(null);
   const [explanationQuestion, setExplanationQuestion] = useState<Question | null>(null);
   const [deletingQuestionId, setDeletingQuestionId] = useState<string | null>(null);
-  const title = mode === "wrong-notes" ? "오답노트" : mode === "bookmarks" ? "북마크" : "내 기록";
   const attemptMeta = useMemo(() => readAttemptMeta(), [store]);
-  if (!authReady) return <RecordsSkeleton />;
-  // 비회원 기록은 이 브라우저(localStorage)에만 있다. 서버로 보내거나 기기를 식별하지 않고 그대로 보여 준다.
-  const guestNote = user ? null : <div className="cbt-guest-note" role="note"><p>이 기록은 <b>이 브라우저에만</b> 저장돼요. 로그인하면 다른 기기에서도 이어서 볼 수 있어요</p><Link href={`/account/login/?next=${encodeURIComponent(`/cbt/${mode}/`)}`}>로그인</Link></div>;
+  if (!authReady) return <LearningFrame mode={mode} store={store} guest={false} />;
 
   const cutoff = period === "all" ? 0 : Date.now() - Number(period) * 86400000;
   const filterQuestion = (question: Question) => (certId === "all" || question.certId === certId) && (subjectId === "all" || question.subjectId === subjectId);
@@ -814,14 +845,7 @@ function LearningScreen({ mode, dataset, store, saveStore, user, authReady }: { 
     router.push(`/cbt/${encodeURIComponent(certSlug(cert))}/exam/${id}/`);
   }
 
-  const recTabs = [["history", "학습 기록"], ["wrong-notes", "오답노트"], ["bookmarks", "북마크"]] as const;
-  return <PageShell><div className="bk-rec">
-    <div className="bk-rec-head"><h1>{mode==="history"?"내 학습":title}</h1>
-      <nav className="bk-rec-tabs" aria-label="내 학습">{recTabs.map(([key, label]) => <Link href={`/cbt/${key}/`} aria-current={key === mode ? "page" : undefined} key={key}>{label}</Link>)}</nav>
-    </div>
-    {mode==="history" && <><ResumeExam inHistory/><ReturnStudy/>{hasMyStudy(store) && <details className="history-more"><summary>이어 풀기 · 최근 학습</summary><CbtMyStudy dataset={dataset} store={store} finder={<Link href="/cbt/">다른 시험 찾기</Link>}/></details>}</>}
-    {mode==="bookmarks" && <SavedQualifications/>}
-    {guestNote}
+  return <LearningFrame mode={mode} store={store} guest={!user} dataset={dataset}>
     {(mode !== "bookmarks" || hasBookmarks) && <div className="cbt-learning-filters" aria-label="학습 필터">
       <select aria-label="종목 필터" value={certId} onChange={(event) => { setCertId(event.target.value); setSubjectId("all"); resetPage(); }}><option value="all">전체 종목</option>{dataset.certs.map((cert) => <option value={cert.id} key={cert.id}>{cert.name}</option>)}</select>
       {mode !== "history" && <select aria-label="단원 필터" value={subjectId} onChange={(event) => { setSubjectId(event.target.value); resetPage(); }}><option value="all">전체 단원</option>{dataset.subjects.filter((subject) => certId === "all" || subject.certId === certId).map((subject) => <option value={subject.id} key={subject.id}>{subject.name}</option>)}</select>}
@@ -848,7 +872,7 @@ function LearningScreen({ mode, dataset, store, saveStore, user, authReady }: { 
       return <div className="record-row" key={attempt.id}><span>{cert?.name || "이전 모의고사"}<small>{exam ? `${exam.year}년 ${examSelectionLabel(exam, dataset.certs)}` : "모의고사"} · {displayDate(attempt.submittedAt)}</small></span><span className="bk-rec-verdict"><VerdictText meta={attemptMeta[attempt.id]} score={attempt.score} /></span>{cert ? <Link className="button button-ghost" href={`/cbt/${encodeURIComponent(certSlug(cert))}/exam/${attempt.id}/`}>결과 보기</Link> : <span className="record-unavailable">결과 확인 불가</span>}</div>; })}</section><section className="records-card"><h2>종목별 단원 정답률</h2>{dataset.subjects.map((subject) => { const answers = attempts.flatMap((attempt) => attempt.questionIds.map((id) => ({ attempt, question: dataset.questions.find((question) => question.id === id) }))).filter((item) => item.question?.subjectId === subject.id); if (!answers.length) return null; const rate = Math.round(answers.filter(({ attempt, question }) => question && isCorrectAnswer(question, attempt.answers[question.id])).length / answers.length * 100); const cert = dataset.certs.find((item) => item.id === subject.certId); return <div className="cbt-rate-row" key={subject.id}><span>{cert?.name} · {subject.name}</span><i role="img" aria-label={`정답률 ${rate}%`}><b style={{ width: `${rate}%`, minWidth: rate ? 8 : 0 }} /></i><strong>{rate}%</strong></div>; })}</section></div> : <EmptyState title="응시 기록이 없습니다." href="/cbt/" action="종목 선택" />)}
     {explanationQuestion && <Modal title={`${explanationQuestion.no}번 해설`} onClose={() => setExplanationQuestion(null)}><QuestionAnswerInfo question={explanationQuestion} /><AiQuestionExplanation question={explanationQuestion} selectedAnswer={store.attempts.slice().reverse().find((attempt) => attempt.answers[explanationQuestion.id] !== undefined && !isCorrectAnswer(explanationQuestion, attempt.answers[explanationQuestion.id]))?.answers[explanationQuestion.id]} /><QuestionMemo questionId={explanationQuestion.id} value={store.wrongNotes[explanationQuestion.id]?.memo || ""} guest={!user} onSave={(memo) => saveStore(saveQuestionMemo(readLocalStore(), explanationQuestion, memo))} /><div className="cbt-modal-actions"><button className="button button-primary" onClick={() => setExplanationQuestion(null)}>닫기</button></div></Modal>}
     {deletingQuestionId && <Modal title="오답노트에서 삭제할까요?" onClose={() => setDeletingQuestionId(null)}><p>삭제한 문제는 다시 틀리면 오답노트에 저장됩니다.</p><div className="cbt-modal-actions"><button className="button button-ghost" onClick={() => setDeletingQuestionId(null)}>취소</button><button className="button button-primary" onClick={() => { const next = { ...store.wrongNotes }; delete next[deletingQuestionId]; saveStore({ ...store, wrongNotes: next }); setDeletingQuestionId(null); }}>삭제</button></div></Modal>}
-  </div></PageShell>;
+  </LearningFrame>;
 }
 
 function Records({ cert, dataset, store }: { cert: Cert; dataset: Dataset; store: LocalStore }) { const attempts = store.attempts.filter((attempt) => belongsToQualification(cert, attempt.config.certId)); return attempts.length ? <section className="records-card"><h2>내 기록</h2>{attempts.map((attempt) => { const exam = dataset.exams.find((item) => attempt.config.examIds.length === 1 && attempt.config.examIds[0] === item.id); return <div className="record-row" key={attempt.id}><span>{exam ? `${exam.year}년 ${exam.round}` : "모의고사"}<small>{displayDate(attempt.submittedAt || attempt.startedAt)}</small></span><strong>{attempt.status === "submitted" ? `${attempt.score ?? 0}점` : attempt.endAt && timeLeftSeconds(attempt.endAt) === 0 ? "시간 종료" : "진행 중"}</strong><Link className="button button-ghost" href={`/cbt/${encodeURIComponent(certSlug(cert))}/exam/${attempt.id}/`}>{attempt.status === "submitted" ? "결과 보기" : attempt.endAt && timeLeftSeconds(attempt.endAt) === 0 ? "결과 저장" : "이어서 풀기"}</Link></div>; })}</section> : <EmptyState title="아직 학습 기록이 없습니다." />; }

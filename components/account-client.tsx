@@ -91,7 +91,7 @@ export function AccountClient({ qualificationNames, profileOnly=false }: { quali
     } catch { signingOut.current = false; setMessage("로그아웃하지 못했습니다. 다시 시도해주세요."); }
   }
 
-  if (loading) return <AccountSkeleton />;
+  if (loading) return <AccountSkeleton profileOnly={profileOnly} />;
   if (accountError) return <div className="account-empty"><p>계정 정보를 불러오지 못했어요.</p><button className="button button-ghost" onClick={() => setRefresh(value => value + 1)}>다시 시도</button></div>;
   const name = accountDisplayName(user, profile?.display_name);
 

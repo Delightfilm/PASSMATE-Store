@@ -21,111 +21,334 @@ export function DelayedSkeleton({ children, delay = SKELETON_DELAY_MS, label = "
     const timer = window.setTimeout(() => setShown(true), delay);
     return () => window.clearTimeout(timer);
   }, [delay]);
-  return <div className={`sk-root${shown ? " is-shown" : ""}`} role="status" aria-busy="true" aria-label={label}>{children}</div>;
+  return <div className={`sk-root${shown ? " is-shown" : ""}`} role="status" aria-busy="true" aria-label={label}><div inert aria-hidden="true">{children}</div></div>;
 }
 
 const repeat = (n: number) => Array.from({ length: n }, (_, i) => i);
 
-/** 종목 찾기 (문제은행 첫 화면·종목 목록·실기 종목 목록) */
-export function CatalogSkeleton({ delay }: { delay?: number }) {
-  return <DelayedSkeleton delay={delay} label="종목 목록을 불러오는 중">
-    <div className="study-shell">
-      <div className="study-banner sk-catalog">
-        <div><Bone w="48%" h={34} /><Bone w="62%" h={16} className="sk-gap-s" /></div>
-        <Bone h={54} r={14} />
+/** Inline masks keep the parent typography and line box, including mobile overrides. */
+function Ink({ w = "6em" }: { w?: string | number }) {
+  return <i className="sk-bone sk-ink" style={{ width: w }} />;
+}
+
+export function CatalogSkeleton() {
+  return <DelayedSkeleton label="종목 목록을 불러오는 중">
+    <div className="clean-bank">
+      <h2><Ink w="3.5em" /></h2>
+      <div className="cbt-hsearch"><div className="study-search"><Bone w="48%" h={16} style={{ marginLeft: 16 }} /></div></div>
+      <div id="browse" className="cbt-dir-anchor" />
+      <div className="study-filters">{[49, 74, 56, 82, 67, 67, 53].map((w, i) =>
+        <button key={i} disabled type="button"><Ink w={w} /></button>)}</div>
+      <section className="cbt-dir-section">
+        <h3><Ink /></h3>
+        <ul className="cbt-dir-list">{repeat(12).map(i => <li key={i}>
+          <div className="cbt-dir-item">
+            <i className="sk-bone" /><strong><Ink w={i % 3 === 0 ? "7em" : "5em"} /></strong>
+            <span><Ink w="8em" /></span>
+          </div>
+        </li>)}</ul>
+        <div className="show-more"><Ink w={65} /></div>
+      </section>
+    </div>
+  </DelayedSkeleton>;
+}
+
+function RoundSkeleton() {
+  return <div className="bk-cert">
+      <section className="bk-cert-main">
+        <h2 className="bk-label"><Ink w="4em" /></h2>
+        <div className="bk-years">{repeat(7).map(i => <button key={i} type="button" className="bk-yr" disabled><Ink w={35} /></button>)}</div>
+        <h2 className="bk-label"><Ink w="4em" /></h2>
+        <div className="bk-opts">{repeat(4).map(i => <div key={i} className="bk-opt">
+          <Bone w={20} h={20} r="50%" /><div className="bk-opt-main"><b><Ink /></b><small><Ink w="10em" /></small></div>
+        </div>)}</div>
+      </section>
+      <aside className="bk-cert-side">
+        <div className="bk-side-head"><small><Ink /></small><h3><Ink w="8em" /></h3><p><Ink w="6em" /></p></div>
+        <h2 className="bk-label bk-m"><Ink /></h2>
+        <div className="bk-opts">{repeat(2).map(i => <div className="bk-opt" key={i}><Bone w={20} h={20} r="50%" /><div className="bk-opt-main"><b><Ink /></b><small><Ink w="10em" /></small></div></div>)}</div>
+        <div className="bk-cta"><small className="bk-m"><Ink w="55%" /></small><Bone h={48} /></div>
+      </aside>
+  </div>;
+}
+
+export function SubjectSkeleton({ social, practical }: { social: boolean; practical: boolean }) {
+  const [tab, setTab] = useState("");
+  useEffect(() => {
+    const sync = () => {
+      const next = location.hash.slice(1) || new URLSearchParams(location.search).get("tab") || "";
+      setTab(next === "practical" && !practical ? "" : next);
+    };
+    sync();
+    window.addEventListener("hashchange", sync);
+    window.addEventListener("popstate", sync);
+    return () => { window.removeEventListener("hashchange", sync); window.removeEventListener("popstate", sync); };
+  }, [practical]);
+  const detail = ["rounds", "mock", "builder", "subjects", "records", "practical"].includes(tab);
+  const modes = <div className="paper-modes"><div className="question-bank-tabs">
+    {[72, 42, 55, 68, ...(practical ? [30] : []), 44].map(w =>
+      <button type="button" key={w} disabled><Ink w={w} /></button>)}
+  </div></div>;
+  return <DelayedSkeleton label="기출문제를 불러오는 중">
+    <section className="bk-daily"><div className="bk-actions">
+      {social && <Bone w={108} h={44} />}<Bone w={158} h={44} /><Bone w={132} h={44} />
+    </div>
+      <div className="bk-days"><span><Ink w="10em" /></span><span>{repeat(7).map(i => <i className="sk-bone" key={i} />)}</span></div>
+      <details className="bk-plan"><summary><Ink w="12em" /></summary></details>
+    </section>
+    <div className="paper-controls">
+      {tab === "rounds" && <button className="back-years" type="button" disabled><Ink w={116} /></button>}
+      {detail && modes}
+      {tab === "records" ? <div className="question-empty cbt-empty"><strong><Ink w="10em" /></strong></div> :
+        tab === "rounds" ? <RoundSkeleton /> : tab === "practical" ? <PracticeBody /> :
+        tab === "mock" ? <div className="mock-exam-layout">
+          <section className="mock-exam-card mock-preflight">
+            <h2><Ink w="8em" /></h2><div className="builder-field-label"><Ink /><Bone h={46} /></div>
+            <strong className="mock-preflight-total"><Ink /></strong><p><Ink w="14em" /></p>
+            <div className="mock-subject-list"><Bone h={68} /></div>
+          </section>
+          <aside className="mock-exam-start"><Bone h={64} /><Bone w="78%" h={16} className="sk-gap" /><Bone className="sk-gap" h={52} /></aside>
+        </div> : tab === "builder" ? <div className="question-builder-grid custom-builder">
+          <section className="builder-card">
+            <div className="custom-builder-heading"><div><span className="eyebrow"><Ink w="4em" /></span><h2><Ink /></h2></div><Bone w={92} h={30} /></div>
+            <fieldset className="cbt-builder-group"><legend><Ink w="4em" /></legend>
+              <div className="builder-quick"><Bone w={52} h={32} /><Bone w={74} h={32} /><Bone w={54} h={32} /></div>
+              <div className="builder-chip-row">{repeat(12).map(i => <Bone key={i} w={140} h={44} r={22} />)}</div>
+            </fieldset>
+          </section>
+          <aside className="builder-summary-card custom-builder-summary"><Bone w="55%" h={20} /><Bone className="sk-gap" h={68} /><Bone className="sk-gap" h={48} /></aside>
+        </div> : tab === "subjects" ? <div className="question-bank-grid">
+          <section className="question-library-card cbt-subject-card"><Bone w="38%" h={26} /><div className="cbt-select-all"><Bone w={80} h={44} /></div>
+            <div className="cbt-subject-list">{repeat(4).map(i => <Bone key={i} h={52} />)}</div>
+          </section>
+          <div className="question-selection-panel"><Bone w="50%" /><Bone className="sk-gap" h={48} /></div>
+        </div> :
+        <div className="year-index">
+          <div className="clean-heading"><h2><Ink w="7em" /></h2>{social && <Bone w={100} h={44} r={11} />}</div>
+          {repeat(6).map(i => <button key={i} className="year-row" type="button" disabled>
+            <svg width="20" height="20" className="sk-bone" /><strong><Ink w="6.5em" /></strong>
+            <small><Ink w="3em" /></small><b><Ink w={44} /></b>
+          </button>)}
+          <div className="more-years"><Ink w="10em" /></div>
+        </div>}
+      {!detail && modes}
+    </div>
+  </DelayedSkeleton>;
+}
+
+export function RecordsSkeleton({ mode, count }: { mode: "history" | "wrong-notes" | "bookmarks"; count: number }) {
+  const wrong = mode === "wrong-notes";
+  const filters = mode === "history" ? [240] : wrong ? [240, 240, 104, 134] : count ? [240, 240] : [];
+  return <DelayedSkeleton label="학습 기록을 불러오는 중">
+    {filters.length > 0 && <div className="cbt-learning-filters">
+      {filters.map((width, i) => <select key={i} disabled style={{ width }} className="sk-bone" />)}
+    </div>}
+    {count === 0 ? <div className="question-empty cbt-empty">
+      <Bone w="min(65%, 195px)" h={26} /><Bone w={108} h={48} r={11} />
+    </div> : <section className="records-card">
+      {mode === "history" ? <h2><Ink w={86} /></h2> : <div className="cbt-section-head"><h2><Ink w={95} /></h2><Bone w="min(100%, 185px)" h={44} r={10} /></div>}
+      {wrong && <p className="cbt-list-range"><Ink w="min(100%, 25em)" /> <a><Ink w="14em" /></a></p>}
+      {repeat(Math.min(count, wrong ? 20 : 8)).map(i =>
+        wrong ? <article key={i} className="cbt-learning-row cbt-wrong-row">
+          <div className="cbt-note-select"><Bone w={18} h={18} /></div>
+          <div className="cbt-note-content">
+            <div className="cbt-note-meta"><Bone w="min(100%, 157px)" h={22} /></div>
+            <strong><Ink w="min(100%, 16em)" /></strong><div className="cbt-note-foot"><Bone w={116} h={28} /></div>
+          </div>
+          <div className="cbt-row-controls"><Bone w={154} h={44} /></div>
+        </article> : <div className={mode === "history" ? "record-row" : "cbt-learning-row"} key={i}>
+          <div><Bone w={160} h={16} /><Bone w={95} h={12} className="sk-gap" /></div><Bone w={76} h={34} />
+        </div>)}
+    </section>}
+  </DelayedSkeleton>;
+}
+
+export function ExamSkeleton({ count = 60, social }: { count?: number; social: boolean }) {
+  const [sideSheet, setSideSheet] = useState(true);
+  useEffect(() => {
+    try { setSideSheet(localStorage.getItem("cbt-answer-position") !== "b"); }
+    catch { /* The live exam uses the side sheet if storage is unavailable. */ }
+  }, []);
+  const choices = social ? 5 : 4;
+  return <DelayedSkeleton label="시험 화면을 불러오는 중">
+    <section className="exam-page exam-redesign bk-exam">
+      <header className="bk-xbar">
+        <div className="bk-xbar-logo"><Bone w={124} h={24} /></div>
+        <div className="bk-xbar-back"><Bone w={20} h={20} /></div>
+        <div className="bk-xbar-id"><strong><Ink w={114} /></strong><small><Ink w={92} /></small></div>
+        <Bone w={65} h={22} /><Bone w={36} h={36} /><Bone w={58} h={40} />
+      </header>
+      <div className={`cbt-live-layout bk-xlayout ${sideSheet ? "is-a" : "is-b"}`}>
+        <div className="cbt-live-main">
+          <article className="bk-q font-base">
+            <div className="bk-qmeta"><Bone w={42} h={16} /><Bone w={110} /><Bone w={44} h={44} style={{ marginLeft: "auto" }} /></div>
+            <div className="bk-stem"><h1><Ink w="min(92%, 23em)" /></h1></div>
+            <div className="bk-choices">{repeat(choices).map(i =>
+              <div className="bk-ch" key={i}><span className="bk-cn sk-bone" /><div className="bk-ch-body"><Ink w={i % 2 ? "64%" : "82%"} /></div></div>)}</div>
+            <Bone w={110} h={44} style={{ marginTop: 22 }} />
+            <div className="bk-xnav">
+              <button type="button" disabled className="bk-xnav-prev"><Ink w={49} /></button>
+              <button type="button" disabled className="bk-xnav-count"><Ink w={58} /></button>
+              <span className="bk-xnav-keys"><Ink w={168} /></span>
+              <button type="button" disabled className="bk-xnav-next"><Ink w={49} /></button>
+            </div>
+          </article>
+          {!sideSheet && <section className="cbt-number-strip"><Bone w="26%" /><Bone h={44} className="sk-gap" /></section>}
+        </div>
+        <aside className="cbt-answer-sheet">
+          <div className="cbt-answer-head"><div><h2><Ink w={56} /></h2><p><Ink w={148} /></p></div></div>
+          <div className="bk-sheet-filter" style={{ marginBottom: 20 }}>{repeat(3).map(i => <Bone key={i} w="30%" h={44} r={18} />)}</div>
+          {count > 60 && <Bone h={44} />}
+          <div className="cbt-answer-scroll"><section className="cbt-answer-section"><h3><Ink w={80} /></h3>
+            {repeat(Math.min(count, 60)).map(i => <div key={i} className="cbt-answer-row">
+              <Bone w="17%" h={28} />{repeat(choices).map(j => <Bone key={j} w={25} h={25} r="50%" />)}
+            </div>)}
+          </section></div>
+          <div className="cbt-answer-legend"><Ink w={190} /></div>
+          <div className="bk-sheet-foot"><Bone w={78} h={44} /><Bone w={86} h={44} /></div>
+        </aside>
       </div>
-      <div className="subject-shortcuts">{repeat(8).map(i => <Bone key={i} w={48} h={48} r={16} />)}</div>
-      <Bone w={158} h={24} className="sk-gap-l" />
-      <Bone w="min(620px, 100%)" h={42} className="sk-gap-m" />
-      <div className="sk-grid sk-gap-m">{repeat(8).map((i) => <div key={i} className="sk-card"><Bone w="62%" h={18} /><Bone w="44%" h={13} className="sk-gap-s" /></div>)}</div>
+    </section>
+  </DelayedSkeleton>;
+}
+
+export function ResultSkeleton({ practice }: { practice: boolean }) {
+  return <DelayedSkeleton label="채점 결과를 불러오는 중">
+    <div className="result-page bk-result">
+      <p className="bk-rmeta"><Ink w="min(100%, 27em)" /></p>
+      {practice ? <section className="bk-practice-result"><h1><Ink w="7em" /></h1><p><Ink w="72%" /></p><Bone w={142} h={44} /></section> :
+        <section className="bk-verdict">
+          <div className="bk-vhead"><div className="bk-vscore"><small><Ink w={32} /></small><p><b><Ink w={72} /></b></p></div><h1 className="bk-vword"><Ink w="3em" /></h1></div>
+          <p className="bk-vwhy"><Ink w="min(100%, 19em)" /></p>
+        </section>}
+      <dl className="bk-stats">{repeat(4).map(i => <div key={i} className={i === 0 ? "bk-pc" : ""}><dt><Ink w={50} /></dt><dd><Ink w={58} /></dd></div>)}</dl>
+      <div className="bk-ractions"><div className="bk-btn sk-bone" /><div className="bk-btn-line sk-bone" /></div>
+      <div className="bk-rmore">{repeat(4).map(i => <Bone key={i} w={108} h={32} />)}</div>
+      <div className="sk-gap"><Bone w="42%" h={23} /><Bone className="sk-gap" h={114} /></div>
     </div>
   </DelayedSkeleton>;
 }
 
-/** 종목 화면의 풀이 영역 (탭 + 시험지 고르기 + 선택한 시험) */
-export function SubjectSkeleton({ delay }: { delay?: number }) {
-  return <DelayedSkeleton delay={delay} label="문제 자료를 불러오는 중">
-    <div className="container sk-page">
-      <div className="sk-chips">{repeat(6).map((i) => <Bone key={i} w={i === 0 ? 96 : 76} h={38} r={19} />)}</div>
-      <div className="sk-split sk-gap-l">
-        <div className="sk-card sk-card--tall">
-          <Bone w={180} h={20} />
-          <Bone w={64} h={13} className="sk-gap-l" />
-          <div className="sk-chips sk-gap-s">{repeat(6).map((i) => <Bone key={i} w={78} h={40} r={20} />)}</div>
-          <Bone w={96} h={13} className="sk-gap-l" />
-          <div className="sk-chips sk-gap-s">{repeat(3).map((i) => <Bone key={i} w={104} h={40} r={20} />)}</div>
-        </div>
-        <div className="sk-card">
-          <Bone w={72} h={12} />
-          <Bone w="80%" h={28} className="sk-gap-m" />
-          <Bone w="100%" h={48} r={24} className="sk-gap-l" />
-        </div>
+export function PracticalHubSkeleton() {
+  return <DelayedSkeleton label="실기 종목을 불러오는 중">
+    <section className="study-shell practice-index">
+      <div className="study-banner practice-banner">
+        <div className="study-heading"><h1><Ink w="4em" /></h1><p><Ink w="13em" /></p></div>
+        <div className="study-search"><Bone w="55%" h={16} style={{ marginLeft: 16 }} /></div>
       </div>
-    </div>
-  </DelayedSkeleton>;
-}
-
-/** 시험 화면 (문제 + 답안지) */
-export function ExamSkeleton({ delay }: { delay?: number }) {
-  return <DelayedSkeleton delay={delay} label="시험 화면을 불러오는 중">
-    <div className="container sk-page">
-      <div className="sk-row"><Bone w={180} h={20} /><Bone w={120} h={36} r={18} /></div>
-      <div className="sk-split sk-split--exam sk-gap-l">
-        <div className="sk-card sk-card--tall">
-          <div className="sk-row"><Bone w={84} h={26} r={13} /><Bone w={140} h={32} r={16} /></div>
-          <Bone w={120} h={24} className="sk-gap-l" />
-          <Bone w="94%" h={20} className="sk-gap-m" /><Bone w="70%" h={20} className="sk-gap-s" />
-          {repeat(4).map((i) => <Bone key={i} w="100%" h={56} r={12} className="sk-gap-m" />)}
-        </div>
-        <div className="sk-card sk-card--tall">
-          <Bone w={80} h={22} />
-          <div className="sk-sheet sk-gap-l">{repeat(40).map((i) => <Bone key={i} w="100%" h={28} r={6} />)}</div>
-        </div>
+      <div className="practice-results">
+        <div className="study-section-heading"><h2><Ink w="6em" /></h2><span><Ink w="5em" /></span></div>
+        <div className="study-filters">{[48, 104, 85, 95].map(w => <button type="button" disabled key={w}><Ink w={w} /></button>)}</div>
+        <section className="practice-group">
+          <h3><Ink w="8em" /></h3>
+          <ul>{repeat(11).map(i => <li key={i}><a>
+            <span className="practice-tool sk-bone" />
+            <span><strong><Ink w="7em" /></strong><span><Ink w="8em" /></span></span>
+          </a></li>)}</ul>
+        </section>
       </div>
-    </div>
+    </section>
   </DelayedSkeleton>;
 }
 
-/** 오답노트·북마크·내 기록 */
-export function RecordsSkeleton({ delay }: { delay?: number }) {
-  return <DelayedSkeleton delay={delay} label="학습 기록을 불러오는 중">
-    <div className="container sk-page">
-      <Bone w={160} h={36} r={10} />
-      <div className="sk-chips sk-gap-l">{repeat(3).map((i) => <Bone key={i} w={140} h={40} r={10} />)}</div>
-      <div className="sk-card sk-gap-m">{repeat(5).map((i) => <div key={i} className="sk-line-row"><Bone w="58%" h={16} /><Bone w={64} h={16} /></div>)}</div>
+function PracticeBody() {
+  const heading = <div className="question-card-head"><span className="sk-bone" /><div><strong><Ink w="7em" /></strong></div></div>;
+  return <div className="ptab">
+    <div className="question-bank-grid ptab-chooser">
+      <section className="question-library-card">
+        {heading}
+        {[2, 6].map(n => <div key={n}>
+          <h3 className="cbt-field-label"><Ink w="4em" /></h3>
+          <div className="cbt-chip-list">{repeat(n).map(i => <button type="button" disabled key={i}><Ink w={n === 2 ? 32 : [81, 66, 123, 66, 79, 66][i]} /></button>)}</div>
+        </div>)}
+      </section>
+      <aside className="question-selection-panel">
+        <span className="eyebrow"><Ink w="5em" /></span><h2><Ink w="6em" /></h2><p><Ink w="80%" /></p>
+        <div className="question-selection-actions"><Bone h={48} r={24} /></div>
+      </aside>
     </div>
+    <section className="question-library-card ptab-block">
+      {heading}
+      <dl className="ptab-facts">{repeat(6).map(i => <div key={i}><dt><Ink w="3em" /></dt><dd><Ink w="68%" /></dd></div>)}</dl>
+      <Bone w="86%" className="sk-gap" /><Bone w="68%" className="sk-gap" />
+    </section>
+  </div>;
+}
+
+export function PracticalSkeleton({ withTitle = false, course = false }: { withTitle?: boolean; course?: boolean }) {
+  return <DelayedSkeleton label="실기 안내를 불러오는 중">
+    {withTitle ? <article className="practical-subject container">
+      <nav className="learning-guide-breadcrumb"><a><Ink w="2em" /></a><Ink w="8em" /></nav>
+      <header className="practical-subject__head">
+        <h1><Ink w={course ? "min(100%, 19em)" : "min(100%, 12em)"} />{course && <Ink w="6em" />}</h1>
+        <nav className="practical-subject__links">{repeat(3).map(i => <a key={i}><Ink w="6em" /></a>)}</nav>
+      </header>
+      {course && <div className="course-summary">
+        <p><Ink w="100%" /><i className="sk-bone sk-ink sk-line-mobile" /><Ink w="48%" /></p>
+        <nav className="cbt-public-links">{repeat(3).map(i => <a key={i}><Ink w="6em" /></a>)}</nav>
+      </div>}
+      <PracticeBody />
+    </article> : <PracticeBody />}
   </DelayedSkeleton>;
 }
 
-/** 실기 탭·실기 종목 화면 (시험 한눈에 + 연습 고르기) */
-export function PracticalSkeleton({ delay, withTitle = false }: { delay?: number; withTitle?: boolean }) {
-  return <DelayedSkeleton delay={delay} label="실기 안내를 불러오는 중">
-    <div className={withTitle ? "container sk-page" : "sk-page sk-page--inner"}>
-      {withTitle && <><Bone w={120} h={13} /><Bone w={360} h={36} r={10} className="sk-gap-m" /></>}
-      <div className="sk-facts sk-gap-l">{repeat(4).map((i) => <div key={i}><Bone w={56} h={12} /><Bone w="72%" h={18} className="sk-gap-s" /></div>)}</div>
-      <div className="sk-split sk-gap-l">
-        <div className="sk-card sk-card--tall">
-          <Bone w={140} h={20} />
-          <div className="sk-chips sk-gap-l">{repeat(2).map((i) => <Bone key={i} w={72} h={38} r={19} />)}</div>
-          <div className="sk-chips sk-gap-m">{repeat(8).map((i) => <Bone key={i} w={i % 3 === 0 ? 132 : 104} h={38} r={19} />)}</div>
+function StudyPanels() {
+  return <>
+    <div className="account-summary-origin"><section className="account-metrics">
+      {repeat(3).map(i => <div key={i} className="account-metric">
+        <h3><Ink w="4.5em" /></h3>
+        <div className="account-metric-stat"><strong className="account-metric-value"><span><Ink w="1.7em" /></span></strong></div>
+        <p className="account-muted"><Ink w="min(100%, 10em)" />{i < 2 && <Ink w="3em" />}</p>
+      </div>)}
+    </section></div>
+    <div className="account-learning-grid">
+      <section className="account-panel account-trend">
+        <div className="account-panel-heading"><h3><Ink /></h3><Ink w={66} /></div>
+        <div className="account-chart-empty"><Bone h={134} /></div>
+      </section>
+      <section className="account-panel account-review">
+        <h3><Ink /></h3>
+        {repeat(2).map(i => <div key={i} className="account-review-link"><Ink /><strong><Ink w={40} /></strong></div>)}
+        <p className="account-muted"><Ink w="70%" /></p>
+      </section>
+    </div>
+    <section className="account-panel account-history">
+      <div className="account-panel-heading"><h3><Ink w="8em" /></h3><span className="account-text-link"><Ink w={56} /></span></div>
+      <div className="account-empty"><p><Ink w="min(100%, 13em)" /></p><span className="account-text-link"><Ink /></span></div>
+    </section>
+  </>;
+}
+
+export function StudySkeleton() {
+  return <div className="account-study-skeleton" role="status" aria-label="학습 기록을 불러오는 중" aria-busy="true">
+    <div inert aria-hidden="true"><StudyPanels /></div>
+  </div>;
+}
+
+export function AccountSkeleton({ profileOnly = false }: { profileOnly?: boolean }) {
+  return <DelayedSkeleton label="계정 정보를 불러오는 중">
+    <div className="account-dashboard">
+      {!profileOnly && <>
+        <div className="account-welcome">
+          <div><h2><Ink w="9em" /></h2><p className="account-muted"><Ink w="14em" /></p></div>
+          <div className="account-primary-actions"><Bone w="min(100%, 110px)" h={44} r={22} /><Bone w="min(100%, 96px)" h={44} r={22} /></div>
         </div>
-        <div className="sk-card">
-          <Bone w={72} h={12} />
-          <Bone w="70%" h={26} className="sk-gap-m" />
-          <Bone w="90%" h={14} className="sk-gap-m" />
-          <Bone w="100%" h={48} r={24} className="sk-gap-l" />
+        <div><StudyPanels /></div>
+      </>}
+      <section className="account-panel account-settings">
+        <h3><Ink /></h3>
+        <p className="account-email account-muted"><Ink w="11em" /></p>
+        <div className="auth-form account-profile-form">
+          <div className="auth-field"><label><Ink w="4em" /></label><Bone h={profileOnly ? 48 : 54} r={11} /></div>
+          <button disabled type="button" className="button auth-submit"><Ink w="3.7em" /></button>
         </div>
-      </div>
-    </div>
-  </DelayedSkeleton>;
-}
-
-/** 계정 화면 */
-export function AccountSkeleton({ delay }: { delay?: number }) {
-  return <DelayedSkeleton delay={delay} label="계정 정보를 불러오는 중">
-    <div className="sk-card">
-      <div className="sk-row"><Bone w={52} h={52} r={26} /><div style={{ flex: 1 }}><Bone w="40%" h={20} /><Bone w="60%" h={14} className="sk-gap-s" /></div></div>
-      <div className="sk-chips sk-gap-l"><Bone w={120} h={44} r={22} /><Bone w={96} h={44} r={22} /></div>
+        <p className="account-save-status account-muted" />
+        <div className="account-settings-actions">
+          <span className="account-text-link"><Ink w="7em" /></span>
+          {profileOnly && <span className="account-text-link"><Ink w="5em" /></span>}
+          <button type="button" disabled className="account-text-link"><Ink w="4em" /></button>
+        </div>
+      </section>
     </div>
   </DelayedSkeleton>;
 }

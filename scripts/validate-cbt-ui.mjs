@@ -8,6 +8,30 @@ import ts from "typescript";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
+// Server and hydration placeholders must use the live layout hooks, with no focus targets.
+const pending = loadAnalyticsTs("components/skeleton.tsx");
+const skeleton = (name, props = {}) => {
+  const html = renderToStaticMarkup(React.createElement(pending[name], props));
+  assert.match(html, /aria-busy="true"/);
+  assert.match(html, /inert="" aria-hidden="true"/);
+  assert.doesNotMatch(html, /href=|autofocus/i);
+  return html;
+};
+const instances = (html, name) => html.split('class="' + name + '"').length - 1;
+assert.equal(instances(skeleton("CatalogSkeleton"), "cbt-dir-item"), 12);
+assert.equal(instances(skeleton("SubjectSkeleton", { social: true }), "year-row"), 6);
+assert.equal(skeleton("RecordsSkeleton", { mode: "wrong-notes", count: 0 }).split("<select").length - 1, 4);
+assert.match(skeleton("RecordsSkeleton", { mode: "bookmarks", count: 0 }), /cbt-empty/);
+assert.match(skeleton("RecordsSkeleton", { mode: "history", count: 1 }), /record-row/);
+assert.equal(instances(skeleton("ExamSkeleton", { count: 95 }), "cbt-answer-row"), 60);
+assert.equal(instances(skeleton("ExamSkeleton", { count: 5, social: true }), "cbt-answer-row"), 5);
+assert.match(skeleton("ResultSkeleton"), /bk-stats/);
+assert.match(skeleton("PracticalHubSkeleton"), /practice-index/);
+assert.match(skeleton("PracticalSkeleton", { withTitle: true, course: true }), /course-summary/);
+assert.match(skeleton("AccountSkeleton"), /account-learning-grid/);
+assert.doesNotMatch(skeleton("AccountSkeleton", { profileOnly: true }), /account-metrics/);
+assert.match(skeleton("StudySkeleton"), /account-history/);
+
 const path = resolve("components/cbt-exam-ui.tsx");
 const output = ts.transpileModule(readFileSync(path, "utf8"), { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, target: ts.ScriptTarget.ES2022 } }).outputText;
 const module = { exports: {} };
