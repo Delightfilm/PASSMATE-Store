@@ -58,7 +58,8 @@
 .sk-root .bk-xbar-id { flex: 1; min-width: 0; }
 .sk-root .bk-vword { background: transparent; }
 .sk-root .cbt-learning-filters select.sk-bone { background: #e7eefc; box-shadow: none; opacity: 1; }
-.sk-root .cbt-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; }
+.bk-rec .sk-root .cbt-empty .button.sk-bone { background: #e7eefc; }
+.bk-rec .sk-root .cbt-empty .sk-bone > span { visibility: hidden; }
 .sk-root .account-profile-form .auth-submit { background: #f2f6ff; border: none; box-shadow: none; }
 .sk-root .account-profile-form .auth-submit i { background: #dce7fb; }
 .sk-root .cbt-answer-row { content-visibility: auto; contain-intrinsic-size: auto 56px; }

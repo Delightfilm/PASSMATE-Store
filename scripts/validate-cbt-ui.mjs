@@ -21,7 +21,12 @@ const instances = (html, name) => html.split('class="' + name + '"').length - 1;
 assert.equal(instances(skeleton("CatalogSkeleton"), "cbt-dir-item"), 12);
 assert.equal(instances(skeleton("SubjectSkeleton", { social: true }), "year-row"), 6);
 assert.equal(skeleton("RecordsSkeleton", { mode: "wrong-notes", count: 0 }).split("<select").length - 1, 4);
-assert.match(skeleton("RecordsSkeleton", { mode: "bookmarks", count: 0 }), /cbt-empty/);
+for (const mode of ["history", "wrong-notes", "bookmarks"]) {
+  const empty = skeleton("RecordsSkeleton", { mode, count: 0 });
+  assert.match(empty, /cbt-empty/);
+  assert.match(empty, /<strong class="sk-bone">/);
+  assert.match(empty, /class="button button-primary sk-bone"/);
+}
 assert.match(skeleton("RecordsSkeleton", { mode: "history", count: 1 }), /record-row/);
 assert.equal(instances(skeleton("ExamSkeleton", { count: 95 }), "cbt-answer-row"), 60);
 assert.equal(instances(skeleton("ExamSkeleton", { count: 5, social: true }), "cbt-answer-row"), 5);
