@@ -55,26 +55,28 @@ export function CatalogSkeleton() {
 
 function RoundSkeleton() {
   return <div className="bk-cert">
-      <section className="bk-cert-main">
-        <h2 className="bk-label"><Ink w="4em" /></h2>
-        <div className="bk-years">{repeat(7).map(i => <button key={i} type="button" className="bk-yr" disabled><Ink w={35} /></button>)}</div>
-        <h2 className="bk-label"><Ink w="4em" /></h2>
-        <div className="bk-opts">{repeat(4).map(i => <div key={i} className="bk-opt">
-          <Bone w={20} h={20} r="50%" /><div className="bk-opt-main"><b><Ink /></b><small><Ink w="10em" /></small></div>
-        </div>)}</div>
-      </section>
-      <aside className="bk-cert-side">
-        <div className="bk-side-head"><small><Ink /></small><h3><Ink w="8em" /></h3><p><Ink w="6em" /></p></div>
-        <h2 className="bk-label bk-m"><Ink /></h2>
-        <div className="bk-opts">{repeat(2).map(i => <div className="bk-opt" key={i}><Bone w={20} h={20} r="50%" /><div className="bk-opt-main"><b><Ink /></b><small><Ink w="10em" /></small></div></div>)}</div>
-        <div className="bk-cta"><small className="bk-m"><Ink w="55%" /></small><Bone h={48} /></div>
-      </aside>
+    <section className="bk-cert-main">
+      <h2 className="bk-label"><Ink w="4em" /></h2>
+      <div className="bk-years">{repeat(7).map(i => <button key={i} type="button" className="bk-yr" disabled><Ink w={35} /></button>)}</div>
+      <h2 className="bk-label"><Ink w="4em" /></h2>
+      <div className="bk-opts">{repeat(4).map(i => <div key={i} className="bk-opt">
+        <Bone w={20} h={20} r="50%" /><div className="bk-opt-main"><b><Ink /></b><small><Ink w="10em" /></small></div>
+      </div>)}</div>
+    </section>
+    <aside className="bk-cert-side">
+      <div className="bk-side-head"><small><Ink /></small><h3><Ink w="8em" /></h3><p><Ink w="6em" /></p></div>
+      <h2 className="bk-label bk-m"><Ink /></h2>
+      <div className="bk-opts">{repeat(2).map(i => <div className="bk-opt" key={i}><Bone w={20} h={20} r="50%" /><div className="bk-opt-main"><b><Ink /></b><small><Ink w="9em" />{i === 0 && <> <Ink w="7em" /></>}</small></div></div>)}</div>
+      <div className="bk-cta"><small className="bk-m"><Ink w="55%" /></small><div className="bk-btn sk-bone" /></div>
+    </aside>
   </div>;
 }
 
 export function SubjectSkeleton({ social, practical }: { social: boolean; practical: boolean }) {
   const [tab, setTab] = useState("");
+  const [share, setShare] = useState(false);
   useEffect(() => {
+    setShare(typeof navigator.share === "function");
     const sync = () => {
       const next = location.hash.slice(1) || new URLSearchParams(location.search).get("tab") || "";
       setTab(next === "practical" && !practical ? "" : next);
@@ -86,12 +88,17 @@ export function SubjectSkeleton({ social, practical }: { social: boolean; practi
   }, [practical]);
   const detail = ["rounds", "mock", "builder", "subjects", "records", "practical"].includes(tab);
   const modes = <div className="paper-modes"><div className="question-bank-tabs">
-    {[72, 42, 55, 68, ...(practical ? [30] : []), 44].map(w =>
-      <button type="button" key={w} disabled><Ink w={w} /></button>)}
+    {[66, 38, 50, 63, ...(practical ? [26] : []), 42].map((w, i) =>
+      <button type="button" key={i} disabled>{i === 0 || i === 3 ? <>
+        <span className="tab-full"><Ink w={w} /></span><span className="tab-short"><Ink w={i === 0 ? 38 : 26} /></span>
+      </> : <Ink w={w} />}</button>)}
   </div></div>;
   return <DelayedSkeleton label="기출문제를 불러오는 중">
     <section className="bk-daily"><div className="bk-actions">
-      {social && <Bone w={108} h={44} />}<Bone w={158} h={44} /><Bone w={132} h={44} />
+      {social && <Bone w={108} h={44} />}
+      <button type="button" disabled><Ink w={109} /></button>
+      <button type="button" disabled><Ink w={78} /></button>
+      {share && <button type="button" disabled><Ink w={56} /></button>}
     </div>
       <div className="bk-days"><span><Ink w="10em" /></span><span>{repeat(7).map(i => <i className="sk-bone" key={i} />)}</span></div>
       <details className="bk-plan"><summary><Ink w="12em" /></summary></details>
@@ -138,7 +145,7 @@ export function SubjectSkeleton({ social, practical }: { social: boolean; practi
 
 export function RecordsSkeleton({ mode, count }: { mode: "history" | "wrong-notes" | "bookmarks"; count: number }) {
   const wrong = mode === "wrong-notes";
-  const filters = mode === "history" ? [240] : wrong ? [240, 240, 104, 134] : count ? [240, 240] : [];
+  const filters = mode === "history" ? [240] : wrong ? [240, count ? 126 : 98, 104, 134] : count ? [240, 126] : [];
   return <DelayedSkeleton label="학습 기록을 불러오는 중">
     {filters.length > 0 && <div className="cbt-learning-filters">
       {filters.map((width, i) => <select key={i} disabled style={{ width }} className="sk-bone" />)}
@@ -215,7 +222,7 @@ export function ExamSkeleton({ count = 60, social }: { count?: number; social: b
 export function ResultSkeleton({ practice }: { practice: boolean }) {
   return <DelayedSkeleton label="채점 결과를 불러오는 중">
     <div className="result-page bk-result">
-      <p className="bk-rmeta"><Ink w="min(100%, 27em)" /></p>
+      <p className="bk-rmeta"><Ink w="21em" /> <Ink w="6.5em" /></p>
       {practice ? <section className="bk-practice-result"><h1><Ink w="7em" /></h1><p><Ink w="72%" /></p><Bone w={142} h={44} /></section> :
         <section className="bk-verdict">
           <div className="bk-vhead"><div className="bk-vscore"><small><Ink w={32} /></small><p><b><Ink w={72} /></b></p></div><h1 className="bk-vword"><Ink w="3em" /></h1></div>
@@ -257,9 +264,9 @@ function PracticeBody() {
     <div className="question-bank-grid ptab-chooser">
       <section className="question-library-card">
         {heading}
-        {[2, 6].map(n => <div key={n}>
+        {[2, 5].map(n => <div key={n}>
           <h3 className="cbt-field-label"><Ink w="4em" /></h3>
-          <div className="cbt-chip-list">{repeat(n).map(i => <button type="button" disabled key={i}><Ink w={n === 2 ? 32 : [81, 66, 123, 66, 79, 66][i]} /></button>)}</div>
+          <div className="cbt-chip-list">{repeat(n).map(i => <button type="button" disabled key={i}><Ink w={n === 2 ? 32 : [72, 60, 122, 60, 112][i]} /></button>)}</div>
         </div>)}
       </section>
       <aside className="question-selection-panel">
@@ -280,8 +287,8 @@ export function PracticalSkeleton({ withTitle = false, course = false }: { withT
     {withTitle ? <article className="practical-subject container">
       <nav className="learning-guide-breadcrumb"><a><Ink w="2em" /></a><Ink w="8em" /></nav>
       <header className="practical-subject__head">
-        <h1><Ink w={course ? "min(100%, 19em)" : "min(100%, 12em)"} />{course && <Ink w="6em" />}</h1>
-        <nav className="practical-subject__links">{repeat(3).map(i => <a key={i}><Ink w="6em" /></a>)}</nav>
+        <h1><Ink w={course ? "min(100%, 14em)" : "min(100%, 12em)"} />{course && <Ink w="6em" />}</h1>
+        <nav className="practical-subject__links">{["5.4em", "7.4em", "5.7em"].map(w => <a key={w}><Ink w={w} /></a>)}</nav>
       </header>
       {course && <div className="course-summary">
         <p><Ink w="100%" /><i className="sk-bone sk-ink sk-line-mobile" /><Ink w="48%" /></p>
