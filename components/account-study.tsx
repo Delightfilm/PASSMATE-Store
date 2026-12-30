@@ -8,12 +8,12 @@ import { summarizeStudy } from "@/lib/account-insights";
 import type { LocalStore } from "@/lib/question-bank";
 import { AccountAccuracyChart } from "./account-accuracy-chart";
 import { AccountSummary } from "./account-summary";
-import { StudySkeleton } from "./skeleton";
+import { StudySkeleton, type StudyLayout } from "./skeleton";
 import { AccountReveal } from "./account-reveal";
 
 const dateLabel = (date: string) => new Date(date).toLocaleDateString("ko-KR", { timeZone: "Asia/Seoul", month: "2-digit", day: "2-digit" });
 
-export function AccountStudy({ userId, qualificationNames }: { userId: string; qualificationNames: Record<string, string> }) {
+export function AccountStudy({ userId, qualificationNames, layout }: { layout?: StudyLayout; userId: string; qualificationNames: Record<string, string> }) {
   const [study, setStudy] = useState<LocalStore | null>(null);
   const [error, setError] = useState(false);
   const [refresh, setRefresh] = useState(0);
@@ -29,7 +29,7 @@ export function AccountStudy({ userId, qualificationNames }: { userId: string; q
     return () => { active = false; controller.abort(); clearTimeout(timeout); };
   }, [userId, refresh]);
   if (error) return <div className="account-empty" role="status"><p>학습 기록을 불러오지 못했어요.</p><button className="button button-ghost" onClick={() => setRefresh(value => value + 1)}>다시 시도</button></div>;
-  if (!study) return <StudySkeleton />;
+  if (!study) return <StudySkeleton layout={layout} />;
   const summary = summarizeStudy(study);
   const trend = summary.trend;
   return <div data-study-ready>

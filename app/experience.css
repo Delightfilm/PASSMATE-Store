@@ -51,6 +51,20 @@
 @media (max-width: 550px) { .sk-bone.sk-line-mobile { display: inline-block; width: 100%; } }
 .sk-root .bk-ractions .sk-bone, .sk-root .bk-cta .sk-bone { background: #e7eefc; box-shadow: none; }
 .sk-gap { margin-top: 14px; }
+/* The same column count for real rounds and their loading masks. */
+.builder-chip-row.builder-paper-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 148px), 1fr));
+}
+/* Stack the stepper when the side panel leaves too little room for its label. */
+.custom-builder-summary { container-type: inline-size; }
+@container (max-width: 365px) {
+  .custom-builder-summary .builder-subject-count { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+}
+.builder-paper-grid > button { min-width: 0; overflow-wrap: anywhere; }
+.sk-root .sk-control.sk-control, .bk-rec .sk-root .cbt-row-actions .sk-control {
+  background: #e7eefc; border-color: transparent; box-shadow: none; opacity: 1; appearance: none;
+}
+.sk-root .sk-control > span { visibility: hidden; margin: 0; font: inherit; }
 .sk-root .clean-bank .study-filters button { min-width: 0; }
 .sk-root .clean-bank .cbt-dir-item > i { grid-area: 1/1/3/2; width: 40px; height: 40px; border-radius: 12px; }
 .sk-root .clean-bank .cbt-dir-item > strong { grid-area: 1/2; }
@@ -60,6 +74,7 @@
 .sk-root .cbt-learning-filters select.sk-bone { background: #e7eefc; box-shadow: none; opacity: 1; }
 .bk-rec .sk-root .cbt-empty .button.sk-bone { background: #e7eefc; }
 .bk-rec .sk-root .cbt-empty .sk-bone > span { visibility: hidden; }
+.account-table-wrap .sk-copy, .account-metric .sk-copy { color: transparent; background: #e7eefc; border-radius: 5px; }
 .sk-root .account-profile-form .auth-submit { background: #f2f6ff; border: none; box-shadow: none; }
 .sk-root .account-profile-form .auth-submit i { background: #dce7fb; }
 .sk-root .cbt-answer-row { content-visibility: auto; contain-intrinsic-size: auto 56px; }
