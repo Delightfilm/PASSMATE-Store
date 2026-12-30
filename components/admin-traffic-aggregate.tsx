@@ -9,14 +9,14 @@ const tabs=[{key:'date',label:'일별 추이'},{key:'source',label:'유입 경�
 const number=(n:number)=>n.toLocaleString('ko-KR');
 export function TrafficAggregateTable({rows}:{rows:AggregateRow[]}){
  if(!rows.length)return <p className="analytics-empty">선택한 기간에 수신된 집계가 없습니다.</p>;
- return <div className="analytics-table-scroll"><table><caption className="sr-only">자체 기본 집계, 상위 100개 항목</caption><thead><tr><th scope="col">항목</th><th scope="col">조회수</th><th scope="col">방문 시작 수</th><th scope="col">총 활성 시간</th><th scope="col">조회당 활성 시간</th></tr></thead><tbody>{rows.map(r=><tr key={r.key}><th scope="row">{aggregateRowLabel(r.key)}</th><td>{number(r.metrics.pageViews)}</td><td>{number(r.metrics.visitStarts)}</td><td>{formatAggregateTime(r.metrics.activeMs,1)}</td><td>{formatAggregateTime(r.metrics.activeMs,r.metrics.pageViews)}</td></tr>)}</tbody></table></div>;
+ return <div className="analytics-table-scroll"><table><caption className="sr-only">자체 기본 집계, 상위 100개 항목</caption><thead><tr><th scope="col">항목</th><th scope="col">조회수</th><th scope="col">방문 시작 수</th><th scope="col">총 활성 시간</th><th scope="col">조회당 활성 시간</th></tr></thead><tbody>{rows.map(r=><tr key={r.key}><th scope="row">{aggregateRowLabel(r.key)}</th><td data-label="조회수">{number(r.metrics.pageViews)}</td><td data-label="방문 시작 수">{number(r.metrics.visitStarts)}</td><td data-label="총 활성 시간">{formatAggregateTime(r.metrics.activeMs,1)}</td><td data-label="조회당 활성 시간">{formatAggregateTime(r.metrics.activeMs,r.metrics.pageViews)}</td></tr>)}</tbody></table></div>;
 }
 function AggregateTrend({rows}:{rows:AggregateRow[]}){
  if(!rows.length)return null;const maximum=Math.max(1,...rows.map(r=>r.metrics.pageViews));
  return <figure className="analytics-trend"><figcaption>수신일별 페이지 조회수</figcaption><svg viewBox="0 0 720 180" role="img" aria-label="한국 날짜별 조회수. 아래 표에서 정확한 값을 확인하세요."><line x1="36" x2="700" y1="150" y2="150" stroke="var(--line)"/><polyline fill="none" stroke="var(--blue)" strokeWidth="2.5" points={rows.map((r,i)=>`${36+i/Math.max(1,rows.length-1)*664},${150-r.metrics.pageViews/maximum*125}`).join(' ')}/>{rows.length===1&&<circle cx="36" cy={150-rows[0].metrics.pageViews/maximum*125} r="4" fill="var(--blue)"/>}</svg></figure>;
 }
-export function AdminTrafficAggregate(){
- const today=aggregateToday(new Date()),[days,setDays]=useState<7|30|90|null>(30),[custom,setCustom]=useState(derivePeriod(30,today)),[dimension,setDimension]=useState<AggregateRequest['dimension']>('date'),[response,setResponse]=useState<AggregateResponse|null>(null),[busy,setBusy]=useState(false),[refresh,setRefresh]=useState(0);
+export function AdminTrafficAggregate({initialDays=30}:{initialDays?:7|30}={}){
+ const today=aggregateToday(new Date()),[days,setDays]=useState<7|30|90|null>(initialDays),[custom,setCustom]=useState(derivePeriod(initialDays,today)),[dimension,setDimension]=useState<AggregateRequest['dimension']>('date'),[response,setResponse]=useState<AggregateResponse|null>(null),[busy,setBusy]=useState(false),[refresh,setRefresh]=useState(0);
  const request=useMemo<AggregateRequest>(()=>({...days?derivePeriod(days,today):custom,dimension}),[days,today,custom,dimension]);
  const loader=useMemo(()=>createAggregateReportLoader(async(value,signal)=>{
   const session=(await getSupabaseBrowserClient().auth.getSession()).data.session;if(!session)return emptyAggregateReport('error','permission');
