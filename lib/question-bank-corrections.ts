@@ -27,9 +27,22 @@ export async function loadQuestionCorrections(dataset: Dataset, options: LoadOpt
   const supabase = getSupabaseBrowserClient();
   const corrections: Correction[] = [];
   // Fresh reads outside the NAS bundle cache ensure edits appear on the next load.
-  for (const code of new Set(dataset.questions.map((question) => question.certId))) {
+  // question_ref is the global primary key. Its order is stable across every
+  // page of a batch. Limit URL size and use equality for unusual legacy codes.
+  const codes = [...new Set(dataset.questions.map(question => question.certId))];
+  const groups: string[][] = [];
+  const safe = (value: string) => /^[a-zA-Z0-9_-]{1,48}$/.test(value);
+  for (const code of codes) {
+    const last = groups[groups.length - 1];
+    if (last && last.length < 16 && safe(last[0]) && safe(code)) last.push(code);
+    else groups.push([code]);
+  }
+  for (const group of groups) {
     for (let offset = 0; ; offset += 1000) {
-      const query = supabase.from("question_bank_question_corrections").select("question_ref,source_hash,content").eq("qualification_code", code).order("question_ref").range(offset, offset + 999);
+      options.signal?.throwIfAborted();
+      const source = supabase.from("question_bank_question_corrections").select("question_ref,source_hash,content");
+      const filtered = group.length === 1 ? source.eq("qualification_code", group[0]) : source.in("qualification_code", group);
+      const query = filtered.order("question_ref").range(offset, offset + 999);
       const { data, error } = await (options.signal ? query.abortSignal(options.signal) : query);
       options.signal?.throwIfAborted();
       if (error) throw new Error("question_corrections_load_failed");

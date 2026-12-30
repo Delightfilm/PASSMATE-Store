@@ -86,11 +86,37 @@ export async function loadContentBundle(catalog: ContentCatalog, code: string, o
   return watchContentRequest(value, options);
 }
 
-export async function loadContentDataset(mode: string, certParam: string, attemptId: string, store: LocalStore, options: LoadOptions = {}): Promise<Dataset> {
+type Sources = Pick<LocalStore, "attempts" | "questionCerts"> & { ids?: Set<string> };
+type LearningSources = Sources & { ids: Set<string> };
+
+// A read plan only. Never replace the saved store with a view-specific selection.
+export function learningSources(mode: string, store: LocalStore): LearningSources | undefined {
+  if (mode !== "history" && mode !== "bookmarks" && mode !== "wrong-notes") return;
+  const submitted = mode === "history" ? store.attempts.filter(a => a.status === "submitted") : [];
+  const ids = new Set(mode === "history" ? submitted.flatMap(a => a.questionIds)
+    : mode === "bookmarks" ? store.bookmarks
+    : Object.keys(store.wrongNotes).filter(id => store.wrongNotes[id].wrongCount > 0));
+  const mapped = store.questionCerts || {};
+  const questionCerts = Object.fromEntries(Object.entries(mapped).filter(([id]) => ids.has(id)));
+  // Older saves may lack per-question source codes. Retain the original discovery
+  // order for their papers, including historical and multi-session qualifications.
+  const attempts = mode === "history" ? submitted
+    : store.attempts.filter(a => a.questionIds.some(id => ids.has(id)));
+  if (mode !== "history") {
+    // Very old notes can be missing both a mapping and their original attempt.
+    // The question may still be in a bundle known from another saved item.
+    const missing = new Set([...ids].filter(id => !questionCerts[id] && /^[a-f0-9]{20}$/.test(id)));
+    for (const attempt of attempts) for (const id of attempt.questionIds) missing.delete(id);
+    if (missing.size) return { attempts: store.attempts, questionCerts: mapped, ids };
+  }
+  return { attempts, questionCerts, ids };
+}
+
+export async function loadContentDataset(mode: string, certParam: string, attemptId: string, store: Sources, options: LoadOptions = {}): Promise<Dataset> {
   notifyLoadProgress(options.onProgress, { stage: "catalog" });
   const catalog = await loadContentCatalog(options);
   const certs: Cert[] = catalog.qualifications.map((entry) => ({ id: entry.code, name: entry.title, questionCount: entry.questions, examCount: entry.exams }));
-  const selected = resolveQualificationGroup(certs, certParam);
+  const selected = mode === "cert" ? resolveQualificationGroup(certs, certParam) : undefined;
   const codes = new Set<string>();
   if (selected && mode === "cert") selected.memberIds.forEach((code) => codes.add(code));
   if (mode === "exam") { const attempt = store.attempts.find((item) => item.id === attemptId); if (attempt) groupSourceIdsForAttempt(certs, attempt.config).forEach((code) => codes.add(code)); }
@@ -99,12 +125,24 @@ export async function loadContentDataset(mode: string, certParam: string, attemp
     Object.values(store.questionCerts || {}).forEach((code) => codes.add(code));
   }
   const dataset: Dataset = { certs, subjects: [], exams: [], questions: [], totalQuestions: catalog.totals.questions };
-  // Sequential loads avoid a request burst and keep peak parsing memory bounded.
-  for (const code of codes) {
-    if (!certs.some((cert) => cert.id === code)) continue;
+  const known = new Set(certs.map(cert => cert.id));
+  const ordered = [...codes].filter(code => known.has(code));
+  // Bound concurrent reads and decoding. Commit in source order, even if a later
+  // file arrives first. No partial dataset is returned on errors or cancellation.
+  const ids = store.ids;
+  const batchSize = 3;
+  for (let i = 0; i < ordered.length; i += batchSize) {
+    options.signal?.throwIfAborted();
     notifyLoadProgress(options.onProgress, { stage: "bundle" });
-    const bundle = await loadContentBundle(catalog, code, options);
-    dataset.subjects.push(...bundle.subjects); dataset.exams.push(...bundle.exams); dataset.questions.push(...bundle.questions);
+    const part = ordered.slice(i, i + batchSize);
+    const loaded = await Promise.all(part.map(code => loadContentBundle(catalog, code,
+      part.length === 1 ? options : { signal: options.signal })));
+    options.signal?.throwIfAborted();
+    for (const bundle of loaded) {
+      dataset.subjects.push(...bundle.subjects);
+      dataset.exams.push(...bundle.exams);
+      for (const question of bundle.questions) if (!ids || ids.has(question.id)) dataset.questions.push(question);
+    }
   }
   return dataset;
 }
