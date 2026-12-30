@@ -8,7 +8,9 @@ import type { User } from "@supabase/supabase-js";
 import { getSupabaseBrowserClient } from "@/lib/supabase-browser";
 import { accountDisplayName } from "@/lib/account-display-name";
 import { AccountStudy } from "@/components/account-study";
-import { AccountSkeleton } from "@/components/skeleton";
+import { summarizeStudy } from "@/lib/account-insights";
+import { readLocalStore } from "@/lib/question-bank";
+import { AccountSkeleton, type StudyLayout } from "@/components/skeleton";
 import { AccountReveal } from "@/components/account-reveal";
 
 type Profile = { id: string; display_name: string | null; role: string };
@@ -24,6 +26,19 @@ export function AccountClient({ qualificationNames, profileOnly=false }: { quali
   const [accountError, setAccountError] = useState(false);
   const [refresh, setRefresh] = useState(0);
   const signingOut = useRef(false);
+  const [layout, setLayout] = useState<StudyLayout>();
+  useEffect(() => {
+    if (profileOnly) return;
+    const summary = summarizeStudy(readLocalStore());
+    setLayout({
+      rows: summary.recent.length,
+      chart: summary.trend.length > 0,
+      digits: String(summary.completionRate ?? 0).length,
+      resumable: summary.recent.map(a => a.status === "in_progress"),
+      // Mask the labels before they enter the placeholder tree. Only wrapping matters.
+      labels: summary.recent.map(a => (qualificationNames[a.config.certId] || "모의고사").replace(/[가-힣]/g, "가").replace(/[A-Za-z0-9]/g, "0")),
+    });
+  }, [profileOnly, refresh, qualificationNames]);
 
   useEffect(() => {
     let active = true;
@@ -91,7 +106,7 @@ export function AccountClient({ qualificationNames, profileOnly=false }: { quali
     } catch { signingOut.current = false; setMessage("로그아웃하지 못했습니다. 다시 시도해주세요."); }
   }
 
-  if (loading) return <AccountSkeleton profileOnly={profileOnly} />;
+  if (loading) return <AccountSkeleton profileOnly={profileOnly} layout={layout} />;
   if (accountError) return <div className="account-empty"><p>계정 정보를 불러오지 못했어요.</p><button className="button button-ghost" onClick={() => setRefresh(value => value + 1)}>다시 시도</button></div>;
   const name = accountDisplayName(user, profile?.display_name);
 
@@ -101,7 +116,7 @@ export function AccountClient({ qualificationNames, profileOnly=false }: { quali
         <div><h2>{name ? `${name} 님의 학습 현황` : "나의 학습 현황"}</h2><p className="account-muted">로그인 계정에 저장된 기록을 모았어요.</p></div>
         <div className="account-primary-actions"><Link className="button button-primary" href="/cbt/">문제 풀기</Link><Link className="button button-ghost" href="/library/">내 자료</Link></div>
       </div>
-      {user && <AccountStudy key={user.id} userId={user.id} qualificationNames={qualificationNames} />}
+      {user && <AccountStudy layout={layout} key={user.id} userId={user.id} qualificationNames={qualificationNames} />}
       </>}
       <AccountReveal className="account-panel account-settings" labelledBy="account-settings-title">
         <h3 id="account-settings-title">{profileOnly ? "계정 이메일" : "계정 설정"}</h3>

@@ -72,7 +72,14 @@ function RoundSkeleton() {
   </div>;
 }
 
-export function SubjectSkeleton({ social, practical }: { social: boolean; practical: boolean }) {
+// Disabled controls inherit the same line boxes, wrap rules and target sizes as the loaded UI.
+function MaskButton({ children, className = "" }: { children: ReactNode; className?: string }) {
+  return <button type="button" disabled className={className + " sk-control"}><span>{children}</span></button>;
+}
+
+export function SubjectSkeleton({ social, practical, papers, subjectCount = 1, signedIn }: {
+  social: boolean; practical: boolean; papers?: number; subjectCount?: number; signedIn?: boolean;
+}) {
   const [tab, setTab] = useState("");
   const [share, setShare] = useState(false);
   useEffect(() => {
@@ -110,25 +117,51 @@ export function SubjectSkeleton({ social, practical }: { social: boolean; practi
         tab === "rounds" ? <RoundSkeleton /> : tab === "practical" ? <PracticeBody /> :
         tab === "mock" ? <div className="mock-exam-layout">
           <section className="mock-exam-card mock-preflight">
-            <h2><Ink w="8em" /></h2><div className="builder-field-label"><Ink /><Bone h={46} /></div>
-            <strong className="mock-preflight-total"><Ink /></strong><p><Ink w="14em" /></p>
-            <div className="mock-subject-list"><Bone h={68} /></div>
+            <h2><Ink w="7em" /></h2>
+            <label className="builder-field-label"><span><Ink /></span><select disabled className="sk-control" /></label>
+            <strong className="mock-preflight-total"><Ink w="5.2em" /></strong><p><Ink w="14em" /></p>
+            <div className="mock-subject-list">{repeat(subjectCount).map(i =>
+              <div key={i}><span><Ink /></span><strong><Ink w="3em" /></strong></div>)}</div>
+            <p className="mock-reference"><Ink w="12em" /></p>
+            <div className="mock-candidate"><span><Ink w="8em" /></span></div>
           </section>
-          <aside className="mock-exam-start"><Bone h={64} /><Bone w="78%" h={16} className="sk-gap" /><Bone className="sk-gap" h={52} /></aside>
+          <aside className="mock-exam-start"><h2><Ink w="4em" /></h2>
+            <p className="mock-rights"><Ink /></p>
+            <label className="mock-guide-toggle"><input type="checkbox" disabled /><Ink w="8em" /></label>
+            <MaskButton className="button button-primary">안내 보기 →</MaskButton>
+            <small><Ink w="14em" /></small>
+          </aside>
         </div> : tab === "builder" ? <div className="question-builder-grid custom-builder">
           <section className="builder-card">
             <div className="custom-builder-heading"><div><span className="eyebrow"><Ink w="4em" /></span><h2><Ink /></h2></div><Bone w={92} h={30} /></div>
-            <fieldset className="cbt-builder-group"><legend><Ink w="4em" /></legend>
-              <div className="builder-quick"><Bone w={52} h={32} /><Bone w={74} h={32} /><Bone w={54} h={32} /></div>
-              <div className="builder-chip-row">{repeat(12).map(i => <Bone key={i} w={140} h={44} r={22} />)}</div>
+            <fieldset className="cbt-builder-group"><legend><Ink /></legend>
+              <div className="builder-quick"><MaskButton>전체</MaskButton><MaskButton>최근 5회</MaskButton><MaskButton>해제</MaskButton><span><Ink w="5.5em" /></span></div>
+              <div className="builder-chip-row builder-paper-grid">{repeat(papers ?? 1).map(i => <MaskButton key={i}><Ink /></MaskButton>)}</div>
             </fieldset>
+            <fieldset className="cbt-builder-group"><legend><Ink /></legend>
+              <div className="builder-chip-row">{["전체", "안 푼 문제", "틀렸던 문제", "북마크"].map(t => <MaskButton key={t}>{t}</MaskButton>)}</div>
+            </fieldset>
+            <label className="builder-field-label"><span><Ink /></span><select disabled className="sk-control" /></label>
           </section>
-          <aside className="builder-summary-card custom-builder-summary"><Bone w="55%" h={20} /><Bone className="sk-gap" h={68} /><Bone className="sk-gap" h={48} /></aside>
+          {papers !== undefined && <aside className="builder-summary-card custom-builder-summary">
+            <span className="eyebrow"><Ink /></span><h2><Ink w="8em" /></h2>
+            <div className="builder-subject-counts">{repeat(subjectCount).map(i =>
+              <div key={i} className="builder-subject-count"><div><label><Ink /></label><small><Ink /></small></div><div className="number-stepper"><MaskButton>−</MaskButton><Bone h={44} /><MaskButton>+</MaskButton></div></div>)}</div>
+            <div className="builder-total"><span><Ink /></span><strong><Ink w="3em" /></strong></div>
+            <div className="builder-summary-fields">{repeat(2).map(i => <label key={i}><span><Ink /></span><select disabled className="sk-control" /></label>)}</div>
+            <div className="builder-action-row"><MaskButton className="button button-primary">시험지 시작</MaskButton>{signedIn && <MaskButton className="button button-secondary">시험지 저장</MaskButton>}</div>
+          </aside>}
         </div> : tab === "subjects" ? <div className="question-bank-grid">
-          <section className="question-library-card cbt-subject-card"><Bone w="38%" h={26} /><div className="cbt-select-all"><Bone w={80} h={44} /></div>
-            <div className="cbt-subject-list">{repeat(4).map(i => <Bone key={i} h={52} />)}</div>
+          <section className="question-library-card cbt-subject-card">
+            <div className="question-card-head"><span/><div><strong><Ink w="4em" /></strong></div></div>
+            <div className="cbt-select-all"><MaskButton>전체 선택</MaskButton><span><Ink w="4em" /></span></div>
+            <div className="cbt-subject-list">{repeat(subjectCount).map(i =>
+              <label className="cbt-subject-row" key={i}><Bone w={20} h={20} /><strong><Ink /></strong><small><Ink w="4em" /></small></label>)}</div>
           </section>
-          <div className="question-selection-panel"><Bone w="50%" /><Bone className="sk-gap" h={48} /></div>
+          <aside className="question-selection-panel"><span className="eyebrow"><Ink /></span>
+            <h2><Ink w="9em" /></h2>
+            <div className="question-selection-actions"><MaskButton className="button button-primary">시험 시작</MaskButton><small className="cbt-guidance"><Ink w="12em" /></small></div>
+          </aside>
         </div> :
         <div className="year-index">
           <div className="clean-heading"><h2><Ink w="7em" /></h2>{social && <Bone w={100} h={44} r={11} />}</div>
@@ -165,7 +198,11 @@ export function RecordsSkeleton({ mode, count }: { mode: "history" | "wrong-note
             <div className="cbt-note-meta"><Bone w="min(100%, 157px)" h={22} /></div>
             <strong><Ink w="min(100%, 16em)" /></strong><div className="cbt-note-foot"><Bone w={116} h={28} /></div>
           </div>
-          <div className="cbt-row-controls"><Bone w={154} h={44} /></div>
+          <div className="cbt-row-controls"><div className="cbt-row-actions">
+            <MaskButton className="cbt-note-retry">다시 풀기</MaskButton>
+            <MaskButton className="cbt-note-explanation">해설</MaskButton>
+            <details className="cbt-note-menu"><summary className="sk-control"><span>⋯</span></summary></details>
+          </div></div>
         </article> : <div className={mode === "history" ? "record-row" : "cbt-learning-row"} key={i}>
           <div><Bone w={160} h={16} /><Bone w={95} h={12} className="sk-gap" /></div><Bone w={76} h={34} />
         </div>)}
@@ -302,19 +339,28 @@ export function PracticalSkeleton({ withTitle = false, course = false }: { withT
   </DelayedSkeleton>;
 }
 
-function StudyPanels() {
+// Only reserve the dimensions of locally known activity, never render its values.
+export type StudyLayout = { rows: number; chart: boolean; digits?: number; labels?: string[]; resumable?: boolean[] };
+function StudyPanels({ layout }: { layout?: StudyLayout }) {
   return <>
     <div className="account-summary-origin"><section className="account-metrics">
       {repeat(3).map(i => <div key={i} className="account-metric">
         <h3><Ink w="4.5em" /></h3>
-        <div className="account-metric-stat"><strong className="account-metric-value"><span><Ink w="1.7em" /></span></strong></div>
-        <p className="account-muted"><Ink w="min(100%, 10em)" />{i < 2 && <Ink w="3em" />}</p>
+        <div className="account-metric-stat"><strong className="account-metric-value" data-value={i === 0 && layout?.rows ? "0".repeat(layout.digits ?? 2) + "%" : undefined}><span><Ink w={i === 0 ? "1em" : "1.7em"} /></span></strong>
+          {i === 0 && !!layout?.rows && <svg className="account-completion-ring sk-bone" />}</div>
+        <p className="account-muted">{i === 1 && !layout?.chart
+          ? <span className="sk-copy">채점된 시험이 없어요</span>
+          : <><Ink w="min(100%, 10em)" />{i < 2 && <Ink w="3em" />}</>}</p>
       </div>)}
     </section></div>
     <div className="account-learning-grid">
       <section className="account-panel account-trend">
         <div className="account-panel-heading"><h3><Ink /></h3><Ink w={66} /></div>
-        <div className="account-chart-empty"><Bone h={134} /></div>
+        {layout?.chart ? <>
+          <div className="account-chart-plot"><svg className="account-chart sk-bone" viewBox="0 0 640 200" /></div>
+          <div className="account-chart-dates account-muted"><span><Ink w="4em" /></span><span><Ink w="4em" /></span></div>
+          <details className="account-chart-data"><summary><Ink w="7em" /></summary></details>
+        </> : <div className="account-chart-empty"><Bone h={134} /></div>}
       </section>
       <section className="account-panel account-review">
         <h3><Ink /></h3>
@@ -324,26 +370,34 @@ function StudyPanels() {
     </div>
     <section className="account-panel account-history">
       <div className="account-panel-heading"><h3><Ink w="8em" /></h3><span className="account-text-link"><Ink w={56} /></span></div>
-      <div className="account-empty"><p><Ink w="min(100%, 13em)" /></p><span className="account-text-link"><Ink /></span></div>
+      {layout?.rows ? <div className="account-table-wrap">
+          <table><thead><tr>{["자격증", "날짜", "상태", "정답률", ""].map(t => <th key={t}><span className="sk-copy">{t}</span></th>)}</tr></thead>
+            <tbody>{repeat(layout.rows).map(i => <tr key={i}>
+              <th><span className="sk-copy">{layout.labels?.[i] ?? "가가가가가"}</span></th><td><span className="sk-copy">00. 00.</span></td>
+              <td><span className="sk-copy">{layout.resumable?.[i] ? "진행 중" : "완료"}</span></td><td><span className="sk-copy">00%</span></td>
+              <td><span className="account-history-action"><span className="sk-copy">{layout.resumable?.[i] ? "이어서 풀기" : "결과 보기"}</span></span></td>
+            </tr>)}</tbody>
+          </table>
+        </div> : <div className="account-empty"><p><Ink w="min(100%, 13em)" /></p><span className="account-text-link"><Ink /></span></div>}
     </section>
   </>;
 }
 
-export function StudySkeleton() {
+export function StudySkeleton({ layout }: { layout?: StudyLayout } = {}) {
   return <div className="account-study-skeleton" role="status" aria-label="학습 기록을 불러오는 중" aria-busy="true">
-    <div inert aria-hidden="true"><StudyPanels /></div>
+    <div inert aria-hidden="true"><StudyPanels layout={layout} /></div>
   </div>;
 }
 
-export function AccountSkeleton({ profileOnly = false }: { profileOnly?: boolean }) {
+export function AccountSkeleton({ profileOnly = false, layout }: { profileOnly?: boolean; layout?: StudyLayout }) {
   return <DelayedSkeleton label="계정 정보를 불러오는 중">
     <div className="account-dashboard">
       {!profileOnly && <>
         <div className="account-welcome">
           <div><h2><Ink w="9em" /></h2><p className="account-muted"><Ink w="14em" /></p></div>
-          <div className="account-primary-actions"><Bone w="min(100%, 110px)" h={44} r={22} /><Bone w="min(100%, 96px)" h={44} r={22} /></div>
+          <div className="account-primary-actions"><span className="button button-primary sk-control"><span>문제 풀기</span></span><span className="button button-ghost sk-control"><span>내 자료</span></span></div>
         </div>
-        <div><StudyPanels /></div>
+        <div><StudyPanels layout={layout} /></div>
       </>}
       <section className="account-panel account-settings">
         <h3><Ink /></h3>

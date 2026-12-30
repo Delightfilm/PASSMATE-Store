@@ -36,6 +36,13 @@ assert.match(skeleton("PracticalSkeleton", { withTitle: true, course: true }), /
 assert.match(skeleton("AccountSkeleton"), /account-learning-grid/);
 assert.doesNotMatch(skeleton("AccountSkeleton", { profileOnly: true }), /account-metrics/);
 assert.match(skeleton("StudySkeleton"), /account-history/);
+for (const name of ["StudySkeleton", "AccountSkeleton"]) {
+  const filled = skeleton(name, { layout: { rows: 5, chart: true } });
+  assert.equal(filled.split("<tbody>")[1].split("<tr>").length - 1, 5);
+  assert.match(filled, /account-chart-plot/);
+  assert.doesNotMatch(skeleton(name, { layout: { rows: 0, chart: false } }), /account-chart-plot|<tbody>/);
+}
+assert.match(skeleton("RecordsSkeleton", { mode: "wrong-notes", count: 3 }), /cbt-note-retry/);
 
 const path = resolve("components/cbt-exam-ui.tsx");
 const output = ts.transpileModule(readFileSync(path, "utf8"), { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, target: ts.ScriptTarget.ES2022 } }).outputText;
@@ -66,12 +73,28 @@ const guide = renderToStaticMarkup(React.createElement(MockExamGuide, { name: "ì
 assert.match(guide, /1\/4/);
 assert.doesNotMatch(guide, /20261001-12345|@/);
 
+// Match the previous scoring rules, including repeated attempts, unanswered and stale IDs.
+const { historySummary } = loadAnalyticsTs("lib/cbt-history-summary.ts");
+const summary = historySummary([
+  { id: "x", subjectId: "s", answer: 0, acceptedAnswers: [0, 1] },
+  { id: "x", subjectId: "duplicate", answer: 2 },
+  { id: "y", subjectId: "t", answer: 1 }
+], [
+  { questionIds: ["x", "y", "missing"], answers: { x: 1 } },
+  { questionIds: ["x", "x"], answers: { x: 2 } }
+]);
+assert.equal(summary.rates.get("s"), 33);
+assert.equal(summary.rates.get("t"), 0);
+assert.equal(summary.rates.size, 2);
+assert.equal(summary.byId.get("x").subjectId, "s");
+
 // Render the authenticated list without executing effects or contacting a DB.
 process.env.__NEXT_TRAILING_SLASH = "true";
 const clientPath = resolve("components/question-bank-client.tsx");
 const clientOutput = ts.transpileModule(readFileSync(clientPath, "utf8"), { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, target: ts.ScriptTarget.ES2022 } }).outputText;
 const client = { exports: {} };
 const clientRequire = (name) => {
+  if (name === "@/lib/cbt-history-summary") return loadAnalyticsTs("lib/cbt-history-summary.ts");
   if (name === "@/lib/question-bank-groups") return loadAnalyticsTs("lib/question-bank-groups.ts");
   if (name === "@/components/guide-review-link") return loadAnalyticsTs("components/guide-review-link.tsx");
   if (name === "@/components/highlight-query" || name === "@/components/result-rate-bar") {
