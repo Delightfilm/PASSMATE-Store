@@ -134,7 +134,8 @@ html:has(.account-page) { scroll-padding-top: calc(132px + env(safe-area-inset-t
   .account-table-wrap th, .account-table-wrap td { padding: 14px 4px; }
   .account-table-wrap th:first-child { width: 31%; }
   .account-table-wrap th:last-child { width: 27%; }
-  .account-history-action { opacity: 1; padding: 6px 4px; }
+  /* Fit both one and two lines in the 44px tap target when the latest status changes. */
+  .account-history-action { opacity: 1; padding: 1px 4px; }
   .account-profile-form { grid-template-columns: minmax(0,1fr); }
   .account-settings-actions { gap: 20px; }
 }

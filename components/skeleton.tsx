@@ -203,7 +203,11 @@ export function RecordsSkeleton({ mode, count }: { mode: "history" | "wrong-note
             <MaskButton className="cbt-note-explanation">해설</MaskButton>
             <details className="cbt-note-menu"><summary className="sk-control"><span>⋯</span></summary></details>
           </div></div>
-        </article> : <div className={mode === "history" ? "record-row" : "cbt-learning-row"} key={i}>
+        </article> : mode === "history" ? <div className="record-row" key={i}>
+          <span><span><Ink w="min(100%, 8em)" /></span><small><Ink w="min(100%, 11em)" /></small></span>
+          <span className="bk-rec-verdict"><Ink w="4em" /></span>
+          <span className="button button-ghost sk-control"><span>결과 보기</span></span>
+        </div> : <div className="cbt-learning-row" key={i}>
           <div><Bone w={160} h={16} /><Bone w={95} h={12} className="sk-gap" /></div><Bone w={76} h={34} />
         </div>)}
     </section>}
