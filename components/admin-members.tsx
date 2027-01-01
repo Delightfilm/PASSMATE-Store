@@ -5,7 +5,7 @@ import {getSupabaseBrowserClient} from '@/lib/supabase-browser';
 import {getPublicSupabaseConfig} from '@/lib/public-supabase-config';
 import {memberPeriod,type Member,type MemberSummary,type MemberList,type MemberDetail,type MemberResponse} from '@/lib/admin-members.mjs';
 import type {AnalyticsResponse} from '@/supabase/functions/_shared/analytics-contract.mjs';
-import type {AggregateResponse} from '@/lib/admin-traffic-aggregate-view.mjs';
+import {formatAggregateTime, type AggregateResponse} from '@/lib/admin-traffic-aggregate-view.mjs';
 
 import { AdminIcon } from "./admin-navigation";
 import { CbtIcon } from "./cbt-icons";
@@ -90,7 +90,25 @@ export function AdminAudienceOverview({onMembers,onTraffic,days,revision=0}:{day
       {[...new Set(problems)].map(problem=><p key={problem}>{problem}</p>)}
       <button type="button" onClick={()=>setRetry(value=>value+1)}>다시 조회</button>
     </div>}
-    <div className="ops-charts">
+    {days===1 ? <div className="ops-charts ops-daily">
+      <section>
+        <header><h2>오늘의 이용 현황</h2>
+          <button type="button" onClick={onTraffic}>방문 분석 <CbtIcon name="chevron" size={15}/></button>
+        </header>
+        <dl className="ops-day-stats">
+          <div><dt>방문 시작당 조회</dt><dd>{visits?.totals.visitStarts ? (visits.totals.pageViews / visits.totals.visitStarts).toFixed(2)+"회" : "—"}</dd></div>
+          <div><dt>조회당 활성 시간</dt><dd>{visits ? formatAggregateTime(visits.totals.activeMs,visits.totals.pageViews) : "—"}</dd></div>
+        </dl>
+      </section>
+      <section>
+        <header><h2>신규 가입</h2>
+          <button type="button" onClick={onMembers}>회원 관리 <CbtIcon name="chevron" size={15}/></button>
+        </header>
+        <dl className="ops-day-stats">
+          <div><dt>오늘 가입한 회원</dt><dd>{totals ? number(totals.joinedToday)+"명" : "—"}</dd></div>
+        </dl>
+      </section>
+    </div> : <div className="ops-charts">
       <section>
         <header><h2>일별 방문 추이</h2>
           <button type="button" onClick={onTraffic}>방문 분석 <CbtIcon name="chevron" size={15}/></button>
@@ -110,9 +128,9 @@ export function AdminAudienceOverview({onMembers,onTraffic,days,revision=0}:{day
         {members.data?.data.trend.length ? <SignupTrend rows={members.data.data.trend}/> :
           <p className="ops-placeholder" role="status">{members.busy ? "가입 추이를 불러오는 중입니다." : "표시할 일별 가입 기록이 없습니다."}</p>}
       </section>
-    </div>
+    </div>}
     <details className="ops-source">
-      <summary>{period.startDate} ~ {period.endDate} <span>집계 기준</span><CbtIcon name="down" size={14}/></summary>
+      <summary>{days===1 ? period.endDate+" · 오늘 0시부터 집계 중" : period.startDate+" ~ "+period.endDate} <span>집계 기준</span><CbtIcon name="down" size={14}/></summary>
       <p>한국 시간 기준입니다. 오늘 수치는 집계 중이며, 기록이 없는 날짜는 방문 그래프에서 비워 둡니다. 순방문자는 GA4 상세 분석에 동의한 방문자만 포함합니다.</p>
       <p>가입 추이는 현재 남아 있는 회원 기준입니다. 탈퇴·삭제된 계정과 익명 계정은 제외합니다.</p>
       {members.data && <p>회원 조회 {date(members.data.meta.fetchedAt)}</p>}
@@ -151,7 +169,7 @@ function MemberDetails({id,period,onClose,revision}:{id:string;period:{startDate
   </section>;
 }
 
-export function AdminMembers({revision=0,initialDays=30}:{revision?:number;initialDays?:number}){
+export function AdminMembers({revision=0,initialDays=1}:{revision?:number;initialDays?:number}){
   const [days,setDays]=useState(initialDays),[query,setQuery]=useState(''),[provider,setProvider]=useState('all'),[periodOnly,setPeriodOnly]=useState(false);
   const [filters,setFilters]=useState({query:'',provider:'all',periodOnly:false}),[page,setPage]=useState(1),[retry,setRetry]=useState(0),[selected,setSelected]=useState<string|null>(null);
   const period=memberPeriod(days);
@@ -165,7 +183,7 @@ export function AdminMembers({revision=0,initialDays=30}:{revision?:number;initi
     <form className="audience-filters" onSubmit={event=>{event.preventDefault();setFilters({query:query.trim(),provider,periodOnly});setPage(1);setSelected(null);setRetry(value=>value+1);}}>
       <label className="audience-search">회원 검색<input type="search" placeholder="이름 또는 이메일" maxLength={100} value={query} onChange={event=>setQuery(event.target.value)}/></label>
       <label>로그인 방식<select value={provider} onChange={event=>setProvider(event.target.value)}><option value="all">전체</option><option value="email">이메일</option><option value="google">Google</option><option value="kakao">카카오</option></select></label>
-      <label>가입 기간<select value={days} onChange={event=>{setDays(Number(event.target.value));setPage(1);setSelected(null);}}><option value="7">최근 7일</option><option value="30">최근 30일</option></select></label>
+      <label>가입 기간<select value={days} onChange={event=>{setDays(Number(event.target.value));setPage(1);setSelected(null);}}><option value="1">오늘 1일</option><option value="7">최근 7일</option><option value="30">최근 30일</option></select></label>
       <label className="audience-check"><input type="checkbox" checked={periodOnly} onChange={event=>setPeriodOnly(event.target.checked)}/>선택 기간 가입자만</label>
       <button className="audience-primary" type="submit">검색</button>
     </form>

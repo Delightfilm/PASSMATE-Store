@@ -13,7 +13,7 @@ export function VisitTrend({ rows, days, startDate }: { rows: AggregateRow[]; da
   const peak = Math.max(4, ...rows.map(row => row.metrics.pageViews));
   const step = 10 ** Math.floor(Math.log10(peak / 4));
   const max = Math.ceil(peak / (4 * step)) * 4 * step;
-  const x = (i: number) => 100 * i / (days - 1);
+  const x = (i: number) => days === 1 ? 50 : 100 * i / (days - 1);
   const y = (n: number) => 100 - 100 * n / max;
   const active = selected === null ? null : byDate.get(dates[selected]);
   return <figure className="ops-traffic">
