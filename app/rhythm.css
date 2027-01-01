@@ -68,8 +68,6 @@
 .account-shell .page-title, .page-title { margin: 0 0 var(--group); font-size: var(--title-page); color: var(--ink); }
 .auth-card, .account-card { margin-top: 0; }
 
-.store-unavailable { padding: calc(var(--page-top) * 2) 0 var(--page-bottom); }
-
 /* ---------- 섹션 제목: 앞 묶음보다 자기 내용에 가깝게 ---------- */
 .cbt-cert-group { margin-top: var(--section); }
 .cbt-section-head { justify-content: flex-start; align-items: baseline; gap: 8px; margin-bottom: var(--stack); }
