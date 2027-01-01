@@ -235,7 +235,7 @@ export function AdminClient() {
   const router = useRouter();
   const [access, setAccess] = useState<"loading" | "admin" | "denied">("loading");
   const [activeMenu, setActiveMenu] = useState<MenuKey>("overview");
-  const [days, setDays] = useState<7 | 30>(7);
+  const [days, setDays] = useState<1 | 7 | 30>(1);
   const [refreshing, setRefreshing] = useState(false);
   const editorTrigger = useRef<HTMLButtonElement | null>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
@@ -615,7 +615,7 @@ export function AdminClient() {
           <h1 tabIndex={-1} ref={titleRef}>{menuTitle(activeMenu)}</h1>
           {(activeMenu === "overview" || activeMenu === "operations") && (
             <div className="ops-period" role="group" aria-label="방문과 가입 집계 기간">
-              {([7, 30] as const).map(n => <button type="button" key={n} aria-pressed={n === days} onClick={() => setDays(n)}>최근 {n}일</button>)}
+              {([1, 7, 30] as const).map(n => <button type="button" key={n} aria-pressed={n === days} onClick={() => setDays(n)}>{n === 1 ? "오늘 1일" : `최근 ${n}일`}</button>)}
             </div>
           )}
           {!["analytics", "ga4Analytics", "examUsage", "members", "questionBank"].includes(activeMenu) &&
@@ -630,8 +630,8 @@ export function AdminClient() {
         {activeMenu === "operations" && <AdminOperations revision={audienceRevision} days={days} navigate={navigate} />}
         {activeMenu === "questionBank" && <QuestionBankAdmin />}
         {activeMenu === "analytics" && <AdminTrafficAggregate initialDays={days} />}
-        {activeMenu === "ga4Analytics" && <AdminAnalytics />}
-        {activeMenu === "examUsage" && <AdminExamUsage />}
+        {activeMenu === "ga4Analytics" && <AdminAnalytics initialDays={days} />}
+        {activeMenu === "examUsage" && <AdminExamUsage initialDays={days} />}
         {activeMenu === "members" && <AdminMembers revision={audienceRevision} initialDays={days} />}
 
         {activeMenu === "overview" && (

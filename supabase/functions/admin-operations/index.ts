@@ -31,7 +31,7 @@ Deno.serve(async request=>{
     const {data:profile,error:denied}=await ctx.supabase.from('profiles').select('role').eq('id',ctx.userClaims.id).maybeSingle();
     if(denied||profile?.role!=='admin')return reply(403,{error:'admin_required'});
     const input=await request.json().catch(()=>null);
-    if(![7,30].includes(input?.days)||!['summary','report'].includes(input?.view)||
+    if(![1,7,30].includes(input?.days)||!['summary','report'].includes(input?.view)||
       Object.keys(input).some(k=>k!=='days'&&k!=='view'))return reply(400,{error:'invalid_request'});
     const summary=input.view==='summary';
     const {data,error:dbError}=await ctx.supabaseAdmin.rpc('admin_operations_report',{

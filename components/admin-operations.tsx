@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useAdminReport } from "./admin-members";
 import type { MenuKey } from "./admin-navigation";
 
-type Props = { days: 7 | 30; revision: number; summary?: boolean; navigate: (key: MenuKey) => void };
+type Props = { days: 1 | 7 | 30; revision: number; summary?: boolean; navigate: (key: MenuKey) => void };
 type SearchRow = { query: string; clicks: number; impressions: number };
 type Report = {
   at: string; start: string; today: string;
@@ -59,7 +59,7 @@ function Metrics({items}:{items:[string,string][]}) {
 }
 export default function AdminOperations({days,revision,summary,navigate}:Props) {
   const [retry,setRetry]=useState(0);
-  const {data:r,busy,error}=useAdminReport<Report>("admin-operations",{view:summary?"summary":"report",days:summary?7:days},revision+retry);
+  const {data:r,busy,error}=useAdminReport<Report>("admin-operations",{view:summary?"summary":"report",days},revision+retry);
   if(busy)return <section className="admin-panel op-wait" role="status">{summary?"월간 조회수를 확인하고 있습니다.":"운영 지표와 서버 연결을 확인하고 있습니다."}</section>;
   if(!r)return <section className="admin-panel op-wait" role="alert">{error}<button type="button" onClick={()=>setRetry(n=>n+1)}>다시 조회</button></section>;
   if(summary)return <Goal report={r} open={()=>navigate("operations")}/>;
@@ -71,7 +71,7 @@ export default function AdminOperations({days,revision,summary,navigate}:Props) 
     return [label,item.sessions,item.views];
   });
   return <div className="store-admin-view op-report">
-    <p className="op-period">{r.start} ~ {r.today} · {stamp(r.at)} 조회 (한국 시간)</p>
+    <p className="op-period">{r.start === r.today ? "오늘 0시부터" : r.start+" ~ "+r.today} · {stamp(r.at)} 조회 (한국 시간)</p>
     <Goal report={r}/>
     <div className="op-grid">
       <section className="admin-panel">
