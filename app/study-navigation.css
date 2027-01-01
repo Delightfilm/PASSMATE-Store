@@ -233,7 +233,6 @@ body .study-header .mobile-cbt-nav { display: none; }
 }
 @media (min-width: 560px) and (max-width: 767px) {
   .study-banner { background-size: 120px auto; background-position: 94% 0; }
-  .note-covers { width: 155px; top: 6px; right: 4%; }
 }
 @media (prefers-reduced-motion: reduce) {
   .cbt-dir-item, .cbt-dir-more span { transition: none; }

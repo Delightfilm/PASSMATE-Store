@@ -9,7 +9,9 @@ const require = createRequire(import.meta.url);
 const react = require("react");
 const root = new URL("../", import.meta.url);
 const read = file => fs.readFileSync(new URL(file, root), "utf8");
-assert.match(read("lib/store-availability.ts"), /export const STORE_ENABLED = (?:true|false);/);
+const availability = loadAnalyticsTs("lib/store-availability.ts");
+assert.equal(availability.STORE_ENABLED, false);
+assert.equal(availability.OPENING_CATALOG_ENABLED, false);
 const opening = loadAnalyticsTs("components/store-opening.tsx", {}, {"./store-opening.css": {}});
 const {noteMatches} = loadAnalyticsTs("components/note-filter.tsx");
 assert.ok(noteMatches("DIAT 정보통신AI상식","diat 정보통신 ai"));
@@ -27,7 +29,7 @@ function load(file, enabled, calls, showOpening = false) {
     "@/lib/seo":loadAnalyticsTs("lib/seo.ts"),
     "@/lib/store-availability":{STORE_ENABLED:enabled, OPENING_CATALOG_ENABLED:showOpening},
     "@/components/store-opening":opening,
-    "@/components/store-unavailable":{StoreUnavailable:()=>React.createElement("h1",null,"스토어는 준비중이에요!")},
+    "@/components/store-unavailable":{StoreUnavailable},
     "@/lib/products":{getProducts:async()=>{calls.catalog++;return[product];},getProduct:async()=>{calls.catalog++;return product;}},
     "@/lib/server-product-prices":{getServerProductPrices:async()=>{calls.prices++;return{};}},
     "@/lib/cart":{getPackageSlug:slug=>slug},
@@ -46,18 +48,15 @@ function load(file, enabled, calls, showOpening = false) {
 process.env.__NEXT_TRAILING_SLASH = "true";
 const { StoreUnavailable } = loadAnalyticsTs("components/store-unavailable.tsx");
 const preview = renderToStaticMarkup(React.createElement(StoreUnavailable));
-assert.match(preview, /판매 준비 중/);
-assert.match(preview, /핵심노트/);
-assert.match(preview, /완성패키지/);
-assert.equal((preview.match(/scope="row"/g) || []).length, 5);
-for (const href of ["/library/", "/cbt/", "/practical/"]) assert.ok(preview.includes('href="' + href + '"'));
-assert.doesNotMatch(preview, /portone|장바구니|구매하기|href="\/(?:cart|checkout|products)/);
+assert.match(preview, /<h1[^>]*>준비중이에요!<\/h1>/);
+assert.match(preview, /href="\/cbt\/"/);
+assert.doesNotMatch(preview, /핵심노트|완성패키지|미리보기|store-previews|<table|portone|장바구니|구매하기|href="\/(?:cart|checkout|products)/);
 const pages=["app/store/page.tsx","app/products/page.tsx","app/products/[slug]/page.tsx","app/cart/page.tsx","app/checkout/page.tsx"];
 for(const enabled of[false,true])for(const file of pages){
   const calls={catalog:0,prices:0},page=load(file,enabled,calls);
   const html=renderToStaticMarkup(await page.default({params:Promise.resolve({slug:"qa-core"})}));
-  if(!enabled){assert.match(html,/스토어는 준비중이에요!/);assert.deepEqual(calls,{catalog:0,prices:0});assert.doesNotMatch(html,/portone|장바구니/);}
-  else{assert.doesNotMatch(html,/스토어는 준비중이에요!/);if(file.includes("products")||file.includes("store/"))assert.ok(calls.catalog>0&&calls.prices>0,"Reopening restores the existing catalog and price path");if(file.includes("checkout"))assert.match(html,/https:\/\/cdn.portone.io\/v2\/browser-sdk.js/);}
+  if(!enabled){assert.equal(html,preview);assert.deepEqual(calls,{catalog:0,prices:0});}
+  else{assert.doesNotMatch(html,/준비중이에요!/);if(file.includes("products")||file.includes("store/"))assert.ok(calls.catalog>0&&calls.prices>0,"Reopening restores the existing catalog and price path");if(file.includes("checkout"))assert.match(html,/https:\/\/cdn.portone.io\/v2\/browser-sdk.js/);}
   if(page.generateMetadata){const before=calls.catalog;const meta=await page.generateMetadata({params:Promise.resolve({slug:"qa-core"})});if(enabled)assert.equal(meta.alternates.canonical,"https://www.mypassmate.com/products/qa-core/");else assert.equal(meta.robots.index,false);assert.equal(calls.catalog-before,enabled?1:0);}
 }
 const approved = [
@@ -115,11 +114,11 @@ for (const file of pages) {
         for (const count of note.pages) assert.ok(html.includes(">"+count+"쪽<"));
       } else {
         assert.equal(meta.robots.index,false);
-        assert.match(html,/스토어는 준비중이에요!/);
+        assert.equal(html,preview);
         assert.doesNotMatch(html,/store-previews|note-sampler/);
       }
     } else if (file.includes("/cart/") || file.includes("/checkout/")) {
-      assert.match(html,/스토어는 준비중이에요!/);
+      assert.equal(html,preview);
     } else {
       assert.equal(page.metadata.alternates.canonical,"https://www.mypassmate.com/store/");
       assert.match(html,/판매 준비 중/);
