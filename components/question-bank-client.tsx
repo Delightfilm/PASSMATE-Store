@@ -30,7 +30,7 @@ import { ReturnStudy, Reminder } from "@/components/return-study";
 import { StudyLinks } from "@/components/study-links";
 import { QuestionBankLoading } from "@/components/question-bank-loading";
 import { drawMockExam, planMockExam, shuffleFair } from "@/lib/mock-exam";
-import { CatalogSkeleton, ExamSkeleton, PracticalSkeleton, RecordsSkeleton, ResultSkeleton, SubjectSkeleton } from "@/components/skeleton";
+import { ArchivePreview, CatalogSkeleton, ExamSkeleton, PracticalSkeleton, RecordsSkeleton, ResultSkeleton, SubjectSkeleton } from "@/components/skeleton";
 import type { LoadOptions, LoadProgress } from "@/lib/question-bank-download";
 import { HighlightQuery } from "@/components/highlight-query";
 import { trackAnalyticsEvent, recordLearningTransition, flushLearningEvents } from "@/lib/analytics";
@@ -65,7 +65,7 @@ function formatSeconds(value: number) { const seconds = Math.max(0, value); retu
 function scoreAttempt(attempt: LocalAttempt, questions: Question[]) { const correct = questions.filter((question) => isCorrectAnswer(question, attempt.answers[question.id])).length; return questions.length ? Math.round(correct / questions.length * 100) : 0; }
 function displayDate(value?: string) { return value ? new Intl.DateTimeFormat("ko-KR", { dateStyle: "medium" }).format(new Date(value)) : "-"; }
 
-export function QuestionBankClient({ mode = "home", certParam = "", attemptId = "" }: { mode?: Mode; certParam?: string; attemptId?: string }) {
+export function QuestionBankClient({ mode = "home", certParam = "", attemptId = "", initialYears }: { mode?: Mode; certParam?: string; attemptId?: string; initialYears?: [string, number][] }) {
   // Start the same anonymous request while the CBT page hydrates. This hint is
   // server-only, so client navigations still benefit from the in-memory TTL.
   const official = contentBase() === "https://content.mypassmate.com";
@@ -214,12 +214,23 @@ export function QuestionBankClient({ mode = "home", certParam = "", attemptId = 
       onCancel={cancelDataset} onRetry={retryDataset} progress={loadProgress} /></div>;
     const catalog = mode === "cert" ? publicQualifications.find(item => item.slug === certParam || encodeURIComponent(item.slug) === certParam || item.code === certParam) : undefined;
     const pending = mode === "home" ? <PageShell><CatalogSkeleton /></PageShell>
-      : mode === "cert" ? <PageShell><SubjectSkeleton practical={practical} papers={catalog?.exams} subjectCount={catalog?.codes.length} signedIn={!!user} social={certParam === "사회복지사-1급" || certParam === encodeURIComponent("사회복지사-1급")} /></PageShell>
+      : mode === "cert" ? <PageShell><SubjectSkeleton initialYears={initialYears} practical={practical} papers={catalog?.exams} subjectCount={catalog?.codes.length} signedIn={!!user} social={certParam === "사회복지사-1급" || certParam === encodeURIComponent("사회복지사-1급")} /></PageShell>
       : mode === "exam" ? result
         ? <section className="exam-page exam-redesign bk-result-page"><SiteHeader showOnExam /><ResultSkeleton practice={!attempt.config.examIds.length || attempt.config.certSlug === "사회복지사-1급"} /></section>
         : <ExamSkeleton count={attempt?.questionIds.length} social={attempt?.config.certSlug === "사회복지사-1급"} />
       : <LearningFrame mode={mode} store={store} guest={authReady && !user} />;
     return <>{pending}{notice}</>;
+  }
+  if (mode === "cert" && initialYears?.length && (dataState === "cancelled" || dataState === "error" || !dataset)) {
+    const cancelled = dataState === "cancelled";
+    return <PageShell>
+      <div className="cbt-load-error" role={cancelled ? "status" : "alert"}>
+        <h2>{cancelled ? "데이터 불러오기를 취소했습니다." : "문제 데이터를 불러오지 못했습니다."}</h2>
+        <p>수록 연도와 자료 수는 아래에서 확인할 수 있습니다. 문제를 풀려면 다시 시도해 주세요.</p>
+        <button type="button" className="button button-primary" onClick={retryDataset}>다시 시도</button>
+      </div>
+      <ArchivePreview initialYears={initialYears} social={certParam === "사회복지사-1급" || certParam === encodeURIComponent("사회복지사-1급")} />
+    </PageShell>;
   }
   if (dataState === "cancelled") return <PageShell><div className="cbt-load-error" role="status"><h1>데이터 불러오기를 취소했습니다.</h1><p>다시 시도하면 문제 데이터를 불러옵니다.</p><button type="button" className="button button-primary" onClick={retryDataset}>다시 시도</button></div></PageShell>;
   if (dataState === "error" || !dataset) return <PageShell><div className="cbt-load-error" role="alert"><h1>문제 데이터를 불러오지 못했습니다.</h1><p>잠시 후 다시 시도해 주세요. 문제가 계속되면 관리자에게 알려 주세요.</p><button type="button" className="button button-primary" onClick={retryDataset}>다시 시도</button></div></PageShell>;

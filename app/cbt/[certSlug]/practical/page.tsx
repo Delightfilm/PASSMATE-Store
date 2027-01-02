@@ -5,6 +5,7 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { publicQualifications, qualificationHref } from "@/lib/cbt-home-catalog";
 import { findPracticalGuide, practicalGuideHref } from "@/lib/practical-guides";
 import { publicMetadata, privateMetadata, SITE_URL } from "@/lib/seo";
+import { WRITTEN_SUMMARY } from "@/lib/practical/written-summary";
 import { PracticalTab } from "@/components/practical/practical-tab";
 
 /**
@@ -16,9 +17,22 @@ import { PracticalTab } from "@/components/practical/practical-tab";
 type Props = { params: Promise<{ certSlug: string }> };
 export const dynamic = "force-dynamic";
 
+// Only describe the practice set here. Official exam facts and their sources stay separate.
+function practiceScope(slug: string) {
+  if (!["가스기능사", "가스산업기사", "가스기능장"].includes(slug)) return;
+  const set = WRITTEN_SUMMARY[slug];
+  const written = set?.parts?.find(part => part.id === "written");
+  const applied = set?.parts?.find(part => part.id === "video");
+  if (!written || !applied || written.count + applied.count !== set.count) return;
+  const part = applied.name === "동영상" ? "동영상 유형" : applied.name;
+  return `패스메이트 연습 ${set.count}문항은 ${written.name} ${written.count}문항과 ${part} ${applied.count}문항으로 구성됩니다. ${written.areas[0]}, ${applied.areas[0]} 등의 주제로 답안을 작성해 보세요.`;
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const guide = findPracticalGuide((await params).certSlug);
   if (!guide) return { title: "실기 안내를 찾을 수 없습니다 | PASSMATE", ...privateMetadata };
+  const scope = practiceScope(guide.slug);
+  if (scope) return publicMetadata(`${guide.title} | PASSMATE`, `${guide.slug} 실기 · ${scope}`, practicalGuideHref(guide.slug));
   return publicMetadata(`${guide.title} | PASSMATE`, guide.description, practicalGuideHref(guide.slug));
 }
 
@@ -30,6 +44,7 @@ export default async function PracticalSubjectPage({ params }: Props) {
   if (!guide) notFound();
   if (decoded !== guide.slug) permanentRedirect(practicalGuideHref(guide.slug));
   const qualification = publicQualifications.find((item) => item.slug === guide.slug.replace(/ /g,"-"));
+  const scope = practiceScope(guide.slug);
   const crumbs = [
     { name: "실기", item: `${SITE_URL}/practical/` },
     { name: guide.slug, item: `${SITE_URL}${practicalGuideHref(guide.slug)}` },
@@ -47,6 +62,7 @@ export default async function PracticalSubjectPage({ params }: Props) {
     </nav>
     <header className="practical-subject__head">
       <h1>{guide.title.replace("실기 실기", "실기")}</h1>
+      {scope && <p className="practice-scope">{scope}</p>}
       <nav className="practical-subject__links" aria-label="관련 화면">
         {qualification && <Link href={qualificationHref(qualification.slug)} prefetch={false}>필기 문제은행</Link>}
         {qualification && findLearningGuide(qualification.slug) && <Link href={learningGuideHref(qualification.slug)} prefetch={false}>필기 공부법과 풀이</Link>}

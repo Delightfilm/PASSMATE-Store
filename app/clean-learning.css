@@ -198,6 +198,15 @@ body .clean-bank .cbt-dir-item>svg{grid-area:1/3/3/4;color:var(--cl-dim)}
 .year-index .clean-heading h2{font-size:22px}
 .year-index select{font-size:15px;min-height:44px;border:1px solid var(--cl-line);border-radius:11px;padding:0 9px;background:#fff;color:var(--cl-ink)}
 .year-index .year-row{width:100%;min-height:72px;gap:14px;border:0;background:white;color:var(--cl-ink);padding:10px 6px;border-bottom:1px solid var(--cl-line);cursor:pointer}
+.year-index.archive-preview .year-row{display:flex;align-items:center;cursor:default;background:white}
+.year-index.archive-preview .more-years{cursor:default;color:var(--cl-dim)}
+.clean-cert:not([data-pane=exams]) .cert-lesson{display:none}
+.cert-lesson{margin:24px 0 0;padding:20px 0 0;border-top:1px solid var(--cl-line);overflow-wrap:anywhere;word-break:keep-all}
+.cert-lesson h2{font-size:18px;line-height:1.5;margin:0 0 6px}
+.cert-lesson p{font-size:15px;line-height:1.7;max-width:72ch;margin:0 0 6px;color:var(--cl-dim)}
+.cert-lesson a{display:inline-flex;align-items:center;min-height:44px;font-size:15px;color:var(--cl-blue);margin-right:18px}
+.cert-lesson a:hover{text-decoration:underline}
+.practical-subject__head .practice-scope{color:var(--cl-dim);margin:10px 0;font-size:16px;line-height:1.65;word-break:keep-all}
 .year-index .year-row strong{font-size:17px;font-weight:645}
 .year-index small,.year-index .year-row>svg{font-size:14px;color:var(--cl-dim)}
 .year-index b{margin-left:auto;color:var(--cl-blue);gap:4px;font-size:15px}
