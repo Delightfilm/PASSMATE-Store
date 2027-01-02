@@ -17,3 +17,9 @@ export function archiveYears(item: (typeof publicQualifications)[number]) {
   }
   return total === item.exams ? Object.entries(counts).reverse() : [];
 }
+
+// Use the same validated coverage in search descriptions, headers and study guides.
+export function archiveRange(rows: ReturnType<typeof archiveYears>) {
+  if (!rows.length) return undefined;
+  return rows.length === 1 ? rows[0][0] : rows[rows.length - 1][0] + "–" + rows[0][0];
+}

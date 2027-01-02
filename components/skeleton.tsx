@@ -1,5 +1,6 @@
 "use client";
 
+import { CbtIcon } from "./cbt-icons";
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 
 /**
@@ -77,7 +78,25 @@ function MaskButton({ children, className = "" }: { children: ReactNode; classNa
   return <button type="button" disabled className={className + " sk-control"}><span>{children}</span></button>;
 }
 
-export function SubjectSkeleton({ social, practical, papers, subjectCount = 1, signedIn }: {
+export function ArchivePreview({ initialYears, social, pending = false }: {
+  initialYears: [string, number][]; social: boolean; pending?: boolean;
+}) {
+  return <div className="year-index archive-preview">
+    <div className="clean-heading"><h2>연도별 기출문제</h2>
+      {pending && social && <select aria-label="교시 선택" disabled><option>전체 교시</option></select>}
+    </div>
+    {(pending ? initialYears.slice(0, 6) : initialYears).map(([year, count]) =>
+      <div className="year-row" key={year}>
+        <CbtIcon name="note" size={20} /><strong>{year}년 기출문제</strong>
+        <small>{social && count === 3 ? "1~3교시" : count + "개 자료"}</small>
+        {pending && <b><Bone w={44} h={14} /></b>}
+      </div>)}
+    {pending && initialYears.length > 6 && <div className="more-years">이전 연도 {initialYears.length - 6}개</div>}
+  </div>;
+}
+
+export function SubjectSkeleton({ social, practical, papers, subjectCount = 1, signedIn, initialYears }: {
+  initialYears?: [string, number][];
   social: boolean; practical: boolean; papers?: number; subjectCount?: number; signedIn?: boolean;
 }) {
   const [tab, setTab] = useState("");
@@ -100,6 +119,14 @@ export function SubjectSkeleton({ social, practical, papers, subjectCount = 1, s
         <span className="tab-full"><Ink w={w} /></span><span className="tab-short"><Ink w={i === 0 ? 38 : 26} /></span>
       </> : <Ink w={w} />}</button>)}
   </div></div>;
+  // The public release already has the same per-year counts as the live picker.
+  // Keep real headings and dates outside the inert, delayed loading region.
+  if (initialYears?.length && (!tab || tab === "exams")) {
+    return <div className="paper-controls">
+      <ArchivePreview initialYears={initialYears} social={social} pending />
+      <DelayedSkeleton label="기출문제를 불러오는 중">{modes}</DelayedSkeleton>
+    </div>;
+  }
   return <DelayedSkeleton label="기출문제를 불러오는 중">
     <section className="bk-daily"><div className="bk-actions">
       {social && <Bone w={108} h={44} />}
@@ -284,7 +311,7 @@ export function PracticalHubSkeleton() {
   return <DelayedSkeleton label="실기 종목을 불러오는 중">
     <section className="study-shell practice-index">
       <div className="study-banner practice-banner">
-        <div className="study-heading"><h1><Ink w="4em" /></h1><p><Ink w="13em" /></p></div>
+        <div className="study-heading"><div className="sk-practice-title"><Ink w="4em" /></div><p><Ink w="13em" /></p></div>
         <div className="study-search"><Bone w="55%" h={16} style={{ marginLeft: 16 }} /></div>
       </div>
       <div className="practice-results">
@@ -331,7 +358,7 @@ export function PracticalSkeleton({ withTitle = false, course = false }: { withT
     {withTitle ? <article className="practical-subject container">
       <nav className="learning-guide-breadcrumb"><a><Ink w="2em" /></a><Ink w="8em" /></nav>
       <header className="practical-subject__head">
-        <h1><Ink w={course ? "min(100%, 14em)" : "min(100%, 12em)"} />{course && <Ink w="6em" />}</h1>
+        <div className="sk-practice-title"><Ink w={course ? "min(100%, 14em)" : "min(100%, 12em)"} />{course && <Ink w="6em" />}</div>
         <nav className="practical-subject__links">{["5.4em", "7.4em", "5.7em"].map(w => <a key={w}><Ink w={w} /></a>)}</nav>
       </header>
       {course && <div className="course-summary">

@@ -58,6 +58,13 @@ for(const guide of learningGuides){
  assert.ok(html.includes('id="quick-practice"') && html.includes('#today-practice') && html.includes('#weekly-plan'),guide.slug);
  assert.ok(html.includes('id="worked-examples"') && !html.includes('href="/products/'));
  const structured=[...html.matchAll(/<script[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)].map(match=>JSON.parse(match[1]));
+ const resource=structured.find(item=>item['@type']==='LearningResource');
+ assert.equal(resource.url,'https://www.mypassmate.com'+learningGuideHref(guide.slug));
+ assert.equal(resource.name,guide.title);
+ assert.equal(resource.description,guide.introduction);
+ assert.deepEqual(resource.teaches,Array.from(guide.examples,e=>e.concept));
+ assert.deepEqual(resource.citation.map(c=>c.url),Array.from(guide.sources,s=>s.href));
+ assert.ok(guide.questions.every(q=>html.includes('id="'+q.id+'"')));
  const breadcrumb=structured.find(item=>item['@type']==='BreadcrumbList');
  assert.ok(breadcrumb,'Visible learning-guide navigation needs a machine-readable breadcrumb');
  assert.equal(breadcrumb['@context'],'https://schema.org');
@@ -99,7 +106,7 @@ for(const guide of learningGuides){
  assert.equal(meta.twitter.images[0].url,image.url);
  assert.equal(meta.alternates.canonical,`https://www.mypassmate.com${learningGuideHref(guide.slug)}`);
  assert.equal(sitemap.filter(e=>e.url===meta.alternates.canonical).length,1);
- assert.equal(sitemap.find(e=>e.url===meta.alternates.canonical).lastModified,[guide.checkedAt ?? learningGuideCheckedAt,'2026-12-29'].sort().at(-1),'Interactive exercises update the page without rewriting source review dates');
+ assert.equal(sitemap.find(e=>e.url===meta.alternates.canonical).lastModified,[guide.checkedAt ?? learningGuideCheckedAt,'2027-01-02'].sort().at(-1),'Study content updates must not rewrite source review dates');
  assert.ok(!/noindex|문제 데이터를 불러오지 못/.test(html));
 }
 for(const slug of ['missing-guide','jo','산림기능사','%E0%A4%A']){

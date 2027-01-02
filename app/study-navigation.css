@@ -85,7 +85,7 @@ body .study-header .mobile-cbt-nav { display: none; }
 }
 .bank-banner { background-color: #eaf2ff; background-image: url(/images/study-sheet.svg); }
 .practice-banner { background-color: #e1f6f0; background-image: url(/images/drafting-tools.svg); }
-.study-heading :is(h1,h2) { margin: 0; font-weight: 800; font-size: clamp(32px,3.2vw,42px); color: var(--pm-ink); line-height: 1.2; letter-spacing: -.045em; }
+.study-heading :is(h1,h2,.sk-practice-title) { margin: 0; font-weight: 800; font-size: clamp(32px,3.2vw,42px); color: var(--pm-ink); line-height: 1.2; letter-spacing: -.045em; }
 .study-heading p { margin: 8px 0 0; font-size: 17px; font-weight: 500; letter-spacing: -.02em; color: #42556d; }
 .study-search {
   display: flex; align-items: center; padding: 5px; width: 100%; height: 62px;
@@ -182,7 +182,7 @@ body .study-header .mobile-cbt-nav { display: none; }
     min-height: 0; padding: 24px 16px 16px; gap: 18px; border-radius: 18px;
     background-size: min(33%, 144px) auto; background-position: right 4px top 6px;
   }
-  .study-heading :is(h1,h2) { font-size: clamp(24px, 7vw, 30px); }
+  .study-heading :is(h1,h2,.sk-practice-title) { font-size: clamp(24px, 7vw, 30px); }
   .study-heading p { font-size: 14px; margin: 6px 0 0; }
   .practice-banner .study-heading p { max-width: 63%; word-break: keep-all; }
   .study-search { height: 56px; border-radius: 13px; }
@@ -249,7 +249,7 @@ body .study-header .mobile-cbt-nav { display: none; }
 .cbt-public-intro.container > nav:first-child a, .practical-subject .learning-guide-breadcrumb a {
   display: inline-flex; align-items: center; min-height: 44px; min-width: 44px;
 }
-.cbt-public-intro.container h1, .practical-subject__head h1 { margin: 0; text-wrap: balance; font-size: 32px; letter-spacing: -.035em; }
+.cbt-public-intro.container h1, .practical-subject__head :is(h1,.sk-practice-title) { margin: 0; text-wrap: balance; font-size: 32px; letter-spacing: -.035em; }
 .cbt-public-intro.container .cbt-public-coverage { font-size: 16px; color: var(--pm-secondary); }
 .cbt-public-intro.container .cbt-public-links, .practical-subject__links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .cbt-public-intro .cbt-public-links a, .practical-subject .practical-subject__links a {
@@ -274,7 +274,7 @@ body .study-header .mobile-cbt-nav { display: none; }
 }
 @media (max-width: 767px) {
   .cbt-public-intro.container, .practical-subject.container { padding-top: 4px; }
-  .cbt-public-intro.container h1, .practical-subject__head h1 { font-size: 25px; }
+  .cbt-public-intro.container h1, .practical-subject__head :is(h1,.sk-practice-title) { font-size: 25px; }
   .cbt-public-intro.container .cbt-public-coverage { font-size: 14px; }
   .cbt-public-intro .cbt-public-links a, .practical-subject .practical-subject__links a { padding-inline: 10px; }
   .question-bank-page .question-bank-tabs { gap: 4px; justify-content: space-between; padding-inline: 16px; margin-inline: -16px; }

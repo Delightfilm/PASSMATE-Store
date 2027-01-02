@@ -62,6 +62,12 @@ const hub = renderToStaticMarkup(load(path.join(root, "app/cbt/page.tsx")).defau
 const { publicQualifications, qualificationHref, homeCatalog } = load(path.join(root, "lib/cbt-home-catalog.ts"));
 const { archiveYears } = load(path.join(root, "lib/cbt-archive-years.ts"));
 const archive = load(path.join(root, "data/cbt-archive-years.generated.json"));
+const { SubjectSkeleton, PracticalSkeleton, PracticalHubSkeleton } = load(path.join(root, "components/skeleton.tsx"));
+for (const skeleton of [PracticalHubSkeleton, PracticalSkeleton]) {
+  assert.doesNotMatch(renderToStaticMarkup(React.createElement(skeleton, { withTitle: true })), /<h1[ >]/, "Only the real practical page supplies the h1");
+}
+const { QualificationLesson } = load(path.join(root, "components/cbt-public-content.tsx"));
+const { findLearningGuide, learningGuideHref } = load(path.join(root, "lib/public-learning-guides.ts"));
 assert.equal(archive.releaseId, homeCatalog.releaseId);
 assert.deepEqual(Object.keys(archive.years).sort(), homeCatalog.qualifications.map(q => q.code).sort());
 const directory = hub.match(/<nav class="cbt-directory".*?<\/nav>/s)?.[0] ?? "";
@@ -69,6 +75,17 @@ const links = [...directory.matchAll(/<a href="([^"]+)"/g)].map(m => m[1]);
 assert.deepEqual(links.sort(), publicQualifications.map(q => qualificationHref(q.slug)).sort());
 for (const q of publicQualifications) {
   const rows = archiveYears(q);
+  const preview = renderToStaticMarkup(React.createElement(SubjectSkeleton, { initialYears: rows, social: q.slug === "사회복지사-1급" }));
+  const headings = [...preview.matchAll(/<strong>([0-9]{4})년 기출문제<\/strong>/g)].map(m=>m[1]);
+  assert.deepEqual(headings, rows.slice(0,6).map(([y])=>y), q.slug);
+  if (rows.length) assert.ok(preview.indexOf('archive-preview') < preview.indexOf('aria-busy="true"'), q.slug);
+  const lesson = findLearningGuide(q.slug);
+  const answer = renderToStaticMarkup(React.createElement(QualificationLesson, { qualification: q }));
+  if (lesson) {
+    const first = lesson.questions[0];
+    for (const part of [first.id, first.exampleId]) assert.ok(answer.includes('href="' + learningGuideHref(q.slug) + '#' + part + '"'), q.slug);
+  } else assert.equal(answer, "");
+
   if (q.codes.some(code => !Object.keys(archive.years[code]).length)) {
     assert.deepEqual(rows, [], "do not invent years for undated archives");
     continue;

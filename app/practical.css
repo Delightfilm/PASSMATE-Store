@@ -435,7 +435,7 @@
 /* 종목별 실기 화면 (/cbt/<종목>/practical/) */
 .practical-subject { padding-top: 28px; padding-bottom: 56px; }
 .practical-subject__head { max-width: 860px; margin-bottom: 28px; }
-.practical-subject__head h1 { margin: 14px 0 12px; font-size: clamp(28px, 3.6vw, 38px); line-height: 1.35; letter-spacing: -0.02em; word-break: keep-all; }
+.practical-subject__head :is(h1,.sk-practice-title) { margin: 14px 0 12px; font-size: clamp(28px, 3.6vw, 38px); line-height: 1.35; letter-spacing: -0.02em; word-break: keep-all; }
 .practical-subject__head p { margin: 0; color: var(--muted); font-size: 16px; line-height: 1.7; word-break: keep-all; }
 .practical-subject__links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
 .practical-subject__links a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border: 1px solid var(--line); border-radius: var(--radius-pill); color: var(--ink); font-size: var(--text-small); font-weight: 700; }
